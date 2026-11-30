@@ -7897,10 +7897,14 @@
 
       const uniqueBoxCellHtml = `<td class="col-caja-unique" rowspan="${totalRows}"><div class="caja-lbl-top">CÓDIGO ÚNICO DE CAJA</div><div class="caja-code-big${boxCod.length > 11 ? ' caja-code-long' : ''}">${escapeHtmlAttr(boxCod || 'S/C')}</div><div class="caja-seq-sub">${escapeHtmlAttr(boxSeqLabel)}</div></td>`;
       let rowsHtml = '';
+      let itemSeq = 0;
       for (let i = 0; i < totalRows; i++) {
         const r = rows[i];
-        const num = r ? String(r.num || (i + 1)).padStart(2, '0') : String(i + 1).padStart(2, '0');
-        const cont = r ? escapeHtmlAttr((r.contenido || '').toUpperCase()) : '';
+        const rawCont = r ? String(r.contenido || '').trim() : '';
+        const hasCont = rawCont.length > 0 && !/^[-_\s]+$/.test(rawCont);
+        if (hasCont) itemSeq++;
+        const num = hasCont ? String(itemSeq).padStart(2, '0') : '&nbsp;';
+        const cont = hasCont ? escapeHtmlAttr(rawCont.toUpperCase()) : '&nbsp;';
         rowsHtml += `
           <tr>
             <td class="col-num">${num}</td>
