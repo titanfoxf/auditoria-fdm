@@ -7790,7 +7790,6 @@
       .rotulo-page.rotulo-page-overflow { height: auto; min-height: ${isLand ? '186mm' : '270mm'}; }
       .rotulo-page:last-child { page-break-after: auto; break-after: auto; }
       .rot-fold-zone { flex: 0 0 auto; height: 30mm; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1.5px dashed #94A3B8; margin-bottom: ${isLand ? '5px' : '7px'}; padding-bottom: 2px; box-sizing: border-box; }
-      .rot-fold-hint { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.4px; color: #94A3B8; text-transform: uppercase; }
       .rot-body-grid { flex: 1 1 0; min-height: 0; display: flex; flex-direction: row; align-items: stretch; gap: 8px; }
       .rot-main-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
       .rot-block-rail { flex: 0 0 auto; width: ${isLand ? '46px' : '42px'}; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 10px 4px; box-sizing: border-box; overflow: hidden; }
@@ -7827,7 +7826,6 @@
         .rotulo-page { height: 98.5vh; }
         .rotulo-page.rotulo-page-overflow { height: auto; min-height: 98.5vh; }
         .rot-fold-zone { height: ${isLand ? '15.5vh' : '11vh'}; margin-bottom: ${isLand ? '0.9vh' : '0.8vh'}; padding-bottom: 0.3vh; }
-        .rot-fold-hint { font-size: ${isLand ? '0.85vw' : '1.15vw'}; }
         .rot-body-grid { gap: ${isLand ? '0.7vw' : '1.0vw'}; }
         .rot-block-rail { width: ${isLand ? '4.1vw' : '5.4vw'}; padding: 1.0vh 0.3vw; }
         .rot-block-rail-text { font-size: ${isLand ? '2.7vw' : '3.4vw'}; }
@@ -7933,9 +7931,7 @@
 
       return `
         <div class="rotulo-page${pageOverflowClass}">
-          <div class="rot-fold-zone">
-            <span class="rot-fold-hint">┄ ZONA DE DOBLEZ / TAPA DE CAJA ┄</span>
-          </div>
+          <div class="rot-fold-zone"></div>
           <div class="rot-body-grid">
             <div class="rot-main-col">
               <div class="proj-box">
