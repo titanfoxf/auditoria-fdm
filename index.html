@@ -7789,64 +7789,69 @@
       .rotulo-page { box-sizing: border-box; width: 100%; height: ${isLand ? '186mm' : '270mm'}; display: flex; flex-direction: column; page-break-after: always; break-after: page; padding: 0; }
       .rotulo-page.rotulo-page-overflow { height: auto; min-height: ${isLand ? '186mm' : '270mm'}; }
       .rotulo-page:last-child { page-break-after: auto; break-after: auto; }
-      .rot-top-strip { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: ${isLand ? '6px' : '8px'}; }
-      .rot-blk-badge { font-size: 13.5pt; font-weight: 900; padding: 5px 14px; border-radius: 6px; letter-spacing: 0.5px; }
-      .rot-seq-badge { font-size: ${isLand ? '16pt' : '15pt'}; font-weight: 900; border: 2.5px solid #000; padding: 4px 16px; background: #F8FAFC; letter-spacing: 0.7px; }
-      .rot-ref-code { font-size: ${isLand ? '16.5pt' : '15pt'}; font-weight: 900; font-family: monospace; text-align: right; letter-spacing: 0.5px; }
-      .proj-box { flex: 0 0 auto; border: 3px solid #000; padding: ${isLand ? '8px 16px' : '10px 16px'}; text-align: center; margin-bottom: ${isLand ? '6px' : '8px'}; }
-      .proj-id-line { font-size: ${isLand ? '11.5pt' : '10.5pt'}; font-weight: 800; color: #1E293B; margin-bottom: 4px; letter-spacing: 0.3px; }
-      .proj-title-line { font-size: ${isLand ? '21pt' : '19pt'}; font-weight: 900; line-height: 1.15; text-transform: uppercase; }
-      .proj-title-line.proj-title-long { font-size: ${isLand ? '18pt' : '16pt'}; line-height: 1.14; }
-      .proj-title-line.proj-title-xl { font-size: ${isLand ? '15.5pt' : '14pt'}; line-height: 1.12; }
-      .meta-line { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; font-size: ${isLand ? '11.5pt' : '10.5pt'}; color: #0F172A; margin-bottom: ${isLand ? '6px' : '8px'}; font-weight: 900; background: #F8FAFC; border: 1.5px solid #94A3B8; padding: 5px 12px; text-transform: uppercase; }
+      .rot-fold-zone { flex: 0 0 auto; height: 30mm; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1.5px dashed #94A3B8; margin-bottom: ${isLand ? '5px' : '7px'}; padding-bottom: 2px; box-sizing: border-box; }
+      .rot-fold-hint { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.4px; color: #94A3B8; text-transform: uppercase; }
+      .rot-body-grid { flex: 1 1 0; min-height: 0; display: flex; flex-direction: row; align-items: stretch; gap: 8px; }
+      .rot-main-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+      .rot-block-rail { flex: 0 0 auto; width: ${isLand ? '46px' : '42px'}; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 10px 4px; box-sizing: border-box; overflow: hidden; }
+      .rot-block-rail-text { writing-mode: vertical-rl; transform: rotate(180deg); font-size: ${isLand ? '23pt' : '22pt'}; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; text-align: center; line-height: 1; }
+      .rot-block-rail-text.rail-long { font-size: ${isLand ? '17.5pt' : '17pt'}; letter-spacing: 0.6px; }
+      .proj-box { flex: 0 0 auto; border: 3px solid #000; padding: ${isLand ? '7px 14px' : '9px 14px'}; text-align: center; margin-bottom: ${isLand ? '5px' : '7px'}; }
+      .proj-id-line { font-size: 10.5pt; font-weight: 800; color: #1E293B; margin-bottom: 4px; letter-spacing: 0.3px; }
+      .proj-title-line { font-size: ${isLand ? '19.5pt' : '18pt'}; font-weight: 900; line-height: 1.15; text-transform: uppercase; }
+      .proj-title-line.proj-title-long { font-size: ${isLand ? '16.5pt' : '15.5pt'}; line-height: 1.14; }
+      .proj-title-line.proj-title-xl { font-size: ${isLand ? '14.5pt' : '13.5pt'}; line-height: 1.12; }
+      .meta-line { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; font-size: 10.5pt; color: #0F172A; margin-bottom: ${isLand ? '5px' : '7px'}; font-weight: 900; background: #F1F5F9; border: 2px solid #000; padding: 4px 12px; text-transform: uppercase; }
       .rot-table-wrap { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; }
       .rot-table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; }
-      .rot-table thead th { border: 2.5px solid #000; background: #E2E8F0; height: ${isLand ? '30px' : '32px'}; padding: ${isLand ? '5px 8px' : '6px 8px'}; font-size: 12.5pt; font-weight: 900; text-align: center; text-transform: uppercase; }
-      .rot-table tbody td { border: 2px solid #000; padding: ${isLand ? '5px 12px' : '6px 11px'}; font-size: ${isLand ? '15.5pt' : '15pt'}; line-height: 1.15; vertical-align: middle; }
-      .rot-table.rot-density-md tbody td { font-size: ${isLand ? '13pt' : '12.5pt'}; line-height: 1.12; padding: ${isLand ? '3.5px 10px' : '4px 10px'}; }
-      .rot-table.rot-density-sm tbody td { font-size: 11pt; line-height: 1.08; padding: ${isLand ? '2.5px 9px' : '3px 9px'}; }
-      .rot-table.rot-density-xs tbody td { font-size: 9.5pt; line-height: 1.05; padding: 2px 8px; }
-      .col-num { width: ${isLand ? '5.5%' : '7%'}; text-align: center; font-weight: 900; }
+      .rot-table thead th { border: 2.5px solid #000; background: #E2E8F0; height: ${isLand ? '28px' : '30px'}; padding: ${isLand ? '4px 8px' : '5px 8px'}; font-size: 12pt; font-weight: 900; text-align: center; text-transform: uppercase; }
+      .rot-table tbody td { border: 2px solid #000; padding: ${isLand ? '4px 11px' : '5px 10px'}; font-size: ${isLand ? '14.5pt' : '14pt'}; line-height: 1.14; vertical-align: middle; }
+      .rot-table.rot-density-md tbody td { font-size: 12pt; line-height: 1.11; padding: 3.5px 9px; }
+      .rot-table.rot-density-sm tbody td { font-size: 10.5pt; line-height: 1.08; padding: 2.5px 8px; }
+      .rot-table.rot-density-xs tbody td { font-size: 9pt; line-height: 1.05; padding: 2px 7px; }
+      .col-num { width: ${isLand ? '6%' : '7.5%'}; text-align: center; font-weight: 900; }
       .col-cont { font-weight: 800; word-break: break-word; }
-      .col-caja-unique { width: ${isLand ? '24%' : '27%'}; text-align: center; vertical-align: middle; background: #F8FAFC; border: 2.5px solid #000; padding: 12px 10px; }
-      .caja-lbl-top { font-size: 10pt; font-weight: 900; letter-spacing: 1px; color: #334155; text-transform: uppercase; margin-bottom: 8px; }
-      .caja-code-big { font-family: monospace; font-size: ${isLand ? '30pt' : '25pt'}; font-weight: 900; line-height: 1.08; letter-spacing: 0.6px; color: #000; word-break: break-word; }
-      .caja-code-big.caja-code-long { font-size: ${isLand ? '23pt' : '19pt'}; }
-      .caja-seq-sub { margin-top: 10px; display: inline-block; border: 2.5px solid #000; background: #FFFFFF; padding: 4px 14px; font-size: ${isLand ? '14pt' : '12.5pt'}; font-weight: 900; letter-spacing: 0.6px; }
-      .rot-pseudo-banner { flex: 0 0 auto; margin-top: ${isLand ? '8px' : '10px'}; border: 4px solid #000; background: #FFFFFF; padding: ${isLand ? '8px 16px' : '10px 16px'}; text-align: center; }
-      .rot-pseudo-kicker { font-size: 9.5pt; font-weight: 900; letter-spacing: 1.6px; color: #334155; text-transform: uppercase; margin-bottom: 3px; }
-      .rot-pseudo-text { font-size: ${isLand ? '38pt' : '32pt'}; font-weight: 900; line-height: 1.04; letter-spacing: 0.8px; text-transform: uppercase; color: #000; word-break: break-word; }
-      .rot-pseudo-text.pseudo-md { font-size: ${isLand ? '31pt' : '26pt'}; }
-      .rot-pseudo-text.pseudo-sm { font-size: ${isLand ? '24pt' : '21pt'}; }
+      .col-caja-unique { width: ${isLand ? '26%' : '28%'}; text-align: center; vertical-align: middle; background: #F8FAFC; border: 2.5px solid #000; padding: 10px 8px; }
+      .caja-lbl-top { font-size: 9.5pt; font-weight: 900; letter-spacing: 1px; color: #334155; text-transform: uppercase; margin-bottom: 8px; }
+      .caja-code-big { font-family: monospace; font-size: ${isLand ? '28pt' : '24pt'}; font-weight: 900; line-height: 1.08; letter-spacing: 0.6px; color: #000; word-break: break-word; }
+      .caja-code-big.caja-code-long { font-size: ${isLand ? '22pt' : '18pt'}; }
+      .caja-seq-sub { margin-top: 10px; display: inline-block; border: 3.5px solid #000; border-radius: 6px; background: #FFFFFF; padding: 5px 18px; font-size: ${isLand ? '21pt' : '18pt'}; font-weight: 900; letter-spacing: 0.8px; color: #000; }
+      .rot-pseudo-banner { flex: 0 0 auto; margin-top: ${isLand ? '6px' : '8px'}; border: 3.5px solid #000; background: #FFFFFF; padding: ${isLand ? '7px 14px' : '9px 14px'}; text-align: center; }
+      .rot-pseudo-kicker { font-size: 9pt; font-weight: 900; letter-spacing: 1.6px; color: #334155; text-transform: uppercase; margin-bottom: 3px; }
+      .rot-pseudo-text { font-size: ${isLand ? '35pt' : '30pt'}; font-weight: 900; line-height: 1.04; letter-spacing: 0.8px; text-transform: uppercase; color: #000; word-break: break-word; }
+      .rot-pseudo-text.pseudo-md { font-size: ${isLand ? '29pt' : '24pt'}; }
+      .rot-pseudo-text.pseudo-sm { font-size: ${isLand ? '22pt' : '19pt'}; }
       @media print {
         .no-print { display: none !important; }
         html, body { width: 100%; height: 100%; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .rotulo-page { height: 98.5vh; }
         .rotulo-page.rotulo-page-overflow { height: auto; min-height: 98.5vh; }
-        .rot-top-strip { margin-bottom: ${isLand ? '0.8vh' : '0.7vh'}; }
-        .rot-blk-badge { font-size: ${isLand ? '1.7vw' : '2.4vw'}; padding: 0.6vh 1.2vw; }
-        .rot-seq-badge { font-size: ${isLand ? '2.05vw' : '2.8vw'}; padding: 0.5vh 1.5vw; }
-        .rot-ref-code { font-size: ${isLand ? '2.1vw' : '2.8vw'}; }
-        .proj-box { padding: ${isLand ? '1.0vh 1.5vw' : '1.0vh 2vw'}; margin-bottom: ${isLand ? '0.8vh' : '0.7vh'}; }
-        .proj-id-line { font-size: ${isLand ? '1.45vw' : '1.95vw'}; margin-bottom: 0.4vh; }
-        .proj-title-line { font-size: ${isLand ? '2.7vw' : '3.5vw'}; line-height: 1.15; }
-        .proj-title-line.proj-title-long { font-size: ${isLand ? '2.3vw' : '2.95vw'}; line-height: 1.14; }
-        .proj-title-line.proj-title-xl { font-size: ${isLand ? '1.95vw' : '2.55vw'}; line-height: 1.12; }
-        .meta-line { font-size: ${isLand ? '1.45vw' : '1.95vw'}; padding: 0.6vh 1.1vw; margin-bottom: ${isLand ? '0.8vh' : '0.7vh'}; }
-        .rot-table thead th { font-size: ${isLand ? '1.6vw' : '2.25vw'}; height: ${isLand ? '3.8vh' : '3.2vh'}; padding: 0.5vh 0.8vw; }
-        .rot-table tbody td { font-size: ${isLand ? '2.0vw' : '2.8vw'}; padding: 0.6vh 1.1vw; }
-        .rot-table.rot-density-md tbody td { font-size: ${isLand ? '1.65vw' : '2.3vw'}; padding: 0.45vh 0.9vw; }
-        .rot-table.rot-density-sm tbody td { font-size: ${isLand ? '1.38vw' : '1.95vw'}; padding: 0.3vh 0.8vw; }
-        .rot-table.rot-density-xs tbody td { font-size: ${isLand ? '1.18vw' : '1.65vw'}; padding: 0.2vh 0.7vw; }
-        .caja-lbl-top { font-size: ${isLand ? '1.25vw' : '1.7vw'}; margin-bottom: 0.8vh; }
-        .caja-code-big { font-size: ${isLand ? '3.8vw' : '4.6vw'}; }
-        .caja-code-big.caja-code-long { font-size: ${isLand ? '2.9vw' : '3.6vw'}; }
-        .caja-seq-sub { font-size: ${isLand ? '1.75vw' : '2.3vw'}; padding: 0.5vh 1.2vw; margin-top: 1.1vh; }
-        .rot-pseudo-banner { margin-top: ${isLand ? '1.0vh' : '0.9vh'}; padding: ${isLand ? '1.0vh 1.5vw' : '1.0vh 2vw'}; }
-        .rot-pseudo-kicker { font-size: ${isLand ? '1.15vw' : '1.65vw'}; margin-bottom: 0.3vh; }
-        .rot-pseudo-text { font-size: ${isLand ? '4.9vw' : '6.0vw'}; }
-        .rot-pseudo-text.pseudo-md { font-size: ${isLand ? '4.0vw' : '4.9vw'}; }
-        .rot-pseudo-text.pseudo-sm { font-size: ${isLand ? '3.1vw' : '3.9vw'}; }
+        .rot-fold-zone { height: ${isLand ? '15.5vh' : '11vh'}; margin-bottom: ${isLand ? '0.9vh' : '0.8vh'}; padding-bottom: 0.3vh; }
+        .rot-fold-hint { font-size: ${isLand ? '0.85vw' : '1.15vw'}; }
+        .rot-body-grid { gap: ${isLand ? '0.7vw' : '1.0vw'}; }
+        .rot-block-rail { width: ${isLand ? '4.1vw' : '5.4vw'}; padding: 1.0vh 0.3vw; }
+        .rot-block-rail-text { font-size: ${isLand ? '2.7vw' : '3.4vw'}; }
+        .rot-block-rail-text.rail-long { font-size: ${isLand ? '2.05vw' : '2.65vw'}; }
+        .proj-box { padding: ${isLand ? '0.9vh 1.4vw' : '0.9vh 1.8vw'}; margin-bottom: ${isLand ? '0.7vh' : '0.6vh'}; }
+        .proj-id-line { font-size: ${isLand ? '1.3vw' : '1.8vw'}; margin-bottom: 0.35vh; }
+        .proj-title-line { font-size: ${isLand ? '2.4vw' : '3.2vw'}; line-height: 1.15; }
+        .proj-title-line.proj-title-long { font-size: ${isLand ? '2.05vw' : '2.75vw'}; line-height: 1.14; }
+        .proj-title-line.proj-title-xl { font-size: ${isLand ? '1.78vw' : '2.4vw'}; line-height: 1.12; }
+        .meta-line { font-size: ${isLand ? '1.3vw' : '1.8vw'}; padding: 0.5vh 1.1vw; margin-bottom: ${isLand ? '0.7vh' : '0.6vh'}; }
+        .rot-table thead th { font-size: ${isLand ? '1.48vw' : '2.1vw'}; height: ${isLand ? '3.6vh' : '3.0vh'}; padding: 0.45vh 0.8vw; }
+        .rot-table tbody td { font-size: ${isLand ? '1.85vw' : '2.6vw'}; padding: 0.5vh 1.0vw; }
+        .rot-table.rot-density-md tbody td { font-size: ${isLand ? '1.5vw' : '2.15vw'}; padding: 0.4vh 0.85vw; }
+        .rot-table.rot-density-sm tbody td { font-size: ${isLand ? '1.25vw' : '1.85vw'}; padding: 0.28vh 0.75vw; }
+        .rot-table.rot-density-xs tbody td { font-size: ${isLand ? '1.05vw' : '1.55vw'}; padding: 0.18vh 0.65vw; }
+        .caja-lbl-top { font-size: ${isLand ? '1.15vw' : '1.6vw'}; margin-bottom: 0.7vh; }
+        .caja-code-big { font-size: ${isLand ? '3.55vw' : '4.3vw'}; }
+        .caja-code-big.caja-code-long { font-size: ${isLand ? '2.7vw' : '3.4vw'}; }
+        .caja-seq-sub { font-size: ${isLand ? '2.6vw' : '3.2vw'}; padding: 0.7vh 1.6vw; margin-top: 1.2vh; }
+        .rot-pseudo-banner { margin-top: ${isLand ? '0.9vh' : '0.8vh'}; padding: ${isLand ? '0.9vh 1.4vw' : '0.9vh 1.8vw'}; }
+        .rot-pseudo-kicker { font-size: ${isLand ? '1.05vw' : '1.5vw'}; margin-bottom: 0.25vh; }
+        .rot-pseudo-text { font-size: ${isLand ? '4.4vw' : '5.6vw'}; }
+        .rot-pseudo-text.pseudo-md { font-size: ${isLand ? '3.6vw' : '4.6vw'}; }
+        .rot-pseudo-text.pseudo-sm { font-size: ${isLand ? '2.8vw' : '3.7vw'}; }
       }
     `;
     }
@@ -7917,7 +7922,7 @@
       const metaLeft = isFase2
         ? `UBICACIÓN FÍSICA: ${ambOrig}${estante ? ' • ' + estante : ''}`
         : `UBICACIÓN ARCHIVO: ${finalArc || ambOrig}`;
-      const topRightCode = isFase2 ? boxCod : `REF. CENSO: ${boxCod}`;
+      const metaRightHtml = !isFase2 ? `<span>REF. CENSO: ${escapeHtmlAttr(boxCod)}</span>` : '';
       const titleClass = cleanProjTitle.length > 210
         ? 'proj-title-line proj-title-xl'
         : (cleanProjTitle.length > 140 ? 'proj-title-line proj-title-long' : 'proj-title-line');
@@ -7928,31 +7933,37 @@
 
       return `
         <div class="rotulo-page${pageOverflowClass}">
-          <div class="rot-top-strip">
-            <div class="rot-blk-badge" style="background:${blkBg}; color:${blkCol}; border:2px solid ${blkBorder};">${escapeHtmlAttr(blkText)}</div>
-            <div class="rot-seq-badge">${escapeHtmlAttr(boxSeqLabel)}</div>
-            <div class="rot-ref-code">${escapeHtmlAttr(topRightCode)}</div>
+          <div class="rot-fold-zone">
+            <span class="rot-fold-hint">┄ ZONA DE DOBLEZ / TAPA DE CAJA ┄</span>
           </div>
-          <div class="proj-box">
-            <div class="proj-id-line">OBRA N° ${obraId === 999 ? 'MULTI' : String(obraId).padStart(2, '0')} • ${escapeHtmlAttr(cuiTxt)} • ${escapeHtmlAttr((p.provincia || '').toUpperCase())} (${escapeHtmlAttr(p.convenio || 'FDM')}) • PERIODO: ${escapeHtmlAttr(iniTxt)} ➔ ${escapeHtmlAttr(finTxt)}</div>
-            <div class="${titleClass}">PROYECTO: "${escapeHtmlAttr(cleanProjTitle)}"</div>
+          <div class="rot-body-grid">
+            <div class="rot-main-col">
+              <div class="proj-box">
+                <div class="proj-id-line">OBRA N° ${obraId === 999 ? 'MULTI' : String(obraId).padStart(2, '0')} • ${escapeHtmlAttr(cuiTxt)} • ${escapeHtmlAttr((p.provincia || '').toUpperCase())} (${escapeHtmlAttr(p.convenio || 'FDM')}) • PERIODO: ${escapeHtmlAttr(iniTxt)} ➔ ${escapeHtmlAttr(finTxt)}</div>
+                <div class="${titleClass}">PROYECTO: "${escapeHtmlAttr(cleanProjTitle)}"</div>
+              </div>
+              <div class="meta-line">
+                <span>${escapeHtmlAttr(metaLeft)}</span>
+                ${metaRightHtml}
+              </div>
+              <div class="rot-table-wrap">
+                <table class="rot-table ${tableDensityClass}">
+                  <thead>
+                    <tr>
+                      <th style="width:${orient === 'landscape' ? '6%' : '7.5%'};">N°</th>
+                      <th>CONTENIDO DOCUMENTAL DE LA CAJA</th>
+                      <th style="width:${orient === 'landscape' ? '26%' : '28%'};">CÓDIGO DE CAJA</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+              ${pseudoBannerHtml}
+            </div>
+            <div class="rot-block-rail" style="background:${blkBg}; color:${blkCol}; border:3px solid ${blkBorder};">
+              <span class="rot-block-rail-text${blkText.length > 14 ? ' rail-long' : ''}">${escapeHtmlAttr(blkText)}</span>
+            </div>
           </div>
-          <div class="meta-line">
-            <span>${escapeHtmlAttr(metaLeft)}</span>
-          </div>
-          <div class="rot-table-wrap">
-            <table class="rot-table ${tableDensityClass}">
-              <thead>
-                <tr>
-                  <th style="width:${orient === 'landscape' ? '5.5%' : '7%'};">N°</th>
-                  <th>CONTENIDO DOCUMENTAL DE LA CAJA</th>
-                  <th style="width:${orient === 'landscape' ? '24%' : '27%'};">CÓDIGO DE CAJA</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
-          ${pseudoBannerHtml}
         </div>
       `;
     }
