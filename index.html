@@ -7694,7 +7694,7 @@
             isVirtualSueltoBox: false,
             seqIndex: idx + 1,
             seqTotal: totalF2,
-            boxSeqLabel: `CAJA ${idx + 1} DE ${totalF2}`,
+            boxSeqLabel: `CAJA ${parseInt((String(b.codigo || '').match(/-C(\d+)$/i) || [])[1], 10) || (idx + 1)}`,
             rows,
             fotosCount: boxFotos.length
           };
@@ -7763,7 +7763,7 @@
           isVirtualSueltoBox: !!u.isVirtualSueltoBox,
           seqIndex: idx + 1,
           seqTotal: total,
-          boxSeqLabel: `CAJA ${idx + 1} DE ${total}`,
+          boxSeqLabel: `CAJA ${idx + 1}`,
           rows,
           fotosCount: u.fotos.length
         };
@@ -7862,7 +7862,8 @@
       const finalArc = opts.finalArc || getProjectFinalArchiveLabel(p) || (blk ? blk.defaultAmb : '');
       const isFase2 = !!(opts.isFase2 || (typeof isFase2BoxCode === 'function' && isFase2BoxCode(boxCod)));
       const estante = (opts.estante || '').trim();
-      const boxSeqLabel = opts.boxSeqLabel || 'HOJA DE RÓTULO';
+      const rawSeqLabel = (opts.boxSeqLabel || 'HOJA DE RÓTULO').trim();
+      const boxSeqLabel = rawSeqLabel.replace(/\b(CAJA(?:\s+NUEVA)?\s+\d+)\s+DE\s+\d+\b/gi, '$1');
       const rows = Array.isArray(opts.rows) ? opts.rows : [];
       const pseudoRaw = (opts.pseudonimo !== undefined && opts.pseudonimo !== null)
         ? String(opts.pseudonimo)
@@ -8296,7 +8297,7 @@
         estante: b.estante || '',
         procedencia: b.procedencia || [],
         isFase2: !!b.isFase2,
-        boxSeqLabel: b.isVirtualSueltoBox ? 'CAJA NUEVA 1 DE 1 (SUELTOS)' : b.boxSeqLabel,
+        boxSeqLabel: b.isVirtualSueltoBox ? 'CAJA NUEVA 1 (SUELTOS)' : b.boxSeqLabel,
         rows: b.rows,
         orientation: rotuloPrintOrientation
       })).join('');
@@ -8330,7 +8331,7 @@
             estante: b.estante || '',
             procedencia: b.procedencia || [],
             isFase2: !!b.isFase2,
-            boxSeqLabel: b.isVirtualSueltoBox ? 'CAJA NUEVA 1 DE 1 (SUELTOS)' : b.boxSeqLabel,
+            boxSeqLabel: b.isVirtualSueltoBox ? 'CAJA NUEVA 1 (SUELTOS)' : b.boxSeqLabel,
             rows: b.rows,
             orientation: rotuloPrintOrientation
           }));
