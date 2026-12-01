@@ -441,15 +441,19 @@
     .armador-split-wide { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; align-items: start; }
     @media (max-width: 1024px) { .armador-split-wide { grid-template-columns: 1fr; } }
     .armador-photos-list-wide { display: flex; flex-direction: column; gap: 0.85rem; max-height: calc(92vh - 185px); overflow-y: auto; padding-right: 0.25rem; }
-    .armador-photo-stage { position: relative; background: #0F172A; overflow: auto; max-height: 365px; min-height: 180px; display: flex; align-items: flex-start; justify-content: flex-start; padding: 6px; box-sizing: border-box; }
+    .armador-photo-stage { position: relative; background: #0F172A; overflow: auto; max-height: 410px; min-height: 180px; display: flex; align-items: flex-start; justify-content: flex-start; padding: 6px; box-sizing: border-box; }
     .armador-photo-stage.zoom-fit { overflow: hidden; align-items: center; justify-content: center; }
-    .armador-photo-stage.zoom-fit img { max-width: 100%; max-height: 345px; width: auto; height: auto; cursor: zoom-in; }
-    .armador-photo-stage img { display: block; margin: auto; user-select: none; -webkit-user-drag: none; transition: transform 0.12s ease; cursor: grab; background: transparent; }
+    .armador-photo-stage.zoom-fit img { max-width: 100%; max-height: 395px; width: auto; height: auto; cursor: zoom-in; }
+    .armador-photo-stage img { display: block; margin: auto; user-select: none; -webkit-user-drag: none; transition: transform 0.12s ease; cursor: zoom-in; background: transparent; }
     .armador-photo-stage.ocr-selecting { cursor: crosshair !important; outline: 2.5px solid #7C3AED; }
     .armador-photo-stage.ocr-selecting img { cursor: crosshair !important; }
     .armador-loupe-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; justify-content: space-between; background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 8px; padding: 0.42rem 0.6rem; margin-bottom: 0.55rem; font-size: 0.72rem; }
     .loupe-btn { background: #FFFFFF; border: 1px solid #C4B5FD; color: #5B21B6; border-radius: 6px; padding: 0.22rem 0.52rem; font-size: 0.71rem; font-weight: 800; cursor: pointer; }
     .loupe-btn.active { background: #6D28D9; border-color: #5B21B6; color: #FFFFFF; }
+    .armador-loupe-box { position: fixed; pointer-events: none; z-index: 4200; width: 480px; height: 215px; overflow: hidden; border: 3px solid #7C3AED; border-radius: 12px; background: #0F172A; box-shadow: 0 18px 42px rgba(15,23,42,0.52); display: none; }
+    .armador-loupe-box img { position: absolute; left: 50%; top: 50%; max-width: none; max-height: none; pointer-events: none; transform-origin: center center; }
+    .armador-loupe-crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin-left: -11px; margin-top: -11px; border: 1.5px solid rgba(124,58,237,0.75); border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.6); }
+    .armador-loupe-tag { position: absolute; right: 8px; bottom: 6px; background: rgba(15,23,42,0.86); color: #E9D5FF; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; pointer-events: none; }
     .armador-crop-rect { position: absolute; border: 2.5px dashed #FACC15; background: rgba(124, 58, 237, 0.22); box-shadow: 0 0 0 1px rgba(0,0,0,0.6); pointer-events: none; z-index: 20; }
     .armador-crop-dot { position: absolute; width: 12px; height: 12px; margin-left: -6px; margin-top: -6px; border-radius: 50%; background: #FACC15; border: 2px solid #4C1D95; pointer-events: none; z-index: 21; }
     .armador-ocr-banner { display: none; background: #FEF3C7; border: 1.5px solid #F59E0B; color: #92400E; border-radius: 8px; padding: 0.45rem 0.65rem; margin-bottom: 0.55rem; font-size: 0.74rem; font-weight: 800; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
@@ -6896,7 +6900,7 @@
       if (photosPane) {
         photosPane.innerHTML = displayFotos.length > 0 ? displayFotos.map((f, i) => {
           const directUrl = resolveDirectImageUrl(f.dataUrl, f.file_id || f.drive_url);
-          const hdUrl = String(directUrl || '').replace(/sz=w\d+/, 'sz=w1800');
+          const hdUrl = String(directUrl || '').replace(/sz=w\d+/, 'sz=w2000');
           const cleanNote = (f.nota && f.nota !== cod && f.nota !== 'Contenido no especificado') ? f.nota.replace(/^\[IT\d+\]\s*/i, '').trim() : '';
           const ocrText = (f.ocr_acervo || '').replace(/\|/g, ', ').trim();
           const candidateText = ocrText || (/^(?:Elemento|Archivador\s*\/\s*File)\s*\d+$/i.test(cleanNote) ? '' : cleanNote) || '';
@@ -6912,8 +6916,12 @@
             <div class="armador-photo-item">
               <div class="armador-photo-stage zoom-fit" data-photo-idx="${i}" data-file-id="${escapeHtmlAttr(fid)}" data-drive-url="${escapeHtmlAttr(f.drive_url || '')}" data-ocr-raw="${escapeHtmlAttr(f.ocr_raw || '')}" onclick="handleArmadorStageClick(this, event)" onmousemove="handleArmadorStageMove(this, event)" ondblclick="if(!armadorOcrState.active) openDashboardLightbox('${hdUrl}')">
                 <img src="${directUrl}" data-rot="0" data-hd-src="${hdUrl}"
+                     onmouseenter="showArmadorLoupe(this, event)"
+                     onmousemove="moveArmadorLoupe(this, event)"
+                     onmouseleave="hideArmadorLoupe()"
+                     onwheel="wheelArmadorLoupe(this, event)"
                      onerror="handleDriveImgError(this, '${escapeHtmlAttr(fid || f.drive_url || '')}')"
-                     title="Usa los botones de zoom arriba, doble clic para pantalla completa, o ✂️ Reconocer Sector en 2 clics">
+                     title="Pasa el cursor para leer con la Lupa HD (Ctrl+Rueda ajusta aumento) • Doble clic para pantalla completa">
               </div>
               <div class="armador-photo-meta">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -6946,40 +6954,91 @@
 
       cancelArmadorOcrMode();
       hideArmadorOcrResultBar();
-      setArmadorPhotoZoom(armadorPhotoZoomPct);
+      setArmadorLoupeZoom(armadorLoupeZoom);
+      hideArmadorLoupe();
       setRotuloPrintOrientation(rotuloPrintOrientation);
       renderArmadorRotuloTable();
       const modal = document.getElementById('armadorRotuloModal');
       if (modal) modal.classList.add('open');
     }
 
-    let armadorPhotoZoomPct = 100;
+    let armadorLoupeZoom = 2.8;
 
-    function setArmadorPhotoZoom(pct) {
-      armadorPhotoZoomPct = Number(pct) || 100;
-      document.querySelectorAll('.loupe-btn[data-zoom-pct]').forEach(btn => {
-        btn.classList.toggle('active', Number(btn.dataset.zoomPct) === armadorPhotoZoomPct);
+    function setArmadorLoupeZoom(z) {
+      armadorLoupeZoom = Number(z) || 0;
+      document.querySelectorAll('.loupe-btn[data-loupe-z]').forEach(btn => {
+        btn.classList.toggle('active', Math.abs(Number(btn.dataset.loupeZ) - armadorLoupeZoom) < 0.05);
       });
-      document.querySelectorAll('#armadorPhotosPane .armador-photo-stage').forEach(stage => {
-        const imgEl = stage.querySelector('img');
-        if (!imgEl) return;
-        const deg = parseInt(imgEl.dataset.rot || '0', 10) || 0;
-        if (armadorPhotoZoomPct <= 100) {
-          stage.classList.add('zoom-fit');
-          imgEl.style.width = '';
-          imgEl.style.maxWidth = (deg % 180 !== 0) ? '290px' : '';
-          imgEl.style.maxHeight = (deg % 180 !== 0) ? '290px' : '';
-          imgEl.style.cursor = armadorOcrState.active ? 'crosshair' : 'default';
-          stage.scrollLeft = 0;
-          stage.scrollTop = 0;
-        } else {
-          stage.classList.remove('zoom-fit');
-          imgEl.style.width = `${armadorPhotoZoomPct}%`;
-          imgEl.style.maxWidth = 'none';
-          imgEl.style.maxHeight = 'none';
-          imgEl.style.cursor = armadorOcrState.active ? 'crosshair' : 'grab';
-        }
+      document.querySelectorAll('#armadorPhotosPane .armador-photo-stage img').forEach(imgEl => {
+        imgEl.style.cursor = armadorOcrState.active ? 'crosshair' : (armadorLoupeZoom > 0 ? 'zoom-in' : 'default');
       });
+      if (armadorLoupeZoom <= 0) hideArmadorLoupe();
+    }
+
+    function showArmadorLoupe(imgEl, e) {
+      if (armadorOcrState.active || armadorLoupeZoom <= 0 || !imgEl) return;
+      moveArmadorLoupe(imgEl, e);
+    }
+
+    function moveArmadorLoupe(imgEl, e) {
+      const box = document.getElementById('armadorHoverLoupe');
+      const loupeImg = document.getElementById('armadorHoverLoupeImg');
+      const tag = document.getElementById('armadorHoverLoupeTag');
+      if (!box || !loupeImg || armadorOcrState.active || armadorLoupeZoom <= 0 || !imgEl || !imgEl.offsetWidth) {
+        if (box) box.style.display = 'none';
+        return;
+      }
+
+      const hdSrc = imgEl.dataset.hdSrc || imgEl.src;
+      if (loupeImg.dataset.currentSrc !== hdSrc) {
+        loupeImg.dataset.currentSrc = hdSrc;
+        loupeImg.onerror = () => {
+          if (loupeImg.src !== imgEl.src) loupeImg.src = imgEl.src;
+        };
+        loupeImg.src = hdSrc;
+      }
+
+      const rect = imgEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const zoom = armadorLoupeZoom;
+      const deg = parseInt(imgEl.dataset.rot || '0', 10) || 0;
+      const baseW = imgEl.offsetWidth;
+      const baseH = imgEl.offsetHeight;
+
+      loupeImg.style.width = `${baseW * zoom}px`;
+      loupeImg.style.height = `${baseH * zoom}px`;
+      loupeImg.style.marginLeft = `${-(baseW * zoom) / 2}px`;
+      loupeImg.style.marginTop = `${-(baseH * zoom) / 2}px`;
+      loupeImg.style.transform = `translate(${-dx * zoom}px, ${-dy * zoom}px) rotate(${deg}deg)`;
+
+      const lensW = box.offsetWidth || 480;
+      const lensH = box.offsetHeight || 215;
+      const left = Math.max(12, Math.min(window.innerWidth - lensW - 12, e.clientX - lensW / 2));
+      const top = (e.clientY - lensH - 22 >= 10)
+        ? (e.clientY - lensH - 22)
+        : Math.min(window.innerHeight - lensH - 12, e.clientY + 24);
+
+      box.style.left = `${Math.round(left)}px`;
+      box.style.top = `${Math.round(top)}px`;
+      box.style.display = 'block';
+      if (tag) tag.innerText = `🔍 ${zoom.toFixed(1)}x • Ctrl+Rueda`;
+    }
+
+    function wheelArmadorLoupe(imgEl, e) {
+      if (armadorLoupeZoom <= 0 || armadorOcrState.active || (!e.ctrlKey && !e.altKey)) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.35 : -0.35;
+      armadorLoupeZoom = Math.max(1.6, Math.min(5.0, Math.round((armadorLoupeZoom + delta) * 100) / 100));
+      setArmadorLoupeZoom(armadorLoupeZoom);
+      moveArmadorLoupe(imgEl, e);
+    }
+
+    function hideArmadorLoupe() {
+      const box = document.getElementById('armadorHoverLoupe');
+      if (box) box.style.display = 'none';
     }
 
     function rotateArmadorPhoto(btnEl) {
@@ -6990,8 +7049,16 @@
       const nextDeg = ((parseInt(imgEl.dataset.rot || '0', 10) || 0) + 90) % 360;
       imgEl.dataset.rot = String(nextDeg);
       imgEl.style.transform = nextDeg ? `rotate(${nextDeg}deg)` : '';
-      stage.style.minHeight = (nextDeg % 180 !== 0) ? '320px' : '';
-      setArmadorPhotoZoom(armadorPhotoZoomPct);
+      if (nextDeg % 180 !== 0) {
+        stage.style.minHeight = '340px';
+        imgEl.style.maxWidth = '310px';
+        imgEl.style.maxHeight = '310px';
+      } else {
+        stage.style.minHeight = '';
+        imgEl.style.maxWidth = '';
+        imgEl.style.maxHeight = '';
+      }
+      hideArmadorLoupe();
     }
 
     // =========================================================================
@@ -7049,6 +7116,7 @@
         showToast("No hay fotos cargadas para reconocer.");
         return;
       }
+      hideArmadorLoupe();
       clearArmadorCropOverlays();
       armadorOcrState.active = true;
       armadorOcrState.step = 1;
@@ -7080,7 +7148,7 @@
       document.querySelectorAll('#armadorPhotosPane .armador-photo-stage').forEach(s => {
         s.classList.remove('ocr-selecting');
         const im = s.querySelector('img');
-        if (im) im.style.cursor = armadorPhotoZoomPct > 100 ? 'grab' : 'default';
+        if (im) im.style.cursor = armadorLoupeZoom > 0 ? 'zoom-in' : 'default';
       });
       const mainBtn = document.getElementById('btnArmadorOcrSector');
       if (mainBtn) {
@@ -7491,6 +7559,7 @@
     }
 
     function closeArmadorRotuloModal() {
+      hideArmadorLoupe();
       cancelArmadorOcrMode();
       const modal = document.getElementById('armadorRotuloModal');
       if (modal) modal.classList.remove('open');
@@ -9237,17 +9306,16 @@
         <div class="armador-split armador-split-wide">
           <div class="armador-panel">
             <div style="font-weight:800; color:#1E293B; font-size:0.86rem; margin-bottom:0.4rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
-              <span>📸 Fotos Censadas — Elige el Zoom o Reconoce un Sector</span>
-              <span style="font-size:0.71rem; color:#64748B;">Desplaza o usa Pantalla completa</span>
+              <span>📸 Fotos Censadas — Pasa el cursor para usar la Lupa HD</span>
+              <span style="font-size:0.71rem; color:#64748B;">Ctrl+Rueda ajusta lupa • Doble clic pantalla completa</span>
             </div>
             <div class="armador-loupe-toolbar">
               <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-                <span style="font-weight:800; color:#4C1D95;">🔍 Zoom:</span>
-                <button type="button" class="loupe-btn active" data-zoom-pct="100" onclick="setArmadorPhotoZoom(100)">Ajustar</button>
-                <button type="button" class="loupe-btn" data-zoom-pct="140" onclick="setArmadorPhotoZoom(140)">140%</button>
-                <button type="button" class="loupe-btn" data-zoom-pct="185" onclick="setArmadorPhotoZoom(185)">185%</button>
-                <button type="button" class="loupe-btn" data-zoom-pct="240" onclick="setArmadorPhotoZoom(240)">240%</button>
-                <button type="button" class="loupe-btn" data-zoom-pct="300" onclick="setArmadorPhotoZoom(300)">300%</button>
+                <span style="font-weight:800; color:#4C1D95;">🔍 Lupa:</span>
+                <button type="button" class="loupe-btn" data-loupe-z="2" onclick="setArmadorLoupeZoom(2)">2x</button>
+                <button type="button" class="loupe-btn active" data-loupe-z="2.8" onclick="setArmadorLoupeZoom(2.8)">2.8x</button>
+                <button type="button" class="loupe-btn" data-loupe-z="3.8" onclick="setArmadorLoupeZoom(3.8)">3.8x</button>
+                <button type="button" class="loupe-btn" data-loupe-z="0" onclick="setArmadorLoupeZoom(0)">Apagar</button>
               </div>
               <button type="button" id="btnArmadorOcrSector" class="loupe-btn" style="background:#FEF3C7; border-color:#F59E0B; color:#92400E; padding:0.28rem 0.68rem;" onclick="toggleArmadorOcrMode()" title="Haz clic en 2 esquinas de un sector de la foto para leer el texto y llenar el rótulo automáticamente">✂️ Reconocer Contenido (2 clics)</button>
             </div>
@@ -9255,7 +9323,7 @@
               <span id="armadorOcrBannerText">🎯 Paso 1/2...</span>
               <button type="button" onclick="cancelArmadorOcrMode()" style="background:#FFFFFF; border:1px solid #D97706; color:#92400E; border-radius:5px; padding:2px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;">✕ Cancelar</button>
             </div>
-            <div class="armador-photos-list-wide" id="armadorPhotosPane"></div>
+            <div class="armador-photos-list-wide" id="armadorPhotosPane" onscroll="hideArmadorLoupe()"></div>
           </div>
 
           <div class="armador-panel">
@@ -9315,6 +9383,12 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <div id="armadorHoverLoupe" class="armador-loupe-box">
+    <img id="armadorHoverLoupeImg" alt="Lupa HD">
+    <div class="armador-loupe-crosshair"></div>
+    <div id="armadorHoverLoupeTag" class="armador-loupe-tag">🔍 2.8x</div>
   </div>
 
   <!-- Modal Completador en Lote de Fechas Inicio / Fin -->
