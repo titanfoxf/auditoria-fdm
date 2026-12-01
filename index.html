@@ -441,15 +441,17 @@
     .armador-split-wide { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; align-items: start; }
     @media (max-width: 1024px) { .armador-split-wide { grid-template-columns: 1fr; } }
     .armador-photos-list-wide { display: flex; flex-direction: column; gap: 0.85rem; max-height: calc(92vh - 185px); overflow-y: auto; padding-right: 0.25rem; }
-    .armador-photo-stage { position: relative; background: #0F172A; overflow: auto; max-height: 410px; min-height: 180px; display: flex; align-items: flex-start; justify-content: flex-start; padding: 6px; box-sizing: border-box; }
-    .armador-photo-stage.zoom-fit { overflow: hidden; align-items: center; justify-content: center; }
+    .armador-photo-stage { position: relative; background: #0F172A; overflow: hidden; max-height: 410px; min-height: 180px; display: flex; align-items: center; justify-content: center; padding: 6px; box-sizing: border-box; }
     .armador-photo-stage.zoom-fit img { max-width: 100%; max-height: 395px; width: auto; height: auto; cursor: zoom-in; }
+    .armador-photos-list-wide.photo-scale-2x .armador-photo-stage { max-height: none; padding: 2px; overflow: hidden; }
+    .armador-photos-list-wide.photo-scale-2x .armador-photo-stage img { width: 100%; max-width: 100%; max-height: none; height: auto; }
     .armador-photo-stage img { display: block; margin: auto; user-select: none; -webkit-user-drag: none; transition: transform 0.12s ease; cursor: zoom-in; background: transparent; }
     .armador-photo-stage.ocr-selecting { cursor: crosshair !important; outline: 2.5px solid #7C3AED; }
     .armador-photo-stage.ocr-selecting img { cursor: crosshair !important; }
     .armador-loupe-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; justify-content: space-between; background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 8px; padding: 0.42rem 0.6rem; margin-bottom: 0.55rem; font-size: 0.72rem; }
     .loupe-btn { background: #FFFFFF; border: 1px solid #C4B5FD; color: #5B21B6; border-radius: 6px; padding: 0.22rem 0.52rem; font-size: 0.71rem; font-weight: 800; cursor: pointer; }
     .loupe-btn.active { background: #6D28D9; border-color: #5B21B6; color: #FFFFFF; }
+    .loupe-btn.loupe-off { background: #F1F5F9; border-color: #CBD5E1; color: #64748B; }
     .armador-loupe-box { position: fixed; pointer-events: none; z-index: 4200; width: 480px; height: 215px; overflow: hidden; border: 3px solid #7C3AED; border-radius: 12px; background: #0F172A; box-shadow: 0 18px 42px rgba(15,23,42,0.52); display: none; }
     .armador-loupe-box img { position: absolute; left: 50%; top: 50%; max-width: none; max-height: none; pointer-events: none; transform-origin: center center; }
     .armador-loupe-crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin-left: -11px; margin-top: -11px; border: 1.5px solid rgba(124,58,237,0.75); border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.6); }
@@ -6954,7 +6956,8 @@
 
       cancelArmadorOcrMode();
       hideArmadorOcrResultBar();
-      setArmadorLoupeZoom(armadorLoupeZoom);
+      setArmadorPhotoScale(armadorPhotoScaleMode);
+      syncArmadorLoupeUi();
       hideArmadorLoupe();
       setRotuloPrintOrientation(rotuloPrintOrientation);
       renderArmadorRotuloTable();
@@ -6962,21 +6965,100 @@
       if (modal) modal.classList.add('open');
     }
 
+    let armadorPhotoScaleMode = 'fit';
+    let armadorLoupeEnabled = true;
     let armadorLoupeZoom = 2.8;
+    try {
+      const savedScale = localStorage.getItem('fdm_armador_photo_scale');
+      if (savedScale === '2x' || savedScale === 'fit') armadorPhotoScaleMode = savedScale;
+      const savedLoupeOn = localStorage.getItem('fdm_armador_loupe_enabled');
+      if (savedLoupeOn === '0' || savedLoupeOn === 'false') armadorLoupeEnabled = false;
+      const savedZoom = parseFloat(localStorage.getItem('fdm_armador_loupe_zoom') || '');
+      if (!isNaN(savedZoom) && savedZoom >= 1.6 && savedZoom <= 5.0) armadorLoupeZoom = savedZoom;
+    } catch (e) {}
 
-    function setArmadorLoupeZoom(z) {
-      armadorLoupeZoom = Number(z) || 0;
+    function applyArmadorPhotoRotationSizing(stage, imgEl) {
+      if (!stage || !imgEl) return;
+      const deg = parseInt(imgEl.dataset.rot || '0', 10) || 0;
+      const is2x = armadorPhotoScaleMode === '2x';
+      if (deg % 180 !== 0) {
+        const boxPx = is2x ? 480 : 310;
+        stage.style.minHeight = is2x ? '500px' : '340px';
+        imgEl.style.width = 'auto';
+        imgEl.style.maxWidth = `${boxPx}px`;
+        imgEl.style.maxHeight = `${boxPx}px`;
+      } else {
+        stage.style.minHeight = '';
+        imgEl.style.width = '';
+        imgEl.style.maxWidth = '';
+        imgEl.style.maxHeight = '';
+      }
+    }
+
+    function setArmadorPhotoScale(mode) {
+      armadorPhotoScaleMode = (mode === '2x') ? '2x' : 'fit';
+      try { localStorage.setItem('fdm_armador_photo_scale', armadorPhotoScaleMode); } catch (e) {}
+      const is2x = armadorPhotoScaleMode === '2x';
+      const pane = document.getElementById('armadorPhotosPane');
+      if (pane) pane.classList.toggle('photo-scale-2x', is2x);
+      document.querySelectorAll('.loupe-btn[data-photo-scale]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.photoScale === armadorPhotoScaleMode);
+      });
+      document.querySelectorAll('#armadorPhotosPane .armador-photo-stage').forEach(stage => {
+        stage.classList.toggle('zoom-fit', !is2x);
+        const imgEl = stage.querySelector('img');
+        if (!imgEl) return;
+        if (is2x && imgEl.dataset.hdSrc && imgEl.src !== imgEl.dataset.hdSrc) {
+          if (!imgEl.dataset.baseSrc) imgEl.dataset.baseSrc = imgEl.src;
+          imgEl.onerror = () => {
+            if (imgEl.dataset.baseSrc && imgEl.src !== imgEl.dataset.baseSrc) imgEl.src = imgEl.dataset.baseSrc;
+          };
+          imgEl.src = imgEl.dataset.hdSrc;
+        }
+        applyArmadorPhotoRotationSizing(stage, imgEl);
+      });
+      hideArmadorLoupe();
+    }
+
+    function toggleArmadorLoupeEnabled() {
+      armadorLoupeEnabled = !armadorLoupeEnabled;
+      try { localStorage.setItem('fdm_armador_loupe_enabled', armadorLoupeEnabled ? '1' : '0'); } catch (e) {}
+      syncArmadorLoupeUi();
+    }
+
+    function syncArmadorLoupeUi() {
+      const tglBtn = document.getElementById('btnToggleArmadorLoupe');
+      if (tglBtn) {
+        tglBtn.innerText = armadorLoupeEnabled ? '🔍 Lupa: ON' : '🚫 Lupa: OFF';
+        tglBtn.classList.toggle('active', armadorLoupeEnabled);
+        tglBtn.classList.toggle('loupe-off', !armadorLoupeEnabled);
+      }
       document.querySelectorAll('.loupe-btn[data-loupe-z]').forEach(btn => {
-        btn.classList.toggle('active', Math.abs(Number(btn.dataset.loupeZ) - armadorLoupeZoom) < 0.05);
+        const isMatch = armadorLoupeEnabled && Math.abs(Number(btn.dataset.loupeZ) - armadorLoupeZoom) < 0.05;
+        btn.classList.toggle('active', isMatch);
+        btn.style.opacity = armadorLoupeEnabled ? '1' : '0.55';
       });
       document.querySelectorAll('#armadorPhotosPane .armador-photo-stage img').forEach(imgEl => {
-        imgEl.style.cursor = armadorOcrState.active ? 'crosshair' : (armadorLoupeZoom > 0 ? 'zoom-in' : 'default');
+        imgEl.style.cursor = armadorOcrState.active ? 'crosshair' : (armadorLoupeEnabled && armadorLoupeZoom > 0 ? 'zoom-in' : 'default');
       });
-      if (armadorLoupeZoom <= 0) hideArmadorLoupe();
+      if (!armadorLoupeEnabled || armadorLoupeZoom <= 0) hideArmadorLoupe();
+    }
+
+    function setArmadorLoupeZoom(z) {
+      const val = Number(z) || 0;
+      if (val <= 0) {
+        armadorLoupeEnabled = false;
+      } else {
+        armadorLoupeZoom = val;
+        armadorLoupeEnabled = true;
+        try { localStorage.setItem('fdm_armador_loupe_zoom', String(armadorLoupeZoom)); } catch (e) {}
+      }
+      try { localStorage.setItem('fdm_armador_loupe_enabled', armadorLoupeEnabled ? '1' : '0'); } catch (e) {}
+      syncArmadorLoupeUi();
     }
 
     function showArmadorLoupe(imgEl, e) {
-      if (armadorOcrState.active || armadorLoupeZoom <= 0 || !imgEl) return;
+      if (armadorOcrState.active || !armadorLoupeEnabled || armadorLoupeZoom <= 0 || !imgEl) return;
       moveArmadorLoupe(imgEl, e);
     }
 
@@ -6984,7 +7066,7 @@
       const box = document.getElementById('armadorHoverLoupe');
       const loupeImg = document.getElementById('armadorHoverLoupeImg');
       const tag = document.getElementById('armadorHoverLoupeTag');
-      if (!box || !loupeImg || armadorOcrState.active || armadorLoupeZoom <= 0 || !imgEl || !imgEl.offsetWidth) {
+      if (!box || !loupeImg || armadorOcrState.active || !armadorLoupeEnabled || armadorLoupeZoom <= 0 || !imgEl || !imgEl.offsetWidth) {
         if (box) box.style.display = 'none';
         return;
       }
@@ -7028,11 +7110,12 @@
     }
 
     function wheelArmadorLoupe(imgEl, e) {
-      if (armadorLoupeZoom <= 0 || armadorOcrState.active || (!e.ctrlKey && !e.altKey)) return;
+      if (!armadorLoupeEnabled || armadorLoupeZoom <= 0 || armadorOcrState.active || (!e.ctrlKey && !e.altKey)) return;
       e.preventDefault();
       const delta = e.deltaY < 0 ? 0.35 : -0.35;
       armadorLoupeZoom = Math.max(1.6, Math.min(5.0, Math.round((armadorLoupeZoom + delta) * 100) / 100));
-      setArmadorLoupeZoom(armadorLoupeZoom);
+      try { localStorage.setItem('fdm_armador_loupe_zoom', String(armadorLoupeZoom)); } catch (e) {}
+      syncArmadorLoupeUi();
       moveArmadorLoupe(imgEl, e);
     }
 
@@ -7049,15 +7132,7 @@
       const nextDeg = ((parseInt(imgEl.dataset.rot || '0', 10) || 0) + 90) % 360;
       imgEl.dataset.rot = String(nextDeg);
       imgEl.style.transform = nextDeg ? `rotate(${nextDeg}deg)` : '';
-      if (nextDeg % 180 !== 0) {
-        stage.style.minHeight = '340px';
-        imgEl.style.maxWidth = '310px';
-        imgEl.style.maxHeight = '310px';
-      } else {
-        stage.style.minHeight = '';
-        imgEl.style.maxWidth = '';
-        imgEl.style.maxHeight = '';
-      }
+      applyArmadorPhotoRotationSizing(stage, imgEl);
       hideArmadorLoupe();
     }
 
@@ -7148,7 +7223,7 @@
       document.querySelectorAll('#armadorPhotosPane .armador-photo-stage').forEach(s => {
         s.classList.remove('ocr-selecting');
         const im = s.querySelector('img');
-        if (im) im.style.cursor = armadorLoupeZoom > 0 ? 'zoom-in' : 'default';
+        if (im) im.style.cursor = (armadorLoupeEnabled && armadorLoupeZoom > 0) ? 'zoom-in' : 'default';
       });
       const mainBtn = document.getElementById('btnArmadorOcrSector');
       if (mainBtn) {
@@ -9311,11 +9386,14 @@
             </div>
             <div class="armador-loupe-toolbar">
               <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-                <span style="font-weight:800; color:#4C1D95;">🔍 Lupa:</span>
+                <span style="font-weight:800; color:#4C1D95;">🖼️ Foto:</span>
+                <button type="button" class="loupe-btn active" data-photo-scale="fit" onclick="setArmadorPhotoScale('fit')" title="Ajustar foto completa en el recuadro">Normal</button>
+                <button type="button" class="loupe-btn" data-photo-scale="2x" onclick="setArmadorPhotoScale('2x')" title="Ampliar foto a todo el ancho sin crear otro scroll">Zoom 2x</button>
+                <span style="color:#CBD5E1; margin:0 2px;">|</span>
+                <button type="button" id="btnToggleArmadorLoupe" class="loupe-btn active" onclick="toggleArmadorLoupeEnabled()" title="Activar o desactivar la lupa flotante">🔍 Lupa: ON</button>
                 <button type="button" class="loupe-btn" data-loupe-z="2" onclick="setArmadorLoupeZoom(2)">2x</button>
                 <button type="button" class="loupe-btn active" data-loupe-z="2.8" onclick="setArmadorLoupeZoom(2.8)">2.8x</button>
                 <button type="button" class="loupe-btn" data-loupe-z="3.8" onclick="setArmadorLoupeZoom(3.8)">3.8x</button>
-                <button type="button" class="loupe-btn" data-loupe-z="0" onclick="setArmadorLoupeZoom(0)">Apagar</button>
               </div>
               <button type="button" id="btnArmadorOcrSector" class="loupe-btn" style="background:#FEF3C7; border-color:#F59E0B; color:#92400E; padding:0.28rem 0.68rem;" onclick="toggleArmadorOcrMode()" title="Haz clic en 2 esquinas de un sector de la foto para leer el texto y llenar el rótulo automáticamente">✂️ Reconocer Contenido (2 clics)</button>
             </div>
