@@ -4083,6 +4083,7 @@
     function hydrateFase2FromPhotos() {
       const f2Map = getFase2BoxesMap();
       let changed = false;
+      let purgedZombieRemap = false;
 
       // Índice global de fotos reclamadas en attachedFotos y cajas trasladadas (anti-filtración / anti-reaparición)
       const globalClaimedPhotoKeys = new Map();
@@ -4124,8 +4125,36 @@
         const deletedCodesArr = Array.isArray(entry?.deletedCodes) ? entry.deletedCodes : [];
         const deletedSet = new Set(deletedCodesArr.map(c => String(c || '').trim()).filter(Boolean));
         const photoRemap = (entry && typeof entry.photoRemap === 'object' && entry.photoRemap) ? entry.photoRemap : null;
-        const codeRemap = (entry && typeof entry.codeRemap === 'object' && entry.codeRemap) ? entry.codeRemap : null;
+        let codeRemap = (entry && typeof entry.codeRemap === 'object' && entry.codeRemap) ? entry.codeRemap : null;
         const codeRemapAtMs = parseSafeIsoTimestampMs(entry?.codeRemapAt);
+
+        // Auto-purga de codeRemap zombi cuando Drive/Sheets ya fueron renombrados a los códigos finales
+        if (codeRemap && Object.keys(codeRemap).length > 0 && (!photoRemap || Object.keys(photoRemap).length === 0)) {
+          const boxCodes = new Set((Array.isArray(entry?.boxes) ? entry.boxes : []).map(b => String(b?.codigo || '').trim()).filter(Boolean));
+          const rawActiveCodes = new Set();
+          fData.fotos.forEach(f => {
+            if (!isFase2Photo(f)) return;
+            const aliases = getFase2PhotoKeyAliases(f);
+            if (aliases.some(k => hiddenSet.has(k))) return;
+            const claim = aliases.map(k => globalClaimedPhotoKeys.get(k)).find(Boolean);
+            if (claim && String(claim.destOid) !== String(obraId)) return;
+            const rc = String(f._raw_codigo_caja || f.codigo_caja || '').trim();
+            if (rc) rawActiveCodes.add(rc);
+          });
+          const oldKeys = Object.keys(codeRemap);
+          const targetVals = Object.values(codeRemap).map(v => String(v || '').trim()).filter(Boolean);
+          const allRawInBoxes = rawActiveCodes.size > 0 && boxCodes.size > 0 && Array.from(rawActiveCodes).every(c => boxCodes.has(c));
+          const allOldInBoxes = oldKeys.every(c => boxCodes.has(c));
+          const anyTargetAlreadyRaw = targetVals.some(t => rawActiveCodes.has(t));
+          if (allRawInBoxes && allOldInBoxes && anyTargetAlreadyRaw) {
+            delete entry.codeRemap;
+            delete entry.codeRemapAt;
+            entry.updatedAt = new Date().toISOString();
+            codeRemap = null;
+            changed = true;
+            purgedZombieRemap = true;
+          }
+        }
 
         fData.fotos = fData.fotos.filter(f => {
           if (!isFase2Photo(f)) return true;
@@ -4282,7 +4311,11 @@
         });
       });
 
-      if (changed) saveFase2BoxesMap(f2Map, { skipCloudSync: true });
+      if (purgedZombieRemap) {
+        saveFase2BoxesMap(f2Map, { immediate: true });
+      } else if (changed) {
+        saveFase2BoxesMap(f2Map, { skipCloudSync: true });
+      }
       return f2Map;
     }
 
@@ -4773,6 +4806,11 @@
         const syncDriveMovesBtn = pendingDriveOps.length > 0
           ? `<button type="button" onclick="syncPendingDriveMovesForObra(${obraId})" style="background:#EFF6FF; color:#1D4ED8; border:1px solid #60A5FA; border-radius:7px; padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Renombrar archivos físicos en Google Drive y actualizar obra/código en CENSO_CAJAS_FOTOS (${pendingDriveOps.length} foto(s))">☁️ Renombrar en Drive/Sheets (${pendingDriveOps.length})</button>`
           : '';
+        const f2ObraEntry = getFase2BoxesMap()[obraId];
+        const hasLegacyCodeRemap = !!(f2ObraEntry && f2ObraEntry.codeRemap && Object.keys(f2ObraEntry.codeRemap).length > 0);
+        const clearLegacyRemapBtn = hasLegacyCodeRemap
+          ? `<button type="button" onclick="clearLegacyCodeRemapForObra(${obraId})" style="background:#F8FAFC; color:#475569; border:1px solid #CBD5E1; border-radius:7px; padding:0.35rem 0.65rem; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Si Drive y Sheets ya tienen los códigos correctos, limpia el remapeo temporal y usa directamente los nombres de Drive">🧹 Usar códigos reales de Drive</button>`
+          : '';
 
         stripEl.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -4788,6 +4826,7 @@
               ${printAllF2Btn}
               ${renumberF2Btn}
               ${syncDriveMovesBtn}
+              ${clearLegacyRemapBtn}
               ${closeBtn}
             </div>
           </div>
@@ -5539,14 +5578,21 @@
         if (entry.codeRemap && typeof entry.codeRemap === 'object') {
           const fDataOid = fieldPhotosMap[oidKey] || { fotos: [] };
           Object.keys(entry.codeRemap).forEach(oldC => {
-            const hasRemaining = (fDataOid.fotos || []).some(f =>
-              isFase2Photo(f) && !f.copied_from_f1 && String(f._raw_codigo_caja || '').trim() === oldC
-            );
+            const hasRemaining = (fDataOid.fotos || []).some(f => {
+              if (!isFase2Photo(f) || f.copied_from_f1) return false;
+              const rCod = String(f._raw_codigo_caja || '').trim();
+              const cCod = String(f.codigo_caja || '').trim();
+              return rCod === oldC && cCod !== oldC;
+            });
             if (!hasRemaining) {
               delete entry.codeRemap[oldC];
               f2Changed = true;
             }
           });
+          if (Object.keys(entry.codeRemap).length === 0) {
+            delete entry.codeRemapAt;
+            f2Changed = true;
+          }
         }
       });
 
@@ -5674,6 +5720,22 @@
         showToast(`☁️ Drive y Sheets actualizados: ${totalRows} fila(s), ${totalRenamed} archivo(s) renombrado(s)${totalMoved ? `, ${totalMoved} movido(s)` : ''}.`);
       }
       return { status: 'success', rows_updated: totalRows, files_renamed: totalRenamed, files_moved: totalMoved };
+    }
+
+    function clearLegacyCodeRemapForObra(obraId) {
+      const oid = parseInt(obraId, 10) || obraId;
+      const f2Map = getFase2BoxesMap();
+      const entry = f2Map[oid];
+      if (!entry || typeof entry !== 'object') return false;
+      delete entry.codeRemap;
+      delete entry.codeRemapAt;
+      delete entry.photoRemap;
+      entry.updatedAt = new Date().toISOString();
+      saveFase2BoxesMap(f2Map, { immediate: true });
+      hydrateFase2FromPhotos();
+      refreshAfterLayerChange(oid);
+      showToast('🧹 Mapeo temporal limpiado: usando códigos reales de Drive/Sheets');
+      return true;
     }
 
     let activeMoveF2Ctx = null;

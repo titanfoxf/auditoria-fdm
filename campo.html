@@ -2151,8 +2151,38 @@
         const hiddenSet = new Set((Array.isArray(ent.hiddenPhotoKeys) ? ent.hiddenPhotoKeys : []).map(k => String(k || '').trim()).filter(Boolean));
         const deletedSet = new Set((Array.isArray(ent.deletedCodes) ? ent.deletedCodes : []).map(c => String(c || '').trim()).filter(Boolean));
         const photoRemap = (ent.photoRemap && typeof ent.photoRemap === 'object') ? ent.photoRemap : null;
-        const codeRemap = (ent.codeRemap && typeof ent.codeRemap === 'object') ? ent.codeRemap : {};
+        let codeRemap = (ent.codeRemap && typeof ent.codeRemap === 'object') ? ent.codeRemap : {};
         const codeRemapAtMs = parseCampoSafeIsoTimestampMs(ent.codeRemapAt);
+
+        if (Object.keys(codeRemap).length > 0 && (!photoRemap || Object.keys(photoRemap).length === 0)) {
+          const boxCodes = new Set((Array.isArray(ent.boxes) ? ent.boxes : []).map(b => String(b?.codigo || '').trim()).filter(Boolean));
+          const rawActiveCodes = new Set();
+          fieldData[oid].fotos.forEach(f => {
+            if (!isCampoFase2Photo(f)) return;
+            const aliases = getCampoFase2PhotoKeyAliases(f);
+            if (aliases.some(k => hiddenSet.has(k))) return;
+            const claim = aliases.map(k => globalClaimedPhotoKeys.get(k)).find(Boolean);
+            if (claim && String(claim.destOid) !== String(oid)) return;
+            const rc = String(f._raw_codigo_caja || f.codigo_caja || '').trim();
+            if (rc) rawActiveCodes.add(rc);
+          });
+          const oldKeys = Object.keys(codeRemap);
+          const targetVals = Object.values(codeRemap).map(v => String(v || '').trim()).filter(Boolean);
+          const allRawInBoxes = rawActiveCodes.size > 0 && boxCodes.size > 0 && Array.from(rawActiveCodes).every(c => boxCodes.has(c));
+          const allOldInBoxes = oldKeys.every(c => boxCodes.has(c));
+          const anyTargetAlreadyRaw = targetVals.some(t => rawActiveCodes.has(t));
+          if (allRawInBoxes && allOldInBoxes && anyTargetAlreadyRaw) {
+            codeRemap = {};
+            try {
+              const lsF2 = JSON.parse(localStorage.getItem('fdm_fase2_boxes_v1') || '{}');
+              if (lsF2 && lsF2[oidKey]) {
+                delete lsF2[oidKey].codeRemap;
+                delete lsF2[oidKey].codeRemapAt;
+                localStorage.setItem('fdm_fase2_boxes_v1', JSON.stringify(lsF2));
+              }
+            } catch (e) {}
+          }
+        }
 
         fieldData[oid].fotos = fieldData[oid].fotos.filter(f => {
           if (!isCampoFase2Photo(f)) return true;
