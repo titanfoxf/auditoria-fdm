@@ -343,6 +343,124 @@ function doPost(e) {
     }
 
     // ==============================================================
+    // CASO 2.C2: REORGANIZAR / RENOMBRAR FOTOS TRAS TRASLADO O RENUMERACIÓN FASE 2
+    // ==============================================================
+    if (action === "reorganize_fase2_photos") {
+      const operations = Array.isArray(payload.operations) ? payload.operations : [];
+      if (operations.length === 0) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          action: "reorganize_fase2_photos",
+          message: "No se enviaron operaciones para reorganizar"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      const sheetCajas = getOrCreateSheetCajas(ss);
+      try {
+        crearRespaldoAutomaticoCajas(ss, sheetCajas, "RESPALDO_CAJAS_AUTO");
+      } catch (bakErr) {
+        Logger.log("Aviso respaldo automático antes de reorganizar: " + bakErr);
+      }
+
+      const opsByFileId = {};
+      const opsByUrl = {};
+      operations.forEach(op => {
+        if (!op || typeof op !== "object") return;
+        const fid = extractGasDriveFileId(op.file_id || op.drive_url);
+        const dUrl = String(op.drive_url || "").trim();
+        if (fid) opsByFileId[fid] = op;
+        if (dUrl) opsByUrl[dUrl] = op;
+      });
+
+      const data = sheetCajas.getDataRange().getValues();
+      let rowsUpdated = 0;
+      let filesRenamed = 0;
+      let filesMoved = 0;
+      const updatedFileIds = [];
+      const errors = [];
+      let cachedRootFolder = null;
+      const destFolderCache = {};
+
+      for (let i = 1; i < data.length; i++) {
+        const row = data[i];
+        const rowObraId = parseInt(row[1], 10);
+        const rowCod = String(row[2] || "").trim();
+        const rowUrl = String(row[6] || "").trim();
+        const rowFileId = extractGasDriveFileId(row[7] || rowUrl);
+
+        const op = (rowFileId && opsByFileId[rowFileId]) || (rowUrl && opsByUrl[rowUrl]) || null;
+        if (!op) continue;
+
+        const newObraId = parseInt(op.new_obra_id, 10) || rowObraId;
+        const oldObraId = parseInt(op.old_obra_id, 10) || rowObraId;
+        const newCod = String(op.new_codigo_caja || "").trim() || rowCod;
+        const oldCod = String(op.old_codigo_caja || "").trim() || rowCod;
+        const newAmb = String(op.new_ambiente || "").trim();
+        const newSubCod = String(op.new_sub_codigo || "").trim();
+        const newDesc = String(op.new_desc || "").trim();
+
+        if (newObraId && newObraId !== rowObraId) {
+          sheetCajas.getRange(i + 1, 2).setValue(newObraId);
+        }
+        if (newCod && newCod !== rowCod) {
+          sheetCajas.getRange(i + 1, 3).setValue(newCod);
+        }
+        if (newAmb) {
+          sheetCajas.getRange(i + 1, 4).setValue(newAmb);
+        }
+        if (rowFileId && String(row[7] || "").trim() !== rowFileId) {
+          sheetCajas.getRange(i + 1, 8).setValue(rowFileId);
+        }
+        rowsUpdated++;
+
+        if (rowFileId) {
+          try {
+            const file = DriveApp.getFileById(rowFileId);
+            if (file) {
+              const curName = file.getName();
+              const targetName = buildRenamedDriveFilename(curName, oldObraId, oldCod, newObraId, newCod, newSubCod);
+              if (targetName && targetName !== curName) {
+                file.setName(targetName);
+                filesRenamed++;
+              }
+              if (newObraId && oldObraId && newObraId !== oldObraId) {
+                try {
+                  if (!cachedRootFolder) cachedRootFolder = getOrCreateFolder(FOLDER_NAME);
+                  const folderKey = `${newObraId}::${newDesc}`;
+                  if (!destFolderCache[folderKey]) {
+                    const safeDesc = newDesc.replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 30);
+                    const obraFolderName = `OBRA_${String(newObraId).padStart(2, '0')}_${safeDesc}`;
+                    destFolderCache[folderKey] = getOrCreateSubFolder(cachedRootFolder, obraFolderName);
+                  }
+                  file.moveTo(destFolderCache[folderKey]);
+                  filesMoved++;
+                } catch (mvErr) {
+                  errors.push(`moveTo ${rowFileId}: ${mvErr.toString()}`);
+                }
+              }
+            }
+          } catch (drvErr) {
+            errors.push(`Drive ${rowFileId}: ${drvErr.toString()}`);
+          }
+          updatedFileIds.push(rowFileId);
+        } else if (rowUrl) {
+          updatedFileIds.push(rowUrl);
+        }
+      }
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        action: "reorganize_fase2_photos",
+        rows_updated: rowsUpdated,
+        files_renamed: filesRenamed,
+        files_moved: filesMoved,
+        updated_file_ids: updatedFileIds,
+        errors: errors,
+        message: `Reorganizadas ${rowsUpdated} fila(s), ${filesRenamed} archivo(s) renombrado(s) y ${filesMoved} movido(s)`
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // ==============================================================
     // CASO 2.D: GENERAR RESPALDO COMPLETO EN HOJA DE CÁLCULO
     // ==============================================================
     if (action === "backup_sheet") {
@@ -1037,4 +1155,35 @@ function filtrarAcervoAuditoria(rawText) {
   }
 
   return foundItems.join(' | ');
+}
+
+function extractGasDriveFileId(fileIdOrUrl) {
+  const s = String(fileIdOrUrl || '').trim();
+  if (!s) return '';
+  if (/^[-\w]{25,}$/.test(s)) return s;
+  const mD = s.match(/\/d\/([-\w]{25,})/);
+  if (mD) return mD[1];
+  const mId = s.match(/[?&]id=([-\w]{25,})/);
+  if (mId) return mId[1];
+  const mAny = s.match(/[-\w]{25,}/);
+  return mAny ? mAny[0] : '';
+}
+
+function buildRenamedDriveFilename(curName, oldObraId, oldCod, newObraId, newCod, newSubCod) {
+  const orig = String(curName || '').trim();
+  const extMatch = orig.match(/(\.[a-z0-9]{2,5})$/i);
+  const ext = extMatch ? extMatch[1] : '.jpg';
+  const targetObraPad = String(parseInt(newObraId, 10) || parseInt(oldObraId, 10) || 0).padStart(2, '0');
+  if (orig && oldCod && newCod && orig.toUpperCase().indexOf(String(oldCod).toUpperCase()) !== -1) {
+    const escOldCod = String(oldCod).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let nextName = orig.replace(new RegExp(escOldCod, 'ig'), String(newCod));
+    if (newObraId && oldObraId && String(newObraId) !== String(oldObraId)) {
+      const oldPad = String(parseInt(oldObraId, 10) || oldObraId).padStart(2, '0');
+      nextName = nextName.replace(new RegExp(`OBRA_0?${oldObraId}_`, 'i'), `OBRA_${targetObraPad}_`);
+      nextName = nextName.replace(new RegExp(`OBRA_${oldPad}_`, 'i'), `OBRA_${targetObraPad}_`);
+    }
+    return nextName;
+  }
+  const codePart = String(newSubCod || newCod || oldCod || 'CAJA').trim();
+  return `OBRA_${targetObraPad}_${codePart}${ext}`;
 }

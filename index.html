@@ -1193,6 +1193,119 @@
       }
     }
 
+    function ingestCloudCajasIntoFieldPhotosMap(listaCajas, repairedCloudBoxes) {
+      const list = Array.isArray(listaCajas) ? listaCajas : [];
+      const extractFidFn = typeof extractDriveFileId === 'function' ? extractDriveFileId : (v => String(v || '').trim());
+      const cloudOwnerByFid = {};
+      list.forEach(r => {
+        if (!r || !r.obra_id) return;
+        const cfid = extractFidFn(r.file_id || r.drive_url);
+        if (cfid) cloudOwnerByFid[cfid] = r.obra_id;
+      });
+
+      // Limpiar referencias nativas obsoletas si un file_id en Drive/Sheets ahora pertenece a otra obra
+      Object.keys(fieldPhotosMap || {}).forEach(oKey => {
+        const curOid = parseInt(oKey, 10) || oKey;
+        const entry = fieldPhotosMap[oKey];
+        if (!entry || !Array.isArray(entry.fotos)) return;
+        entry.fotos = entry.fotos.filter(f => {
+          if (!f || f.moved_from_obra || f.copied_from_f1) return true;
+          const isCloudOrig = !!(f.file_id || f.drive_url || String(f.id || '').startsWith('cloud_'));
+          if (!isCloudOrig) return true;
+          const fid = extractFidFn(f.file_id || f.drive_url);
+          if (fid && Object.prototype.hasOwnProperty.call(cloudOwnerByFid, fid)) {
+            return String(cloudOwnerByFid[fid]) === String(curOid);
+          }
+          return true;
+        });
+      });
+
+      const resolveImgFn = typeof resolveDirectImageUrl === 'function' ? resolveDirectImageUrl : (u => u || '');
+      const isPollutedFn = typeof isPollutedRotuloString === 'function' ? isPollutedRotuloString : () => false;
+      const cleanNoteFn = typeof cleanShortSummaryNote === 'function' ? cleanShortSummaryNote : (n => n || '');
+      const isF2CodeFn = typeof isFase2BoxCode === 'function' ? isFase2BoxCode : () => false;
+      const isCnFn = typeof isCajaNuevaPhoto === 'function' ? isCajaNuevaPhoto : () => false;
+
+      list.forEach(r => {
+        const oId = r.obra_id;
+        if (!oId) return;
+        if (!fieldPhotosMap[oId]) {
+          fieldPhotosMap[oId] = { id: oId, fotos: [], ubicacion: '' };
+        }
+        if (!fieldPhotosMap[oId].fotos) fieldPhotosMap[oId].fotos = [];
+
+        const rawCod = String(r.codigo_caja || '').trim();
+        let cleanCloudNota = r.contenido_caja || '';
+        if (isPollutedFn(cleanCloudNota)) {
+          cleanCloudNota = cleanNoteFn(cleanCloudNota, oId, rawCod) || rawCod;
+          if (repairedCloudBoxes && typeof repairedCloudBoxes.set === 'function') {
+            repairedCloudBoxes.set(`${oId}::${rawCod}`, {
+              obra_id: oId,
+              codigo_caja: rawCod,
+              contenido_caja: cleanCloudNota
+            });
+          }
+        }
+
+        const canonFid = extractFidFn(r.file_id || r.drive_url);
+        const isF2 = isF2CodeFn(rawCod) || (r.tipo_foto && (r.tipo_foto.includes('Fase 2') || r.tipo_foto.includes('Archivo Final')));
+        const isF2Item = isF2 && (/(?:Ítem|Item)\s*\d+/i.test(r.tipo_foto || '') || /^\[IT\d+\]/i.test(cleanCloudNota) || /-IT\d+/i.test(r.sub_codigo || ''));
+        const itMatch = isF2Item ? (r.sub_codigo || r.tipo_foto || cleanCloudNota || '').match(/(?:IT|[ÍI]TEM)\s*[-_ ]?(\d+)/i) : null;
+        const isCN = !isF2 && ((r.tipo_foto && (r.tipo_foto.includes('Caja Nueva') || r.tipo_foto.includes('Armar Rótulo'))) || (rawCod && /(?:^|-)CN\d+(?:-|$)/i.test(rawCod)) || (r.sub_codigo && r.sub_codigo.includes('-IT')) || isCnFn(r));
+        const rawSub = String(r.sub_codigo || (isF2Item && itMatch ? `${rawCod}-IT${String(parseInt(itMatch[1], 10)).padStart(2, '0')}` : rawCod) || '').trim();
+
+        const existing = fieldPhotosMap[oId].fotos.find(f => {
+          if (!f || f.moved_from_obra || f.copied_from_f1) return false;
+          const fFid = extractFidFn(f.file_id || f.drive_url);
+          if (canonFid && fFid && canonFid === fFid) return true;
+          if (r.drive_url && f.drive_url && f.drive_url === r.drive_url) return true;
+          return false;
+        });
+
+        if (existing) {
+          if (canonFid) existing.file_id = canonFid;
+          if (r.drive_url) existing.drive_url = r.drive_url;
+          existing._raw_obra_id = oId;
+          if (rawCod) {
+            existing._raw_codigo_caja = rawCod;
+            existing.codigo_caja = rawCod;
+          }
+          if (rawSub) {
+            existing._raw_sub_codigo = rawSub;
+            existing.sub_codigo = rawSub;
+          }
+          if (r.timestamp) existing.timestamp = r.timestamp;
+          if (r.ocr_acervo) existing.ocr_acervo = r.ocr_acervo;
+          if (r.ocr_raw) existing.ocr_raw = r.ocr_raw;
+          if (cleanCloudNota) existing.nota = cleanCloudNota;
+          if (r.ambiente && !existing.ubicacion) existing.ubicacion = r.ambiente;
+        } else if (r.drive_url || canonFid) {
+          const directImg = resolveImgFn(r.drive_url, canonFid || r.file_id);
+          fieldPhotosMap[oId].fotos.push({
+            id: 'cloud_' + (canonFid || r.file_id || Date.now()),
+            slot: isF2 ? (isF2Item ? 'fase2_item' : 'fase2') : (isCN ? 'item_rotulo' : undefined),
+            codigo_caja: rawCod,
+            sub_codigo: rawSub,
+            _raw_obra_id: oId,
+            _raw_codigo_caja: rawCod,
+            _raw_sub_codigo: rawSub,
+            tipo_foto: r.tipo_foto || (isF2 ? 'Archivo Final (Fase 2)' : 'Rótulo de Caja'),
+            dataUrl: directImg,
+            drive_url: r.drive_url || '',
+            file_id: canonFid || r.file_id || '',
+            timestamp: r.timestamp || '',
+            ubicacion: r.ambiente || '',
+            nota: cleanCloudNota || rawCod,
+            ocr_acervo: r.ocr_acervo || '',
+            ocr_raw: r.ocr_raw || ''
+          });
+        }
+        if (r.ambiente && !fieldPhotosMap[oId].ubicacion) {
+          fieldPhotosMap[oId].ubicacion = r.ambiente;
+        }
+      });
+    }
+
     async function loadFieldAuditData() {
       const repairedCloudBoxes = new Map();
       // 1. Cargar desde IndexedDB local
@@ -1250,57 +1363,7 @@
             } catch (bakErr) {}
 
             const listaCajas = cloudData.cajas || cloudData.records || [];
-            listaCajas.forEach(r => {
-              const oId = r.obra_id;
-              if (!oId) return;
-              if (!fieldPhotosMap[oId]) {
-                fieldPhotosMap[oId] = { id: oId, fotos: [], ubicacion: '' };
-              }
-              if (!fieldPhotosMap[oId].fotos) fieldPhotosMap[oId].fotos = [];
-
-              let cleanCloudNota = r.contenido_caja || '';
-              if (isPollutedRotuloString(cleanCloudNota)) {
-                cleanCloudNota = cleanShortSummaryNote(cleanCloudNota, oId, r.codigo_caja) || r.codigo_caja;
-                repairedCloudBoxes.set(`${oId}::${r.codigo_caja}`, {
-                  obra_id: oId,
-                  codigo_caja: r.codigo_caja,
-                  contenido_caja: cleanCloudNota
-                });
-              }
-
-              const existing = fieldPhotosMap[oId].fotos.find(f => 
-                (f.drive_url && f.drive_url === r.drive_url) || (f.file_id && f.file_id === r.file_id)
-              );
-              if (existing) {
-                if (r.ocr_acervo) existing.ocr_acervo = r.ocr_acervo;
-                if (r.ocr_raw) existing.ocr_raw = r.ocr_raw;
-                if (cleanCloudNota) existing.nota = cleanCloudNota;
-                if (r.ambiente && !existing.ubicacion) existing.ubicacion = r.ambiente;
-              } else if (r.drive_url) {
-                const directImg = resolveDirectImageUrl(r.drive_url, r.file_id);
-                const isF2 = isFase2BoxCode(r.codigo_caja) || (r.tipo_foto && (r.tipo_foto.includes('Fase 2') || r.tipo_foto.includes('Archivo Final')));
-                const isF2Item = isF2 && (/(?:Ítem|Item)\s*\d+/i.test(r.tipo_foto || '') || /^\[IT\d+\]/i.test(cleanCloudNota) || /-IT\d+/i.test(r.sub_codigo || ''));
-                const itMatch = isF2Item ? (r.sub_codigo || r.tipo_foto || cleanCloudNota || '').match(/(?:IT|[ÍI]TEM)\s*[-_ ]?(\d+)/i) : null;
-                const isCN = !isF2 && ((r.tipo_foto && (r.tipo_foto.includes('Caja Nueva') || r.tipo_foto.includes('Armar Rótulo'))) || (r.codigo_caja && /(?:^|-)CN\d+(?:-|$)/i.test(r.codigo_caja)) || (r.sub_codigo && r.sub_codigo.includes('-IT')));
-                fieldPhotosMap[oId].fotos.push({
-                  id: 'cloud_' + (r.file_id || Date.now()),
-                  slot: isF2 ? (isF2Item ? 'fase2_item' : 'fase2') : (isCN ? 'item_rotulo' : undefined),
-                  codigo_caja: r.codigo_caja,
-                  sub_codigo: r.sub_codigo || (isF2Item && itMatch ? `${r.codigo_caja}-IT${String(parseInt(itMatch[1], 10)).padStart(2, '0')}` : r.codigo_caja),
-                  tipo_foto: r.tipo_foto || (isF2 ? 'Archivo Final (Fase 2)' : 'Rótulo de Caja'),
-                  dataUrl: directImg,
-                  drive_url: r.drive_url,
-                  file_id: r.file_id,
-                  ubicacion: r.ambiente || '',
-                  nota: cleanCloudNota || r.codigo_caja,
-                  ocr_acervo: r.ocr_acervo || '',
-                  ocr_raw: r.ocr_raw || ''
-                });
-              }
-              if (r.ambiente && !fieldPhotosMap[oId].ubicacion) {
-                fieldPhotosMap[oId].ubicacion = r.ambiente;
-              }
-            });
+            ingestCloudCajasIntoFieldPhotosMap(listaCajas, repairedCloudBoxes);
 
             // 3. Sincronizar Fechas y Notas desde MATRIZ_69_OBRAS (Google Drive -> Visor PC)
             if (cloudData.obras && typeof cloudData.obras === 'object') {
@@ -3708,6 +3771,8 @@
           const unionDel = Array.from(new Set([...(Array.isArray(lEnt.deletedCodes) ? lEnt.deletedCodes : []), ...(Array.isArray(cEnt.deletedCodes) ? cEnt.deletedCodes : [])]));
           const unionHidden = Array.from(new Set([...(Array.isArray(lEnt.hiddenPhotoKeys) ? lEnt.hiddenPhotoKeys : []), ...(Array.isArray(cEnt.hiddenPhotoKeys) ? cEnt.hiddenPhotoKeys : [])]));
           const unionRemap = { ...(cEnt.codeRemap || {}), ...(lEnt.codeRemap || {}) };
+          const unionPhotoRemap = { ...(cEnt.photoRemap || {}), ...(lEnt.photoRemap || {}) };
+          const maxRemapAt = [String(lEnt.codeRemapAt || ''), String(cEnt.codeRemapAt || '')].filter(Boolean).sort().pop() || '';
           const boxByCod = {};
           (Array.isArray(cEnt.boxes) ? cEnt.boxes : []).forEach(b => { if (b && b.codigo) boxByCod[b.codigo] = b; });
           (Array.isArray(lEnt.boxes) ? lEnt.boxes : []).forEach(b => { if (b && b.codigo && !boxByCod[b.codigo]) boxByCod[b.codigo] = b; });
@@ -3718,7 +3783,9 @@
             boxes: Object.values(boxByCod),
             deletedCodes: unionDel,
             hiddenPhotoKeys: unionHidden,
-            codeRemap: unionRemap
+            codeRemap: unionRemap,
+            photoRemap: unionPhotoRemap,
+            ...(maxRemapAt ? { codeRemapAt: maxRemapAt } : {})
           };
           if (JSON.stringify(mergedF2[oid]) !== JSON.stringify(lEnt)) changedLocal = true;
           if (JSON.stringify(mergedF2[oid]) !== JSON.stringify(cEnt)) needsCloudPush = true;
@@ -3909,9 +3976,14 @@
       try {
         const res = await fetch(gasUrl);
         const cloudData = await res.json();
-        if (cloudData && cloudData.status === 'success' && cloudData.obras) {
-          const cloudCab = parseCloudCabinetState(cloudData.obras);
-          mergeCloudCabinetStateIntoLocal(cloudCab);
+        if (cloudData && cloudData.status === 'success') {
+          if (cloudData.cajas || cloudData.records) {
+            ingestCloudCajasIntoFieldPhotosMap(cloudData.cajas || cloudData.records || [], null);
+          }
+          if (cloudData.obras) {
+            const cloudCab = parseCloudCabinetState(cloudData.obras);
+            mergeCloudCabinetStateIntoLocal(cloudCab);
+          }
         }
         const ok = await pushCloudCabinetStateNow();
         hydrateFase2FromPhotos();
@@ -3957,12 +4029,43 @@
       return `${pref}-${obraStr}-C${seq}`;
     }
 
+    function extractDriveFileId(fileIdOrUrl) {
+      const s = String(fileIdOrUrl || '').trim();
+      if (!s) return '';
+      if (/^[-\w]{25,}$/.test(s)) return s;
+      const mD = s.match(/\/d\/([-\w]{25,})/);
+      if (mD) return mD[1];
+      const mId = s.match(/[?&]id=([-\w]{25,})/);
+      if (mId) return mId[1];
+      const mAny = s.match(/[-\w]{25,}/);
+      return mAny ? mAny[0] : '';
+    }
+
     function getFase2PhotoUniqueKey(f) {
       if (!f || typeof f !== 'object') return '';
-      if (f.file_id) return 'fid:' + String(f.file_id).trim();
+      const fid = extractDriveFileId(f.file_id || f.drive_url);
+      if (fid) return 'fid:' + fid;
       if (f.drive_url) return 'url:' + String(f.drive_url).trim();
       if (f.id) return 'id:' + String(f.id).trim();
       return '';
+    }
+
+    function getFase2PhotoKeyAliases(f) {
+      if (!f || typeof f !== 'object') return [];
+      const keys = [];
+      const fid = extractDriveFileId(f.file_id || f.drive_url);
+      if (fid) keys.push('fid:' + fid);
+      if (f.file_id) keys.push('fid:' + String(f.file_id).trim());
+      if (f.drive_url) keys.push('url:' + String(f.drive_url).trim());
+      if (f.id) keys.push('id:' + String(f.id).trim());
+      return Array.from(new Set(keys.filter(Boolean)));
+    }
+
+    function parseSafeIsoTimestampMs(ts) {
+      const s = String(ts || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}T/.test(s)) return 0;
+      const ms = Date.parse(s);
+      return Number.isFinite(ms) ? ms : 0;
     }
 
     function rewriteFase2SubCode(subCod, oldCod, newCod) {
@@ -3980,37 +4083,118 @@
     function hydrateFase2FromPhotos() {
       const f2Map = getFase2BoxesMap();
       let changed = false;
+
+      // Índice global de fotos reclamadas en attachedFotos y cajas trasladadas (anti-filtración / anti-reaparición)
+      const globalClaimedPhotoKeys = new Map();
+      const movedFromIndex = new Map();
+      Object.keys(f2Map || {}).forEach(oidKey => {
+        const destOid = parseInt(oidKey, 10) || oidKey;
+        const entry = f2Map[oidKey];
+        if (!entry || !Array.isArray(entry.boxes)) return;
+        entry.boxes.forEach(box => {
+          if (!box) return;
+          if (box.movedFrom) {
+            movedFromIndex.set(String(box.movedFrom).trim(), {
+              destOid,
+              destBox: box,
+              movedAtMs: parseSafeIsoTimestampMs(box.movedAt || box.updatedAt || box.createdAt)
+            });
+          }
+          if (Array.isArray(box.attachedFotos)) {
+            box.attachedFotos.forEach(ref => {
+              getFase2PhotoKeyAliases(ref).forEach(k => {
+                globalClaimedPhotoKeys.set(k, { destOid, destCod: box.codigo });
+              });
+            });
+          }
+        });
+      });
+
       Object.keys(fieldPhotosMap || {}).forEach(oKey => {
         const obraId = parseInt(oKey, 10) || oKey;
         const fData = fieldPhotosMap[oKey];
         if (!fData || !Array.isArray(fData.fotos)) return;
 
-        const hiddenArr = Array.isArray(f2Map[obraId]?.hiddenPhotoKeys) ? f2Map[obraId].hiddenPhotoKeys : [];
+        // Remover proyecciones virtuales previas; se re-inyectan abajo de forma limpia e idempotente
+        fData.fotos = fData.fotos.filter(f => f && !(f.moved_from_obra || f.copied_from_f1));
+
+        const entry = f2Map[obraId] || null;
+        const hiddenArr = Array.isArray(entry?.hiddenPhotoKeys) ? entry.hiddenPhotoKeys : [];
         const hiddenSet = new Set(hiddenArr.map(k => String(k || '').trim()).filter(Boolean));
-        if (hiddenSet.size > 0) {
-          fData.fotos = fData.fotos.filter(f => !(isFase2Photo(f) && hiddenSet.has(getFase2PhotoUniqueKey(f))));
-        }
-
-        const codeRemap = (f2Map[obraId] && typeof f2Map[obraId].codeRemap === 'object' && f2Map[obraId].codeRemap)
-          ? f2Map[obraId].codeRemap
-          : null;
-        if (codeRemap) {
-          fData.fotos.forEach(f => {
-            if (!isFase2Photo(f)) return;
-            const curC = String(f.codigo_caja || '').trim();
-            if (curC && Object.prototype.hasOwnProperty.call(codeRemap, curC) && codeRemap[curC]) {
-              const mappedC = String(codeRemap[curC]).trim();
-              f.codigo_caja = mappedC;
-              if (f.sub_codigo) f.sub_codigo = rewriteFase2SubCode(f.sub_codigo, curC, mappedC);
-            }
-          });
-        }
-
-        const deletedCodesArr = Array.isArray(f2Map[obraId]?.deletedCodes) ? f2Map[obraId].deletedCodes : [];
+        const deletedCodesArr = Array.isArray(entry?.deletedCodes) ? entry.deletedCodes : [];
         const deletedSet = new Set(deletedCodesArr.map(c => String(c || '').trim()).filter(Boolean));
-        if (deletedSet.size > 0) {
-          fData.fotos = fData.fotos.filter(f => !(isFase2Photo(f) && deletedSet.has(String(f.codigo_caja || '').trim())));
-        }
+        const photoRemap = (entry && typeof entry.photoRemap === 'object' && entry.photoRemap) ? entry.photoRemap : null;
+        const codeRemap = (entry && typeof entry.codeRemap === 'object' && entry.codeRemap) ? entry.codeRemap : null;
+        const codeRemapAtMs = parseSafeIsoTimestampMs(entry?.codeRemapAt);
+
+        fData.fotos = fData.fotos.filter(f => {
+          if (!isFase2Photo(f)) return true;
+
+          // 1. Restaurar siempre desde código crudo inmutable para evitar doble corrimiento
+          const rawCod = String(f._raw_codigo_caja || f.codigo_caja || '').trim();
+          const rawSub = String(f._raw_sub_codigo || f.sub_codigo || '').trim();
+          if (!f._raw_codigo_caja && rawCod) f._raw_codigo_caja = rawCod;
+          if (!f._raw_sub_codigo && rawSub) f._raw_sub_codigo = rawSub;
+          if (!f._raw_obra_id) f._raw_obra_id = obraId;
+          f.codigo_caja = rawCod;
+          if (rawSub) f.sub_codigo = rawSub;
+
+          const aliases = getFase2PhotoKeyAliases(f);
+          // 2. Oculta explícitamente en esta obra (traslado / borrado)
+          if (aliases.some(k => hiddenSet.has(k))) return false;
+
+          // 3. Reclamada por otra obra vía attachedFotos
+          const claim = aliases.map(k => globalClaimedPhotoKeys.get(k)).find(Boolean);
+          if (claim && String(claim.destOid) !== String(obraId)) return false;
+
+          const photoMs = parseSafeIsoTimestampMs(f.timestamp || f.createdAt);
+
+          // 4. Remapeo explícito por foto (máxima prioridad)
+          const pRemapTarget = photoRemap ? aliases.map(k => photoRemap[k]).find(Boolean) : '';
+          if (pRemapTarget) {
+            const targetCod = String(pRemapTarget).trim();
+            f.codigo_caja = targetCod;
+            if (rawSub) f.sub_codigo = rewriteFase2SubCode(rawSub, rawCod, targetCod);
+          } else if (codeRemap && rawCod && Object.prototype.hasOwnProperty.call(codeRemap, rawCod) && codeRemap[rawCod]) {
+            // 5. Remapeo por código con corte temporal (no secuestra fotos nuevas creadas después del reajuste)
+            if (!codeRemapAtMs || !photoMs || photoMs <= codeRemapAtMs + 5000) {
+              const mappedC = String(codeRemap[rawCod]).trim();
+              f.codigo_caja = mappedC;
+              if (rawSub) f.sub_codigo = rewriteFase2SubCode(rawSub, rawCod, mappedC);
+            }
+          } else if (rawCod) {
+            // 6. Huérfana de caja trasladada (ej. foto vieja de C5 que no estaba en hiddenPhotoKeys tras C6->C5)
+            const mv = movedFromIndex.get(`${obraId}::${rawCod}`);
+            if (mv && mv.destBox && (!mv.movedAtMs || !photoMs || photoMs <= mv.movedAtMs + 5000)) {
+              if (!Array.isArray(mv.destBox.attachedFotos)) mv.destBox.attachedFotos = [];
+              const destAliases = new Set();
+              mv.destBox.attachedFotos.forEach(ar => getFase2PhotoKeyAliases(ar).forEach(k => destAliases.add(k)));
+              if (!aliases.some(k => destAliases.has(k))) {
+                const canonFid = extractDriveFileId(f.file_id || f.drive_url);
+                mv.destBox.attachedFotos.push({
+                  ...f,
+                  file_id: canonFid || f.file_id || '',
+                  _raw_obra_id: f._raw_obra_id || obraId,
+                  _raw_codigo_caja: rawCod,
+                  _raw_sub_codigo: rawSub,
+                  codigo_caja: mv.destBox.codigo,
+                  sub_codigo: rawSub ? rewriteFase2SubCode(rawSub, rawCod, mv.destBox.codigo) : '',
+                  ubicacion: mv.destBox.amb || f.ubicacion || '',
+                  moved_from_obra: obraId,
+                  moved_from_cod: rawCod
+                });
+                changed = true;
+              }
+              return false;
+            }
+          }
+
+          // 7. Código eliminado tras proyección final
+          const finalCod = String(f.codigo_caja || '').trim();
+          if (finalCod && deletedSet.has(finalCod)) return false;
+          return true;
+        });
+
         const f2Photos = fData.fotos.filter(f => isFase2Photo(f));
         if (f2Photos.length === 0) return;
 
@@ -4050,6 +4234,7 @@
       });
 
       // Re-hidratar referencias de Foto Adicional de Fase 1 copiadas y fotos trasladadas entre obras
+      const resolveImgFn = typeof resolveDirectImageUrl === 'function' ? resolveDirectImageUrl : (u => u || '');
       Object.keys(f2Map).forEach(oidKey => {
         const oid = parseInt(oidKey, 10);
         const entry = f2Map[oidKey];
@@ -4067,21 +4252,27 @@
             const fotosArr = fieldPhotosMap[oid].fotos;
             arr.forEach(ref => {
               if (!ref || !ref.id) return;
-              const exists = fotosArr.some(x =>
-                String(x.id || '') === String(ref.id) ||
-                (isFase2Photo(x) && (x.codigo_caja || '').trim() === box.codigo && (
-                  (ref.file_id && x.file_id === ref.file_id) ||
-                  (ref.drive_url && x.drive_url === ref.drive_url) ||
-                  (ref.src_photo_id && x.src_photo_id === ref.src_photo_id)
-                ))
-              );
+              const canonFid = extractDriveFileId(ref.file_id || ref.drive_url);
+              const refAliases = getFase2PhotoKeyAliases(ref);
+              const exists = fotosArr.some(x => {
+                if (String(x.id || '') === String(ref.id)) return true;
+                if (!isFase2Photo(x) || String(x.codigo_caja || '').trim() !== box.codigo) return false;
+                const xAliases = getFase2PhotoKeyAliases(x);
+                if (refAliases.some(k => xAliases.includes(k))) return true;
+                return !!(ref.src_photo_id && x.src_photo_id === ref.src_photo_id);
+              });
               if (!exists) {
                 const injected = {
                   ...ref,
+                  file_id: canonFid || ref.file_id || '',
+                  dataUrl: (ref.dataUrl && String(ref.dataUrl).trim()) ? ref.dataUrl : resolveImgFn(ref.drive_url, canonFid || ref.file_id),
                   slot: ref.slot || 'fase2',
                   codigo_caja: box.codigo,
                   ubicacion: box.amb || ref.ubicacion || ''
                 };
+                if (ref._raw_obra_id) injected._raw_obra_id = ref._raw_obra_id;
+                if (ref._raw_codigo_caja) injected._raw_codigo_caja = ref._raw_codigo_caja;
+                if (ref._raw_sub_codigo) injected._raw_sub_codigo = ref._raw_sub_codigo;
                 if (flag === 'copied_from_f1') injected.copied_from_f1 = true;
                 if (flag === 'moved_from_obra') injected.moved_from_obra = ref.moved_from_obra || true;
                 fotosArr.push(injected);
@@ -4576,6 +4767,12 @@
         const renumberF2Btn = (typeof hasFase2NumberingGap === 'function' && hasFase2NumberingGap(obraId))
           ? `<button type="button" onclick="promptRenumberFase2Boxes(${obraId})" style="background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; border-radius:7px; padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Cerrar huecos en la secuencia de cajas y ajustar rótulos A4 a C1..C${layer.f2Count}">🔢 Reajustar C1..C${layer.f2Count}</button>`
           : '';
+        const pendingDriveOps = typeof collectPendingDriveReorgOps === 'function'
+          ? collectPendingDriveReorgOps([obraId], { includeMovedFromObraId: obraId })
+          : [];
+        const syncDriveMovesBtn = pendingDriveOps.length > 0
+          ? `<button type="button" onclick="syncPendingDriveMovesForObra(${obraId})" style="background:#EFF6FF; color:#1D4ED8; border:1px solid #60A5FA; border-radius:7px; padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Renombrar archivos físicos en Google Drive y actualizar obra/código en CENSO_CAJAS_FOTOS (${pendingDriveOps.length} foto(s))">☁️ Renombrar en Drive/Sheets (${pendingDriveOps.length})</button>`
+          : '';
 
         stripEl.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -4590,6 +4787,7 @@
               <a href="campo.html?obra=${obraId}&tab=FASE2" target="_blank" style="background:#064E3B; color:#6EE7B7; border:1px solid #34D399; border-radius:7px; padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:800; text-decoration:none;">📱 Modo Campo (Fase 2) ➔</a>
               ${printAllF2Btn}
               ${renumberF2Btn}
+              ${syncDriveMovesBtn}
               ${closeBtn}
             </div>
           </div>
@@ -4625,6 +4823,18 @@
         const itemFotos = boxFotos.filter(f => isFase2ItemPhoto(f));
         const extFotos = boxFotos.filter(f => !isFase2ItemPhoto(f));
         const nextItStr = String(getNextFase2ItemSeqDash(obraId, cod)).padStart(2, '0');
+        const driveOriginLabels = Array.from(new Set(boxFotos.map(f => {
+          if (!f || f.copied_from_f1) return '';
+          const rawOid = f._raw_obra_id ? (parseInt(f._raw_obra_id, 10) || f._raw_obra_id) : (f.moved_from_obra || obraId);
+          const rawCod = String(f._raw_codigo_caja || f.moved_from_cod || '').trim();
+          if (rawCod && (rawCod !== cod || String(rawOid) !== String(obraId))) {
+            return String(rawOid) !== String(obraId) ? `Obra ${rawOid} (${rawCod})` : rawCod;
+          }
+          return '';
+        }).filter(Boolean)));
+        const driveOriginBadge = driveOriginLabels.length > 0
+          ? `<span class="badge" style="background:#EFF6FF; color:#1E40AF; border:1px solid #BFDBFE; font-size:0.65rem;" title="Código original de las fotos en Drive/Sheets antes del reajuste o traslado">🔗 Origen Drive: ${escapeHtmlAttr(driveOriginLabels.join(', '))}</span>`
+          : '';
 
         const ambOpts = FASE2_AMBIENTE_OPTIONS.slice();
         if (b.amb && !ambOpts.includes(b.amb)) ambOpts.unshift(b.amb);
@@ -4640,6 +4850,7 @@
                   ${validRowsCount > 0 ? `✅ Rótulo A4 (${validRowsCount} filas)` : (itemFotos.length > 0 ? '⚡ Listo p/ generar Rótulo A4' : '⏳ Sin filas A4')}
                 </span>
                 ${proced.length > 0 ? `<span class="badge" style="background:#FFFBEB; color:#92400E; border:1px solid #FDE68A; font-size:0.65rem;">🕰️ De Fase 1: ${escapeHtmlAttr(proced.join(', '))}</span>` : ''}
+                ${driveOriginBadge}
               </div>
               <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
                 <button type="button" onclick="triggerUploadFotoFase2(${obraId}, '${encodedCod}', 'item', true)" style="background:#4F46E5; border:none; color:#FFFFFF; padding:0.32rem 0.65rem; border-radius:7px; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Abrir cámara del celular para tomar foto directa del siguiente elemento (IT${nextItStr})">📸 Foto Elemento (IT${nextItStr})</button>
@@ -4920,6 +5131,14 @@
 
       // Update boxes & nested photo refs
       const nowIso = new Date().toISOString();
+      if (!entry.photoRemap || typeof entry.photoRemap !== 'object') entry.photoRemap = {};
+      Object.keys(entry.photoRemap).forEach(pk => {
+        const prevTarget = entry.photoRemap[pk];
+        if (Object.prototype.hasOwnProperty.call(renameMap, prevTarget)) {
+          entry.photoRemap[pk] = renameMap[prevTarget];
+        }
+      });
+
       changes.forEach(({ box, oldCod, newCod }) => {
         box.codigo = newCod;
         box.updatedAt = nowIso;
@@ -4927,13 +5146,16 @@
           if (!Array.isArray(arr)) return;
           arr.forEach(ref => {
             if (!ref) return;
+            if (!ref._raw_codigo_caja) ref._raw_codigo_caja = ref.codigo_caja || oldCod;
+            if (!ref._raw_sub_codigo && ref.sub_codigo) ref._raw_sub_codigo = ref.sub_codigo;
             ref.codigo_caja = newCod;
             if (ref.sub_codigo) ref.sub_codigo = rewriteFase2SubCode(ref.sub_codigo, oldCod, newCod);
+            getFase2PhotoKeyAliases(ref).forEach(k => { entry.photoRemap[k] = newCod; });
           });
         });
       });
 
-      // Atomic update of in-memory Fase 2 photos
+      // Atomic update of in-memory Fase 2 photos preserving raw immutable baseline
       const fData = fieldPhotosMap[oid];
       if (fData && Array.isArray(fData.fotos)) {
         fData.fotos.forEach(f => {
@@ -4941,8 +5163,12 @@
           const curCod = String(f.codigo_caja || '').trim();
           if (Object.prototype.hasOwnProperty.call(renameMap, curCod)) {
             const targetCod = renameMap[curCod];
+            if (!f._raw_codigo_caja) f._raw_codigo_caja = curCod;
+            if (!f._raw_sub_codigo && f.sub_codigo) f._raw_sub_codigo = f.sub_codigo;
+            if (!f._raw_obra_id) f._raw_obra_id = oid;
             f.codigo_caja = targetCod;
             if (f.sub_codigo) f.sub_codigo = rewriteFase2SubCode(f.sub_codigo, curCod, targetCod);
+            getFase2PhotoKeyAliases(f).forEach(k => { entry.photoRemap[k] = targetCod; });
           }
         });
       }
@@ -4963,6 +5189,7 @@
       Object.keys(entry.codeRemap).forEach(k => {
         if (entry.codeRemap[k] === k) delete entry.codeRemap[k];
       });
+      entry.codeRemapAt = nowIso;
 
       if (Array.isArray(entry.deletedCodes)) {
         const activeSet = new Set(entry.boxes.map(b => b.codigo));
@@ -4972,6 +5199,11 @@
       entry.updatedAt = nowIso;
       entry.boxes.sort((a, b) => getFase2BoxSeqNum(a.codigo) - getFase2BoxSeqNum(b.codigo));
       saveFase2BoxesMap(f2Map, { immediate: true });
+
+      if (!(opts && opts.skipDriveSync) && typeof syncPendingDriveMovesForObra === 'function') {
+        const gasUrl = (typeof localStorage !== 'undefined' && localStorage.getItem('fdm_gas_url')) ? localStorage.getItem('fdm_gas_url').trim() : '';
+        if (gasUrl) syncPendingDriveMovesForObra(oid, { silent: true });
+      }
 
       if (!(opts && opts.silent)) {
         refreshAfterLayerChange(oid);
@@ -5030,15 +5262,15 @@
         if (Array.isArray(arr)) arr.forEach(addPhotoCandidate);
       });
 
-      // Record hidden keys on source so Drive reload won't resurrect moved photos under srcId
+      // Record hidden keys (all aliases) on source so Drive reload won't resurrect moved photos under srcId
       if (!Array.isArray(srcEntry.hiddenPhotoKeys)) srcEntry.hiddenPhotoKeys = [];
       const movedUniqueKeys = [];
       rawMatched.forEach(f => {
-        const pk = getFase2PhotoUniqueKey(f);
-        if (pk) {
+        const aliases = getFase2PhotoKeyAliases(f);
+        aliases.forEach(pk => {
           movedUniqueKeys.push(pk);
           if (!srcEntry.hiddenPhotoKeys.includes(pk)) srcEntry.hiddenPhotoKeys.push(pk);
-        }
+        });
       });
 
       if (srcFData && Array.isArray(srcFData.fotos)) {
@@ -5063,17 +5295,27 @@
         if (f1Changed) saveFase1StatusMap(f1Status);
       }
 
-      // Build moved photos array for destination
-      const movedFotosArray = rawMatched.map((f, idx) => ({
-        ...f,
-        id: f.id ? String(f.id) : `f2mov_${destCod}_${idx}_${Date.now()}`,
-        slot: f.slot || 'fase2',
-        codigo_caja: destCod,
-        sub_codigo: f.sub_codigo ? rewriteFase2SubCode(f.sub_codigo, srcCod, destCod) : '',
-        ubicacion: destAmb,
-        moved_from_obra: srcId,
-        moved_from_cod: srcCod
-      }));
+      // Build moved photos array for destination preserving immutable raw origin
+      const movedFotosArray = rawMatched.map((f, idx) => {
+        const canonFid = extractDriveFileId(f.file_id || f.drive_url);
+        const origObraId = f._raw_obra_id || srcId;
+        const origCod = String(f._raw_codigo_caja || f.codigo_caja || srcCod).trim();
+        const origSub = String(f._raw_sub_codigo || f.sub_codigo || '').trim();
+        return {
+          ...f,
+          id: f.id ? String(f.id) : `f2mov_${destCod}_${idx}_${Date.now()}`,
+          file_id: canonFid || f.file_id || '',
+          slot: f.slot || 'fase2',
+          _raw_obra_id: origObraId,
+          _raw_codigo_caja: origCod,
+          _raw_sub_codigo: origSub,
+          codigo_caja: destCod,
+          sub_codigo: f.sub_codigo ? rewriteFase2SubCode(f.sub_codigo, srcCod, destCod) : '',
+          ubicacion: destAmb,
+          moved_from_obra: srcId,
+          moved_from_cod: srcCod
+        };
+      });
 
       if (!f2Map[destId] || typeof f2Map[destId] !== 'object') f2Map[destId] = { closedObra: false, boxes: [] };
       if (!Array.isArray(f2Map[destId].boxes)) f2Map[destId].boxes = [];
@@ -5092,6 +5334,7 @@
         resumen: srcBox.resumen || '',
         procedencia: [],
         movedFrom: `${srcId}::${srcCod}`,
+        movedAt: nowIso,
         attachedFotos: movedFotosArray.map(x => ({ ...x })),
         createdAt: srcBox.createdAt || nowIso,
         updatedAt: nowIso
@@ -5134,11 +5377,16 @@
 
       let renumbered = [];
       if (options.renumberSource !== false) {
-        renumbered = renumberFase2BoxesForObra(srcId, { silent: true });
+        renumbered = renumberFase2BoxesForObra(srcId, { silent: true, skipDriveSync: true });
       }
 
       refreshAfterLayerChange(srcId);
       refreshAfterLayerChange(destId);
+
+      if (typeof syncPendingDriveMovesForObra === 'function') {
+        const gasUrl = (typeof localStorage !== 'undefined' && localStorage.getItem('fdm_gas_url')) ? localStorage.getItem('fdm_gas_url').trim() : '';
+        if (gasUrl) syncPendingDriveMovesForObra(srcId, { includeDestObraId: destId, silent: true });
+      }
 
       return {
         srcObraId: srcId,
@@ -5149,6 +5397,220 @@
         movedPhotosCount: movedFotosArray.length,
         renumbered
       };
+    }
+
+    function collectPendingDriveReorgOps(filterObraIds, opts) {
+      const f2Map = getFase2BoxesMap();
+      const targetOidsSet = new Set();
+      if (Array.isArray(filterObraIds) && filterObraIds.length > 0) {
+        filterObraIds.forEach(x => { if (x) targetOidsSet.add(String(x)); });
+      }
+      if (opts && opts.includeDestObraId) targetOidsSet.add(String(opts.includeDestObraId));
+      if (opts && opts.includeMovedFromObraId) {
+        const prefix = `${opts.includeMovedFromObraId}::`;
+        Object.keys(f2Map || {}).forEach(oidKey => {
+          const ent = f2Map[oidKey];
+          if (!ent || !Array.isArray(ent.boxes)) return;
+          if (ent.boxes.some(b => b && String(b.movedFrom || '').startsWith(prefix))) {
+            targetOidsSet.add(String(oidKey));
+          }
+        });
+      }
+
+      const oidsToScan = targetOidsSet.size > 0
+        ? Array.from(targetOidsSet)
+        : Object.keys(fieldPhotosMap || {});
+      const projList = (typeof projectsData !== 'undefined' && Array.isArray(projectsData)) ? projectsData : [];
+      const ops = [];
+      const seen = new Set();
+
+      oidsToScan.forEach(oKey => {
+        const oid = parseInt(oKey, 10) || oKey;
+        const fData = fieldPhotosMap[oid] || fieldPhotosMap[oKey];
+        if (!fData || !Array.isArray(fData.fotos)) return;
+        const entry = f2Map[oid] || f2Map[oKey] || {};
+        const boxByCod = {};
+        (Array.isArray(entry.boxes) ? entry.boxes : []).forEach(b => {
+          if (b && b.codigo) boxByCod[b.codigo] = b;
+        });
+        const projObj = projList.find(p => String(p.id) === String(oid)) || {};
+
+        fData.fotos.forEach(f => {
+          if (!isFase2Photo(f) || f.copied_from_f1) return;
+          const canonFid = extractDriveFileId(f.file_id || f.drive_url);
+          const dUrl = String(f.drive_url || '').trim();
+          if (!canonFid && !dUrl) return;
+
+          const curCod = String(f.codigo_caja || '').trim();
+          const rawObra = parseInt(f._raw_obra_id || (f.moved_from_obra ? f.moved_from_obra : oid), 10) || oid;
+          const rawCod = String(f._raw_codigo_caja || f.moved_from_cod || curCod).trim();
+
+          const diffObra = rawObra && String(rawObra) !== String(oid);
+          const diffCod = rawCod && curCod && rawCod !== curCod;
+          if (!diffObra && !diffCod) return;
+
+          const dedupKey = canonFid || dUrl;
+          if (seen.has(dedupKey)) return;
+          seen.add(dedupKey);
+
+          const targetBox = boxByCod[curCod] || null;
+          ops.push({
+            file_id: canonFid,
+            drive_url: dUrl,
+            old_obra_id: rawObra,
+            old_codigo_caja: rawCod,
+            new_obra_id: parseInt(oid, 10) || oid,
+            new_desc: String(projObj.desc || ''),
+            new_codigo_caja: curCod,
+            new_ambiente: String((targetBox && targetBox.amb) || f.ubicacion || '').trim(),
+            new_sub_codigo: String(f.sub_codigo || '').trim()
+          });
+        });
+      });
+
+      return ops;
+    }
+
+    async function syncPendingDriveMovesForObra(obraId, opts) {
+      const options = opts || {};
+      const gasUrl = (typeof localStorage !== 'undefined' && localStorage.getItem('fdm_gas_url')) ? localStorage.getItem('fdm_gas_url').trim() : '';
+      if (!gasUrl) {
+        if (!options.silent) showToast('Conecta primero la URL de Google Apps Script.');
+        return null;
+      }
+
+      const ops = collectPendingDriveReorgOps(
+        obraId ? [obraId] : null,
+        {
+          includeMovedFromObraId: obraId || undefined,
+          includeDestObraId: options.includeDestObraId || undefined
+        }
+      );
+      if (ops.length === 0) {
+        if (!options.silent) showToast('✅ Drive y Sheets ya coinciden con los códigos actuales.');
+        return { status: 'noop', rows_updated: 0, files_renamed: 0, files_moved: 0 };
+      }
+
+      if (!options.silent) {
+        showToast(`☁️ Actualizando ${ops.length} foto(s) en Google Drive y CENSO_CAJAS_FOTOS...`);
+      }
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'reorganize_fase2_photos',
+            operations: ops
+          })
+        });
+        const data = await res.json().catch(() => null);
+        if (!data || data.status !== 'success' || data.action !== 'reorganize_fase2_photos') {
+          if (!options.silent) {
+            showToast('ℹ️ Los códigos ya están ordenados en la App. Para renombrar los archivos físicos en Drive, actualiza google_apps_script_backend.js en Apps Script.');
+          }
+          return null;
+        }
+
+        const updatedIds = new Set((Array.isArray(data.updated_file_ids) ? data.updated_file_ids : []).map(x => String(x || '').trim()).filter(Boolean));
+        const opByKey = {};
+        ops.forEach(op => {
+          const k = op.file_id || op.drive_url;
+          if (k && (updatedIds.size === 0 || updatedIds.has(op.file_id) || updatedIds.has(op.drive_url))) {
+            opByKey[k] = op;
+          }
+        });
+
+        // Actualizar origen crudo en memoria y limpiar hiddenPhotoKeys / photoRemap / attachedFotos ya conciliados
+        const f2Map = getFase2BoxesMap();
+        const touchedOids = new Set();
+        Object.keys(fieldPhotosMap || {}).forEach(oKey => {
+          const fData = fieldPhotosMap[oKey];
+          if (!fData || !Array.isArray(fData.fotos)) return;
+          fData.fotos.forEach(f => {
+            if (!f) return;
+            const canonFid = extractDriveFileId(f.file_id || f.drive_url);
+            const k = canonFid || String(f.drive_url || '').trim();
+            const op = k ? opByKey[k] : null;
+            if (!op) return;
+            f._raw_obra_id = op.new_obra_id;
+            f._raw_codigo_caja = op.new_codigo_caja;
+            if (op.new_sub_codigo) f._raw_sub_codigo = op.new_sub_codigo;
+            delete f.moved_from_obra;
+            delete f.moved_from_cod;
+            touchedOids.add(String(oKey));
+          });
+        });
+
+        const reconciledAliases = new Set();
+        Object.values(opByKey).forEach(op => {
+          if (op.file_id) reconciledAliases.add('fid:' + op.file_id);
+          if (op.drive_url) reconciledAliases.add('url:' + op.drive_url);
+        });
+
+        let f2Changed = false;
+        Object.keys(f2Map || {}).forEach(oidKey => {
+          const entry = f2Map[oidKey];
+          if (!entry || typeof entry !== 'object') return;
+          if (Array.isArray(entry.hiddenPhotoKeys)) {
+            const beforeLen = entry.hiddenPhotoKeys.length;
+            entry.hiddenPhotoKeys = entry.hiddenPhotoKeys.filter(k => !reconciledAliases.has(k));
+            if (entry.hiddenPhotoKeys.length !== beforeLen) f2Changed = true;
+          }
+          if (entry.photoRemap && typeof entry.photoRemap === 'object') {
+            Object.keys(entry.photoRemap).forEach(pk => {
+              if (reconciledAliases.has(pk)) { delete entry.photoRemap[pk]; f2Changed = true; }
+            });
+          }
+          if (Array.isArray(entry.boxes)) {
+            entry.boxes.forEach(b => {
+              if (!b) return;
+              if (Array.isArray(b.attachedFotos)) {
+                const beforeLen = b.attachedFotos.length;
+                b.attachedFotos = b.attachedFotos.filter(ref => {
+                  const aliases = getFase2PhotoKeyAliases(ref);
+                  return !aliases.some(k => reconciledAliases.has(k));
+                });
+                if (b.attachedFotos.length !== beforeLen) {
+                  f2Changed = true;
+                  if (b.attachedFotos.length === 0 && b.movedFrom) delete b.movedFrom;
+                }
+              }
+            });
+          }
+          if (entry.codeRemap && typeof entry.codeRemap === 'object') {
+            const fDataOid = fieldPhotosMap[oidKey] || { fotos: [] };
+            Object.keys(entry.codeRemap).forEach(oldC => {
+              const hasRemaining = (fDataOid.fotos || []).some(f =>
+                isFase2Photo(f) && !f.copied_from_f1 && String(f._raw_codigo_caja || '').trim() === oldC
+              );
+              if (!hasRemaining) {
+                delete entry.codeRemap[oldC];
+                f2Changed = true;
+              }
+            });
+          }
+        });
+
+        if (f2Changed) {
+          saveFase2BoxesMap(f2Map, { skipCloudSync: true });
+          if (typeof pushCloudCabinetStateNow === 'function') await pushCloudCabinetStateNow();
+        }
+        hydrateFase2FromPhotos();
+        if (obraId) refreshAfterLayerChange(obraId);
+        touchedOids.forEach(oidStr => {
+          const parsedOid = parseInt(oidStr, 10) || oidStr;
+          if (String(parsedOid) !== String(obraId)) refreshAfterLayerChange(parsedOid);
+        });
+
+        if (!options.silent) {
+          showToast(`☁️ Drive y Sheets actualizados: ${data.rows_updated || 0} fila(s), ${data.files_renamed || 0} archivo(s) renombrado(s)${data.files_moved ? `, ${data.files_moved} movido(s)` : ''}.`);
+        }
+        return data;
+      } catch (e) {
+        if (!options.silent) showToast('⚠️ Error conectando con Drive para renombrar: ' + e.message);
+        return null;
+      }
     }
 
     let activeMoveF2Ctx = null;
@@ -5473,14 +5935,18 @@
         });
         if (!dataUrl) continue;
 
+        const nowIsoPhoto = new Date().toISOString();
         const photoObj = {
           id: `f2foto_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
           slot: slotVal,
           codigo_caja: cod,
           sub_codigo: subCod,
+          _raw_obra_id: obraId,
+          _raw_codigo_caja: cod,
+          _raw_sub_codigo: subCod,
           tipo_foto: tipoFoto,
           dataUrl,
-          timestamp: new Date().toLocaleString(),
+          timestamp: nowIsoPhoto,
           ubicacion: amb,
           nota: notaVal,
           ocr_acervo: ''
@@ -5512,8 +5978,18 @@
             const cloudRes = await res.json();
             if (cloudRes && cloudRes.status === 'success') {
               if (cloudRes.drive_url) photoObj.drive_url = cloudRes.drive_url;
-              if (cloudRes.file_id) photoObj.file_id = cloudRes.file_id;
+              if (cloudRes.file_id) photoObj.file_id = extractDriveFileId(cloudRes.file_id) || cloudRes.file_id;
               if (cloudRes.ocr_acervo) photoObj.ocr_acervo = cloudRes.ocr_acervo;
+              if (photoObj.file_id) {
+                const f2MapCur = getFase2BoxesMap();
+                const entCur = f2MapCur[obraId];
+                if (entCur && entCur.codeRemap && Object.keys(entCur.codeRemap).length > 0) {
+                  if (!entCur.photoRemap || typeof entCur.photoRemap !== 'object') entCur.photoRemap = {};
+                  entCur.photoRemap['fid:' + photoObj.file_id] = cod;
+                  entCur.updatedAt = new Date().toISOString();
+                  saveFase2BoxesMap(f2MapCur, { immediate: true });
+                }
+              }
               cloudSaved++;
             }
           } catch (e) {}
@@ -8881,7 +9357,11 @@
       const f2Boxes = typeof getFase2BoxesForObra === 'function' ? getFase2BoxesForObra(obraId) : [];
       const isF2PhotoFn = typeof isFase2Photo === 'function' ? isFase2Photo : () => false;
       if (f2Boxes.length > 0 && !forceFase1) {
-        const sortedF2 = f2Boxes.slice().sort((a, b) => String(a.codigo || '').localeCompare(String(b.codigo || '')));
+        const sortedF2 = f2Boxes.slice().sort((a, b) => {
+          const sa = getFase2BoxSeqNum(a.codigo);
+          const sb = getFase2BoxSeqNum(b.codigo);
+          return sa !== sb ? sa - sb : String(a.codigo || '').localeCompare(String(b.codigo || ''));
+        });
         const totalF2 = sortedF2.length;
         const f2Photos = (fData.fotos || []).filter(f => isF2PhotoFn(f));
         return sortedF2.map((b, idx) => {
