@@ -1424,7 +1424,7 @@
             Object.keys(data.obras).forEach(oKey => {
               const oData = data.obras[oKey];
               const oId = parseInt(oKey);
-              if (!oId || !oData) return;
+              if (!oId || oId >= 99000 || !oData) return;
 
               if (!fieldData[oId]) fieldData[oId] = { id: oId, fotos: [] };
               const iniCloud = normalizeCloudDateStr(oData.fecha_inicio);
@@ -1459,6 +1459,12 @@
                 }
               }
             });
+          }
+
+          // 3. Aplicar estado multi-dispositivo de Fase 2, Traslados, Rótulos A4 y Pseudónimos
+          if (typeof parseCloudCabinetState === 'function' && typeof applyCloudCabinetStateInCampo === 'function') {
+            const cloudCab = parseCloudCabinetState(data.obras);
+            if (cloudCab) applyCloudCabinetStateInCampo(cloudCab);
           }
 
           reconcileCampoStatuses();
@@ -1956,6 +1962,141 @@
       const cand = `${f.sub_codigo || ''} ${f.tipo_foto || ''} ${f.nota || ''}`;
       const m = cand.match(/(?:IT|[ÍI]TEM)\s*[-_ ]?(\d+)/i);
       return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function getCampoFase2PhotoUniqueKey(f) {
+      if (!f || typeof f !== 'object') return '';
+      if (f.file_id) return 'fid:' + String(f.file_id).trim();
+      if (f.drive_url) return 'url:' + String(f.drive_url).trim();
+      if (f.id) return 'id:' + String(f.id).trim();
+      return '';
+    }
+
+    function rewriteCampoFase2SubCode(subCod, oldCod, newCod) {
+      const s = String(subCod || '').trim();
+      const o = String(oldCod || '').trim();
+      const n = String(newCod || '').trim();
+      if (!s || !o || !n) return s;
+      const upS = s.toUpperCase();
+      const upO = o.toUpperCase();
+      if (upS === upO) return n;
+      if (upS.startsWith(upO + '-')) return n + s.slice(o.length);
+      return s;
+    }
+
+    function parseCloudCabinetState(cloudObras) {
+      if (!cloudObras || typeof cloudObras !== 'object') return null;
+      const chunkMap = {};
+      let expectedTotal = 0;
+      let expectedTs = '';
+      for (let idx = 0; idx < 20; idx++) {
+        const rowId = 99001 + idx;
+        const row = cloudObras[rowId] || cloudObras[String(rowId)];
+        const raw = row && row.notas_auditoria ? String(row.notas_auditoria) : '';
+        const m = raw.match(/^FDM_CAB_V1\|(\d+)\/(\d+)\|([^|]*)\|([\s\S]*)$/);
+        if (!m) continue;
+        const partNum = parseInt(m[1], 10);
+        const total = parseInt(m[2], 10);
+        const ts = String(m[3] || '');
+        const body = m[4] || '';
+        if (!expectedTotal) { expectedTotal = total; expectedTs = ts; }
+        if (total === expectedTotal && ts === expectedTs && partNum >= 1 && partNum <= expectedTotal) {
+          chunkMap[partNum] = body;
+        }
+      }
+      if (!expectedTotal || expectedTotal > 20) return null;
+      let assembled = '';
+      for (let p = 1; p <= expectedTotal; p++) {
+        if (!Object.prototype.hasOwnProperty.call(chunkMap, p)) return null;
+        assembled += chunkMap[p];
+      }
+      try {
+        const parsed = JSON.parse(assembled);
+        return (parsed && typeof parsed === 'object') ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyCloudCabinetStateInCampo(cloudState) {
+      if (!cloudState || typeof cloudState !== 'object') return;
+      const syncSimple = (key, incoming) => {
+        if (!incoming || typeof incoming !== 'object') return;
+        try {
+          const cur = JSON.parse(localStorage.getItem(key) || '{}');
+          localStorage.setItem(key, JSON.stringify({ ...(cur && typeof cur === 'object' ? cur : {}), ...incoming }));
+        } catch (e) {}
+      };
+      syncSimple('fdm_project_pseudonyms_v1', cloudState.ps);
+      syncSimple('fdm_fase1_status_v1', cloudState.f1);
+      syncSimple('fdm_hojas_rotulo_a4', cloudState.hojas);
+
+      const cloudF2 = (cloudState.f2 && typeof cloudState.f2 === 'object') ? cloudState.f2 : {};
+      try {
+        const curF2 = JSON.parse(localStorage.getItem('fdm_fase2_boxes_v1') || '{}');
+        const mergedF2 = { ...(curF2 && typeof curF2 === 'object' ? curF2 : {}), ...cloudF2 };
+        localStorage.setItem('fdm_fase2_boxes_v1', JSON.stringify(mergedF2));
+      } catch (e) {}
+
+      Object.keys(cloudF2).forEach(oidKey => {
+        const oid = parseInt(oidKey, 10) || oidKey;
+        const ent = cloudF2[oidKey];
+        if (!ent || typeof ent !== 'object') return;
+        if (!fieldData[oid]) fieldData[oid] = { id: oid, fotos: [] };
+        if (!Array.isArray(fieldData[oid].fotos)) fieldData[oid].fotos = [];
+
+        const hiddenSet = new Set((Array.isArray(ent.hiddenPhotoKeys) ? ent.hiddenPhotoKeys : []).map(k => String(k || '').trim()).filter(Boolean));
+        const deletedSet = new Set((Array.isArray(ent.deletedCodes) ? ent.deletedCodes : []).map(c => String(c || '').trim()).filter(Boolean));
+        const codeRemap = (ent.codeRemap && typeof ent.codeRemap === 'object') ? ent.codeRemap : {};
+
+        fieldData[oid].fotos = fieldData[oid].fotos.filter(f => {
+          if (!isCampoFase2Photo(f)) return true;
+          const pk = getCampoFase2PhotoUniqueKey(f);
+          if (pk && hiddenSet.has(pk)) return false;
+          const curCod = String(f.codigo_caja || '').trim();
+          if (curCod && Object.prototype.hasOwnProperty.call(codeRemap, curCod) && codeRemap[curCod]) {
+            const mapped = String(codeRemap[curCod]).trim();
+            f.codigo_caja = mapped;
+            if (f.sub_codigo) f.sub_codigo = rewriteCampoFase2SubCode(f.sub_codigo, curCod, mapped);
+          }
+          const finalCod = String(f.codigo_caja || '').trim();
+          if (finalCod && deletedSet.has(finalCod)) return false;
+          return true;
+        });
+
+        const boxes = Array.isArray(ent.boxes) ? ent.boxes : [];
+        boxes.forEach(box => {
+          if (!box) return;
+          [box.copiedExtFotos, box.attachedFotos].forEach(arr => {
+            if (!Array.isArray(arr) || arr.length === 0) return;
+            arr.forEach(ref => {
+              if (!ref || !ref.id) return;
+              const exists = fieldData[oid].fotos.some(x =>
+                String(x.id || '') === String(ref.id) ||
+                (isCampoFase2Photo(x) && String(x.codigo_caja || '').trim() === box.codigo && (
+                  (ref.file_id && x.file_id === ref.file_id) ||
+                  (ref.drive_url && x.drive_url === ref.drive_url)
+                ))
+              );
+              if (!exists) {
+                const imgUrl = (ref.dataUrl && String(ref.dataUrl).trim())
+                  ? ref.dataUrl
+                  : (typeof resolveDirectImageUrl === 'function' ? resolveDirectImageUrl(ref.drive_url, ref.file_id) : (ref.drive_url || ''));
+                fieldData[oid].fotos.push({
+                  ...ref,
+                  slot: ref.slot || 'fase2',
+                  codigo_caja: box.codigo,
+                  ubicacion: box.amb || ref.ubicacion || '',
+                  dataUrl: imgUrl
+                });
+              }
+            });
+          });
+        });
+
+        if (typeof autoCompileUbicacion === 'function') autoCompileUbicacion(oid);
+        if (typeof saveObraToDB === 'function') saveObraToDB(fieldData[oid]);
+      });
     }
 
     function getCampoObraBlockInfo(obraId) {

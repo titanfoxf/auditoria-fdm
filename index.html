@@ -527,6 +527,7 @@
       <button class="btn-cloud" onclick="openCloudSyncPrompt()" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.25); padding: 0.65rem 0.9rem; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.2s;">
         ☁️ Nube Drive
       </button>
+      <button type="button" id="btnSyncCabinetCloud" onclick="syncCabinetCloudManual()" style="background: rgba(16,185,129,0.22); color: #ECFDF5; border: 1px solid rgba(110,231,183,0.45); padding: 0.65rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: background 0.2s;" title="Sincronizar Rótulos A4, Fase 2 y Pseudónimos con Google Drive para todos los dispositivos">🔄 Sync Rótulos</button>
       <button class="btn-audit-master" onclick="openAuditMasterModal()" style="background: linear-gradient(135deg, #D97706, #B45309); color: white; border: 1px solid #F59E0B; padding: 0.65rem 1rem; border-radius: 8px; font-weight: 800; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 6px rgba(217,119,6,0.35);" title="Abrir Centro de Entregables TDR (Matriz de Trazabilidad, Faltantes, Excel 6 Hojas y Google Sheets)">
         📊 Centro Entregables TDR / Sheets
       </button>
@@ -1049,16 +1050,72 @@
              tipo.includes('Armar Rótulo');
     }
 
+    const HOJAS_ROTULO_STORAGE_KEY = 'fdm_hojas_rotulo_a4';
+
     function getHojasRotuloA4Map() {
-      try { return JSON.parse(localStorage.getItem('fdm_hojas_rotulo_a4') || '{}'); } catch (e) { return {}; }
+      try {
+        const parsed = JSON.parse(localStorage.getItem(HOJAS_ROTULO_STORAGE_KEY) || '{}');
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) { return {}; }
     }
 
-    function saveHojaRotuloA4ToLocal(obraId, cod, hojaData) {
+    function saveHojasRotuloA4Map(map, opts) {
       try {
-        const map = getHojasRotuloA4Map();
-        map[`${obraId}::${cod}`] = hojaData;
-        localStorage.setItem('fdm_hojas_rotulo_a4', JSON.stringify(map));
+        localStorage.setItem(HOJAS_ROTULO_STORAGE_KEY, JSON.stringify(map || {}));
       } catch (e) {}
+      if (!(opts && opts.skipCloudSync)) {
+        if (typeof markCloudCabinetDirty === 'function') markCloudCabinetDirty();
+        if (typeof scheduleCloudCabinetSync === 'function') scheduleCloudCabinetSync(!!(opts && opts.immediate));
+      }
+    }
+
+    function saveHojaRotuloA4ToLocal(obraId, cod, hojaData, opts) {
+      const map = getHojasRotuloA4Map();
+      const entry = { ...(hojaData || {}) };
+      if (!entry.updatedAt) entry.updatedAt = new Date().toISOString();
+      map[`${obraId}::${cod}`] = entry;
+      saveHojasRotuloA4Map(map, opts);
+    }
+
+    function migrateLegacyHojasV1IfNeeded() {
+      let rawV1 = '';
+      try { rawV1 = localStorage.getItem('fdm_hojas_rotulo_a4_v1') || ''; } catch (e) { return false; }
+      if (!rawV1) return false;
+      let changed = false;
+      try {
+        const v1Map = JSON.parse(rawV1);
+        if (v1Map && typeof v1Map === 'object') {
+          const mainMap = getHojasRotuloA4Map();
+          const f2Map = typeof getFase2BoxesMap === 'function' ? getFase2BoxesMap() : {};
+          Object.keys(v1Map).forEach(key => {
+            const vEntry = v1Map[key];
+            if (!vEntry || typeof vEntry !== 'object') return;
+            const sepIdx = key.indexOf('::');
+            if (sepIdx > 0) {
+              const oid = key.slice(0, sepIdx);
+              const cod = key.slice(sepIdx + 2);
+              const f2Entry = f2Map[oid] || f2Map[parseInt(oid, 10)];
+              const isDeleted = f2Entry && Array.isArray(f2Entry.deletedCodes) && f2Entry.deletedCodes.includes(cod);
+              const isActive = f2Entry && Array.isArray(f2Entry.boxes) && f2Entry.boxes.some(b => b.codigo === cod);
+              if (isDeleted && !isActive) return;
+            }
+            const cur = mainMap[key];
+            const vTs = String(vEntry.updatedAt || '');
+            const cTs = String((cur && cur.updatedAt) || '');
+            if (!cur || (vTs && (!cTs || vTs > cTs))) {
+              mainMap[key] = vEntry;
+              changed = true;
+            }
+          });
+          if (changed) saveHojasRotuloA4Map(mainMap, { skipCloudSync: true });
+        }
+        if (typeof localStorage.removeItem === 'function') {
+          localStorage.removeItem('fdm_hojas_rotulo_a4_v1');
+        } else {
+          localStorage.setItem('fdm_hojas_rotulo_a4_v1', '');
+        }
+      } catch (e) {}
+      return changed;
     }
 
     function getCajasNuevasLocalMap() {
@@ -1251,7 +1308,7 @@
               Object.keys(cloudData.obras).forEach(oKey => {
                 const oData = cloudData.obras[oKey];
                 const oId = parseInt(oKey);
-                if (!oId || !oData) return;
+                if (!oId || oId >= 99000 || !oData) return;
 
                 if (!fieldPhotosMap[oId]) fieldPhotosMap[oId] = { id: oId, fotos: [], ubicacion: '' };
                 const iniCloud = normalizeCloudDateStr(oData.fecha_inicio);
@@ -1266,7 +1323,7 @@
                 if (parsedF02.ficha && typeof saveFichaCampoEntry === 'function') {
                   saveFichaCampoEntry(oId, parsedF02.ficha);
                   if (parsedF02.ficha.ps && typeof getProjectPseudonym === 'function' && !getProjectPseudonym(oId)) {
-                    saveProjectPseudonym(oId, parsedF02.ficha.ps);
+                    saveProjectPseudonym(oId, parsedF02.ficha.ps, { skipCloudSync: true });
                   }
                 }
 
@@ -1300,17 +1357,32 @@
                           relocated: true,
                           destAmb: parts[0] || '',
                           estante: parts.slice(1).join(' • ') || ''
-                        });
+                        }, { skipCloudSync: true });
                       }
                     }
                   }
                 }
               });
+
+              // 4. Sincronizar estado multi-dispositivo de Fase 2, Rótulos A4, Traslados y Pseudónimos
+              if (typeof parseCloudCabinetState === 'function' && typeof mergeCloudCabinetStateIntoLocal === 'function') {
+                const cloudCabinet = parseCloudCabinetState(cloudData.obras);
+                const mergeRes = mergeCloudCabinetStateIntoLocal(cloudCabinet);
+                if (mergeRes.needsCloudPush && gasUrl && typeof scheduleCloudCabinetSync === 'function') {
+                  scheduleCloudCabinetSync(true);
+                } else if (cloudCabinet && typeof updateCabinetSyncButtonUi === 'function') {
+                  updateCabinetSyncButtonUi('ok');
+                }
+              }
             }
           }
         } catch (e) {
           console.warn("Sincronización en segundo plano con nube:", e);
         }
+      }
+
+      if (typeof migrateLegacyHojasV1IfNeeded === 'function') {
+        migrateLegacyHojasV1IfNeeded();
       }
 
       // Auto-reparar en Sheets cualquier descripción corta contaminada con formato 01)...; 02) --- (ej. ALT-01-C1)
@@ -3004,7 +3076,7 @@
       }
     }
 
-    function saveArchiveRelocationEntry(obraId, patch) {
+    function saveArchiveRelocationEntry(obraId, patch, opts) {
       const map = getArchiveRelocationMap();
       const prev = map[obraId] || {};
       map[obraId] = {
@@ -3015,6 +3087,10 @@
       try {
         localStorage.setItem('fdm_archive_relocation_v1', JSON.stringify(map));
       } catch (e) {}
+      if (!(opts && opts.skipCloudSync)) {
+        if (typeof markCloudCabinetDirty === 'function') markCloudCabinetDirty();
+        if (typeof scheduleCloudCabinetSync === 'function') scheduleCloudCabinetSync(!!(opts && opts.immediate));
+      }
       return map[obraId];
     }
 
@@ -3148,10 +3224,14 @@
       }
     }
 
-    function saveProjectPseudonymsMap(map) {
+    function saveProjectPseudonymsMap(map, opts) {
       try {
         localStorage.setItem(PROJECT_PSEUDONYMS_KEY, JSON.stringify(map || {}));
       } catch (e) {}
+      if (!(opts && opts.skipCloudSync)) {
+        if (typeof markCloudCabinetDirty === 'function') markCloudCabinetDirty();
+        if (typeof scheduleCloudCabinetSync === 'function') scheduleCloudCabinetSync(!!(opts && opts.immediate));
+      }
     }
 
     function getProjectPseudonym(obraId) {
@@ -3160,7 +3240,7 @@
       return String(map[String(obraId)] || '').trim().toUpperCase();
     }
 
-    function saveProjectPseudonym(obraId, val) {
+    function saveProjectPseudonym(obraId, val, opts) {
       if (obraId === undefined || obraId === null) return '';
       const map = getProjectPseudonymsMap();
       const clean = String(val || '').replace(/\s+/g, ' ').trim().toUpperCase();
@@ -3169,7 +3249,7 @@
       } else {
         map[String(obraId)] = clean;
       }
-      saveProjectPseudonymsMap(map);
+      saveProjectPseudonymsMap(map, opts);
       return clean;
     }
 
@@ -3383,10 +3463,14 @@
       } catch (e) { return {}; }
     }
 
-    function saveFase2BoxesMap(map) {
+    function saveFase2BoxesMap(map, opts) {
       try {
         localStorage.setItem(FASE2_STORAGE_KEY, JSON.stringify(map || {}));
       } catch (e) {}
+      if (!(opts && opts.skipCloudSync)) {
+        if (typeof markCloudCabinetDirty === 'function') markCloudCabinetDirty();
+        if (typeof scheduleCloudCabinetSync === 'function') scheduleCloudCabinetSync(!!(opts && opts.immediate));
+      }
     }
 
     function getFase2BoxesForObra(obraId) {
@@ -3403,10 +3487,450 @@
       } catch (e) { return {}; }
     }
 
-    function saveFase1StatusMap(map) {
+    function saveFase1StatusMap(map, opts) {
       try {
         localStorage.setItem(FASE1_STATUS_STORAGE_KEY, JSON.stringify(map || {}));
       } catch (e) {}
+      if (!(opts && opts.skipCloudSync)) {
+        if (typeof markCloudCabinetDirty === 'function') markCloudCabinetDirty();
+        if (typeof scheduleCloudCabinetSync === 'function') scheduleCloudCabinetSync(!!(opts && opts.immediate));
+      }
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN MULTI-DISPOSITIVO EN LA NUBE (FASE 2, RÓTULOS A4, PSEUDÓNIMOS)
+    // =========================================================================
+    const CLOUD_SYNC_BASE_ROW_ID = 99001;
+    const CLOUD_SYNC_MAX_CHUNKS = 20;
+    const CLOUD_SYNC_CHUNK_SIZE = 38000;
+    const CLOUD_SYNC_META_KEY = 'fdm_cloud_cabinet_sync_meta_v1';
+    let cloudCabinetSyncTimer = null;
+    let isCloudCabinetSyncing = false;
+
+    function getCloudSyncMeta() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CLOUD_SYNC_META_KEY) || '{}');
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveCloudSyncMeta(meta) {
+      try {
+        localStorage.setItem(CLOUD_SYNC_META_KEY, JSON.stringify(meta || {}));
+      } catch (e) {}
+    }
+
+    function markCloudCabinetDirty() {
+      const meta = getCloudSyncMeta();
+      meta.lastLocalEditAt = new Date().toISOString();
+      saveCloudSyncMeta(meta);
+    }
+
+    function updateCabinetSyncButtonUi(state) {
+      const btn = typeof document !== 'undefined' && document.getElementById ? document.getElementById('btnSyncCabinetCloud') : null;
+      if (!btn) return;
+      if (state === 'syncing') {
+        btn.innerText = '⏳ Guardando Nube...';
+        btn.style.background = 'rgba(245,158,11,0.32)';
+        btn.style.color = '#FEF3C7';
+      } else if (state === 'ok') {
+        btn.innerText = '✅ Rótulos en Nube';
+        btn.style.background = 'rgba(16,185,129,0.28)';
+        btn.style.color = '#ECFDF5';
+      } else if (state === 'pending') {
+        btn.innerText = '🟡 Pendiente Sync';
+        btn.style.background = 'rgba(245,158,11,0.28)';
+        btn.style.color = '#FEF3C7';
+      } else if (state === 'error') {
+        btn.innerText = '⚠️ Reintentar Sync';
+        btn.style.background = 'rgba(220,38,38,0.32)';
+        btn.style.color = '#FEE2E2';
+      } else {
+        btn.innerText = '🔄 Sync Rótulos';
+        btn.style.background = 'rgba(16,185,129,0.22)';
+        btn.style.color = '#ECFDF5';
+      }
+    }
+
+    function sanitizePhotoRefForCloud(ref) {
+      if (!ref || typeof ref !== 'object') return null;
+      const copy = { ...ref };
+      if (copy.dataUrl && (String(copy.dataUrl).startsWith('data:') || (String(copy.dataUrl).length > 1500 && (copy.file_id || copy.drive_url)))) {
+        copy.dataUrl = '';
+      }
+      return copy;
+    }
+
+    function buildCloudCabinetPayload() {
+      if (typeof migrateLegacyHojasV1IfNeeded === 'function') migrateLegacyHojasV1IfNeeded();
+      const rawF2 = getFase2BoxesMap();
+      const cleanF2 = {};
+      Object.keys(rawF2 || {}).forEach(oid => {
+        const ent = rawF2[oid];
+        if (!ent || typeof ent !== 'object') return;
+        const boxes = Array.isArray(ent.boxes)
+          ? ent.boxes.map(b => {
+            if (!b || typeof b !== 'object') return b;
+            const bCopy = { ...b };
+            if (Array.isArray(bCopy.copiedExtFotos)) {
+              bCopy.copiedExtFotos = bCopy.copiedExtFotos.map(sanitizePhotoRefForCloud).filter(Boolean);
+            }
+            if (Array.isArray(bCopy.attachedFotos)) {
+              bCopy.attachedFotos = bCopy.attachedFotos.map(sanitizePhotoRefForCloud).filter(Boolean);
+            }
+            return bCopy;
+          })
+          : [];
+        cleanF2[oid] = { ...ent, boxes };
+      });
+      return {
+        v: 1,
+        updatedAt: new Date().toISOString(),
+        f2: cleanF2,
+        hojas: getHojasRotuloA4Map(),
+        f1: getFase1StatusMap(),
+        ps: typeof getProjectPseudonymsMap === 'function' ? getProjectPseudonymsMap() : {},
+        reloc: typeof getArchiveRelocationMap === 'function' ? getArchiveRelocationMap() : {}
+      };
+    }
+
+    function encodeCloudCabinetChunks(payload) {
+      const jsonStr = JSON.stringify(payload || {});
+      const ts = (payload && payload.updatedAt) ? String(payload.updatedAt) : new Date().toISOString();
+      const slices = [];
+      for (let i = 0; i < jsonStr.length; i += CLOUD_SYNC_CHUNK_SIZE) {
+        slices.push(jsonStr.slice(i, i + CLOUD_SYNC_CHUNK_SIZE));
+      }
+      if (slices.length === 0) slices.push('{}');
+      const total = slices.length;
+      return slices.map((s, idx) => `FDM_CAB_V1|${idx + 1}/${total}|${ts}|${s}`);
+    }
+
+    function parseCloudCabinetState(cloudObras) {
+      if (!cloudObras || typeof cloudObras !== 'object') return null;
+      const chunkMap = {};
+      let expectedTotal = 0;
+      let expectedTs = '';
+      for (let idx = 0; idx < CLOUD_SYNC_MAX_CHUNKS; idx++) {
+        const rowId = CLOUD_SYNC_BASE_ROW_ID + idx;
+        const row = cloudObras[rowId] || cloudObras[String(rowId)];
+        const raw = row && row.notas_auditoria ? String(row.notas_auditoria) : '';
+        const m = raw.match(/^FDM_CAB_V1\|(\d+)\/(\d+)\|([^|]*)\|([\s\S]*)$/);
+        if (!m) continue;
+        const partNum = parseInt(m[1], 10);
+        const total = parseInt(m[2], 10);
+        const ts = String(m[3] || '');
+        const body = m[4] || '';
+        if (!expectedTotal) {
+          expectedTotal = total;
+          expectedTs = ts;
+        }
+        if (total === expectedTotal && ts === expectedTs && partNum >= 1 && partNum <= expectedTotal) {
+          chunkMap[partNum] = body;
+        }
+      }
+      if (!expectedTotal || expectedTotal > CLOUD_SYNC_MAX_CHUNKS) return null;
+      let assembled = '';
+      for (let p = 1; p <= expectedTotal; p++) {
+        if (!Object.prototype.hasOwnProperty.call(chunkMap, p)) return null;
+        assembled += chunkMap[p];
+      }
+      try {
+        const parsed = JSON.parse(assembled);
+        return (parsed && typeof parsed === 'object') ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getF2EntryTimestamp(entry) {
+      if (!entry || typeof entry !== 'object') return '';
+      let maxTs = String(entry.updatedAt || '');
+      if (Array.isArray(entry.boxes)) {
+        entry.boxes.forEach(b => {
+          if (!b) return;
+          const bTs = String(b.updatedAt || b.createdAt || '');
+          if (bTs && bTs > maxTs) maxTs = bTs;
+        });
+      }
+      return maxTs;
+    }
+
+    function mergeCloudCabinetStateIntoLocal(cloudState) {
+      if (typeof migrateLegacyHojasV1IfNeeded === 'function') migrateLegacyHojasV1IfNeeded();
+      const localF2 = getFase2BoxesMap();
+      const localHojas = getHojasRotuloA4Map();
+      const localF1 = getFase1StatusMap();
+      const localPs = typeof getProjectPseudonymsMap === 'function' ? getProjectPseudonymsMap() : {};
+      const localReloc = typeof getArchiveRelocationMap === 'function' ? getArchiveRelocationMap() : {};
+      const meta = getCloudSyncMeta();
+
+      const hasLocalData =
+        Object.keys(localF2).length > 0 ||
+        Object.keys(localHojas).length > 0 ||
+        Object.keys(localPs).length > 0 ||
+        Object.keys(localF1).length > 0 ||
+        Object.keys(localReloc).length > 0;
+
+      if (!cloudState || typeof cloudState !== 'object') {
+        return { changedLocal: false, needsCloudPush: hasLocalData };
+      }
+
+      let changedLocal = false;
+      let needsCloudPush = false;
+
+      // 1. Merge Fase 2 por obraId (gana timestamp más reciente; si empate, unión sin perder datos)
+      const cloudF2 = (cloudState.f2 && typeof cloudState.f2 === 'object') ? cloudState.f2 : {};
+      const mergedF2 = {};
+      const f2Oids = new Set([...Object.keys(localF2), ...Object.keys(cloudF2)]);
+      f2Oids.forEach(oid => {
+        const lEnt = localF2[oid];
+        const cEnt = cloudF2[oid];
+        if (lEnt && !cEnt) {
+          mergedF2[oid] = lEnt;
+          needsCloudPush = true;
+          return;
+        }
+        if (cEnt && !lEnt) {
+          mergedF2[oid] = cEnt;
+          changedLocal = true;
+          return;
+        }
+        const lTs = getF2EntryTimestamp(lEnt);
+        const cTs = getF2EntryTimestamp(cEnt);
+        if (cTs && (!lTs || cTs > lTs)) {
+          mergedF2[oid] = cEnt;
+          changedLocal = true;
+        } else if (lTs && (!cTs || lTs > cTs)) {
+          mergedF2[oid] = lEnt;
+          needsCloudPush = true;
+        } else {
+          const unionDel = Array.from(new Set([...(Array.isArray(lEnt.deletedCodes) ? lEnt.deletedCodes : []), ...(Array.isArray(cEnt.deletedCodes) ? cEnt.deletedCodes : [])]));
+          const unionHidden = Array.from(new Set([...(Array.isArray(lEnt.hiddenPhotoKeys) ? lEnt.hiddenPhotoKeys : []), ...(Array.isArray(cEnt.hiddenPhotoKeys) ? cEnt.hiddenPhotoKeys : [])]));
+          const unionRemap = { ...(cEnt.codeRemap || {}), ...(lEnt.codeRemap || {}) };
+          const boxByCod = {};
+          (Array.isArray(cEnt.boxes) ? cEnt.boxes : []).forEach(b => { if (b && b.codigo) boxByCod[b.codigo] = b; });
+          (Array.isArray(lEnt.boxes) ? lEnt.boxes : []).forEach(b => { if (b && b.codigo && !boxByCod[b.codigo]) boxByCod[b.codigo] = b; });
+          mergedF2[oid] = {
+            ...cEnt,
+            ...lEnt,
+            closedObra: !!(lEnt.closedObra || cEnt.closedObra),
+            boxes: Object.values(boxByCod),
+            deletedCodes: unionDel,
+            hiddenPhotoKeys: unionHidden,
+            codeRemap: unionRemap
+          };
+          if (JSON.stringify(mergedF2[oid]) !== JSON.stringify(lEnt)) changedLocal = true;
+          if (JSON.stringify(mergedF2[oid]) !== JSON.stringify(cEnt)) needsCloudPush = true;
+        }
+      });
+
+      // Construir conjunto de claves borradas para no resucitar rótulos eliminados
+      const deletedHojaKeys = new Set();
+      Object.keys(mergedF2).forEach(oid => {
+        const ent = mergedF2[oid];
+        if (!ent) return;
+        const activeCodes = new Set((Array.isArray(ent.boxes) ? ent.boxes : []).map(b => b.codigo));
+        (Array.isArray(ent.deletedCodes) ? ent.deletedCodes : []).forEach(cod => {
+          if (cod && !activeCodes.has(cod)) deletedHojaKeys.add(`${oid}::${cod}`);
+        });
+      });
+
+      // 2. Merge Hojas de Rótulo A4 por clave (obraId::codigo) según updatedAt
+      const cloudHojas = (cloudState.hojas && typeof cloudState.hojas === 'object') ? cloudState.hojas : {};
+      const mergedHojas = {};
+      const hojaKeys = new Set([...Object.keys(localHojas), ...Object.keys(cloudHojas)]);
+      hojaKeys.forEach(k => {
+        if (deletedHojaKeys.has(k)) {
+          if (Object.prototype.hasOwnProperty.call(localHojas, k)) changedLocal = true;
+          if (Object.prototype.hasOwnProperty.call(cloudHojas, k)) needsCloudPush = true;
+          return;
+        }
+        const lH = localHojas[k];
+        const cH = cloudHojas[k];
+        if (lH && !cH) {
+          mergedHojas[k] = lH;
+          needsCloudPush = true;
+        } else if (cH && !lH) {
+          mergedHojas[k] = cH;
+          changedLocal = true;
+        } else {
+          const lTs = String((lH && lH.updatedAt) || '');
+          const cTs = String((cH && cH.updatedAt) || '');
+          if (cTs && (!lTs || cTs > lTs)) {
+            mergedHojas[k] = cH;
+            changedLocal = true;
+          } else {
+            mergedHojas[k] = lH;
+            if (lTs && (!cTs || lTs > cTs)) needsCloudPush = true;
+          }
+        }
+      });
+
+      // 3. Merge Pseudónimos, Estados Fase 1 y Reubicación Archivo
+      const cloudGlobalTs = String(cloudState.updatedAt || '');
+      const localDirtyTs = String(meta.lastLocalEditAt || '');
+      const cloudNewerGlobal = !!(cloudGlobalTs && (!localDirtyTs || cloudGlobalTs > localDirtyTs));
+
+      const mergeSimpleMap = (lMap, cMap) => {
+        const res = {};
+        const keys = new Set([...Object.keys(lMap || {}), ...Object.keys(cMap || {})]);
+        keys.forEach(k => {
+          const hasL = Object.prototype.hasOwnProperty.call(lMap || {}, k);
+          const hasC = Object.prototype.hasOwnProperty.call(cMap || {}, k);
+          if (hasL && !hasC) {
+            res[k] = lMap[k];
+            needsCloudPush = true;
+          } else if (hasC && !hasL) {
+            res[k] = cMap[k];
+            changedLocal = true;
+          } else if (JSON.stringify(lMap[k]) !== JSON.stringify(cMap[k])) {
+            const lItemTs = String((lMap[k] && lMap[k].updatedAt) || '');
+            const cItemTs = String((cMap[k] && cMap[k].updatedAt) || '');
+            const pickCloud = (cItemTs || lItemTs) ? (cItemTs > lItemTs) : cloudNewerGlobal;
+            if (pickCloud) {
+              res[k] = cMap[k];
+              changedLocal = true;
+            } else {
+              res[k] = lMap[k];
+              needsCloudPush = true;
+            }
+          } else {
+            res[k] = lMap[k];
+          }
+        });
+        return res;
+      };
+
+      const mergedPs = mergeSimpleMap(localPs, cloudState.ps);
+      const mergedF1 = mergeSimpleMap(localF1, cloudState.f1);
+      const mergedReloc = mergeSimpleMap(localReloc, cloudState.reloc);
+
+      if (changedLocal) {
+        saveFase2BoxesMap(mergedF2, { skipCloudSync: true });
+        saveHojasRotuloA4Map(mergedHojas, { skipCloudSync: true });
+        saveFase1StatusMap(mergedF1, { skipCloudSync: true });
+        if (typeof saveProjectPseudonymsMap === 'function') saveProjectPseudonymsMap(mergedPs, { skipCloudSync: true });
+        try { localStorage.setItem('fdm_archive_relocation_v1', JSON.stringify(mergedReloc)); } catch (e) {}
+      }
+
+      if (!needsCloudPush && cloudState.updatedAt) {
+        meta.lastSyncedAt = cloudState.updatedAt;
+        saveCloudSyncMeta(meta);
+      }
+
+      return { changedLocal, needsCloudPush };
+    }
+
+    async function pushCloudCabinetStateNow() {
+      const gasUrl = (localStorage.getItem('fdm_gas_url') || '').trim();
+      if (!gasUrl || isCloudCabinetSyncing) return false;
+      isCloudCabinetSyncing = true;
+      updateCabinetSyncButtonUi('syncing');
+
+      try {
+        const payload = buildCloudCabinetPayload();
+        const chunks = encodeCloudCabinetChunks(payload);
+        if (chunks.length > CLOUD_SYNC_MAX_CHUNKS) {
+          updateCabinetSyncButtonUi('error');
+          return false;
+        }
+        const meta = getCloudSyncMeta();
+        const prevChunks = Number(meta.lastChunkCount || 0);
+
+        for (let i = 0; i < chunks.length; i++) {
+          const res = await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'save_obra_checks',
+              obra_id: CLOUD_SYNC_BASE_ROW_ID + i,
+              desc: `[SISTEMA] SINCRONIZACION GABINETE FASE2 Y ROTULOS (${i + 1}/${chunks.length})`,
+              cui: 'SYS_SYNC',
+              provincia: 'FDM',
+              es_obra_civil: 'SISTEMA',
+              notas_auditoria: chunks[i]
+            })
+          });
+          const data = await res.json();
+          if (!data || data.status !== 'success') throw new Error('Sync chunk failed');
+        }
+
+        // Limpiar filas sobrantes de sincronizaciones anteriores más largas
+        for (let j = chunks.length; j < prevChunks && j < CLOUD_SYNC_MAX_CHUNKS; j++) {
+          await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'save_obra_checks',
+              obra_id: CLOUD_SYNC_BASE_ROW_ID + j,
+              desc: `[SISTEMA] SINCRONIZACION GABINETE (OBSOLETA)`,
+              cui: 'SYS_SYNC',
+              provincia: 'FDM',
+              es_obra_civil: 'SISTEMA',
+              notas_auditoria: ''
+            })
+          }).catch(() => {});
+        }
+
+        meta.lastPushedAt = payload.updatedAt;
+        meta.lastChunkCount = chunks.length;
+        saveCloudSyncMeta(meta);
+        updateCabinetSyncButtonUi('ok');
+        return true;
+      } catch (e) {
+        console.warn('Error subiendo sincronización multi-dispositivo de Rótulos:', e);
+        updateCabinetSyncButtonUi('error');
+        return false;
+      } finally {
+        isCloudCabinetSyncing = false;
+      }
+    }
+
+    function scheduleCloudCabinetSync(immediate) {
+      const gasUrl = (localStorage.getItem('fdm_gas_url') || '').trim();
+      if (!gasUrl) return;
+      updateCabinetSyncButtonUi('pending');
+      if (cloudCabinetSyncTimer) clearTimeout(cloudCabinetSyncTimer);
+      cloudCabinetSyncTimer = setTimeout(() => {
+        cloudCabinetSyncTimer = null;
+        pushCloudCabinetStateNow();
+      }, immediate ? 150 : 1000);
+    }
+
+    async function syncCabinetCloudManual() {
+      let gasUrl = (localStorage.getItem('fdm_gas_url') || '').trim();
+      if (!gasUrl) {
+        openCloudSyncPrompt();
+        gasUrl = (localStorage.getItem('fdm_gas_url') || '').trim();
+        if (!gasUrl) return;
+      }
+      updateCabinetSyncButtonUi('syncing');
+      try {
+        const res = await fetch(gasUrl);
+        const cloudData = await res.json();
+        if (cloudData && cloudData.status === 'success' && cloudData.obras) {
+          const cloudCab = parseCloudCabinetState(cloudData.obras);
+          mergeCloudCabinetStateIntoLocal(cloudCab);
+        }
+        const ok = await pushCloudCabinetStateNow();
+        hydrateFase2FromPhotos();
+        reconcileStatusesFromFieldEvidence();
+        filterTable();
+        renderAnalyticsDashboard();
+        if (selectedProjectId) {
+          try { renderFase2EnDrawer(selectedProjectId); } catch (e) {}
+          try { renderCajasEnDrawer(selectedProjectId); } catch (e) {}
+        }
+        if (ok) {
+          showToast('☁️ ¡Rótulos A4, Fase 2, traslados y pseudónimos sincronizados para todos tus dispositivos!');
+        } else {
+          showToast('⚠️ No se pudo completar la subida a Drive. Revisa tu conexión.');
+        }
+      } catch (e) {
+        updateCabinetSyncButtonUi('error');
+        showToast('⚠️ Error conectando con Google Apps Script: ' + e.message);
+      }
     }
 
     function getNextFase2Code(obraId) {
@@ -3567,7 +4091,7 @@
         });
       });
 
-      if (changed) saveFase2BoxesMap(f2Map);
+      if (changed) saveFase2BoxesMap(f2Map, { skipCloudSync: true });
       return f2Map;
     }
 
@@ -4270,7 +4794,8 @@
       const f2Map = getFase2BoxesMap();
       if (!f2Map[obraId] || typeof f2Map[obraId] !== 'object') f2Map[obraId] = { closedObra: false, boxes: [] };
       f2Map[obraId].closedObra = !f2Map[obraId].closedObra;
-      saveFase2BoxesMap(f2Map);
+      f2Map[obraId].updatedAt = new Date().toISOString();
+      saveFase2BoxesMap(f2Map, { immediate: true });
       refreshAfterLayerChange(obraId);
       showToast(f2Map[obraId].closedObra ? '✅ Obra cerrada en Fase 2 (Historial Fase 1 preservado)' : '↩️ Obra reabierta para continuar migración Fase 1');
     }
@@ -4283,6 +4808,7 @@
       if (!entry || !Array.isArray(entry.boxes)) return;
       const removedBox = entry.boxes.find(b => b.codigo === cod);
       entry.boxes = entry.boxes.filter(b => b.codigo !== cod);
+      entry.updatedAt = new Date().toISOString();
       if (!Array.isArray(entry.deletedCodes)) entry.deletedCodes = [];
       if (cod && !entry.deletedCodes.includes(cod)) entry.deletedCodes.push(cod);
       if (!Array.isArray(entry.hiddenPhotoKeys)) entry.hiddenPhotoKeys = [];
@@ -4303,7 +4829,7 @@
         const hojaKey = `${obraId}::${cod}`;
         if (Object.prototype.hasOwnProperty.call(hojas, hojaKey)) {
           delete hojas[hojaKey];
-          localStorage.setItem('fdm_hojas_rotulo_a4_v1', JSON.stringify(hojas));
+          saveHojasRotuloA4Map(hojas, { skipCloudSync: true });
         }
       } catch (e) {}
 
@@ -4320,7 +4846,7 @@
         if (f1Changed) saveFase1StatusMap(f1Status);
       }
 
-      saveFase2BoxesMap(f2Map);
+      saveFase2BoxesMap(f2Map, { immediate: true });
       refreshAfterLayerChange(obraId);
       showToast(`🗑️ Caja "${cod}" quitada de Fase 2`);
     }
@@ -4389,7 +4915,7 @@
             hojas[`${oid}::${item.newCod}`] = cloned;
           }
         });
-        localStorage.setItem('fdm_hojas_rotulo_a4_v1', JSON.stringify(hojas));
+        saveHojasRotuloA4Map(hojas, { skipCloudSync: true });
       } catch (e) {}
 
       // Update boxes & nested photo refs
@@ -4443,8 +4969,9 @@
         entry.deletedCodes = entry.deletedCodes.filter(c => !activeSet.has(c));
       }
 
+      entry.updatedAt = nowIso;
       entry.boxes.sort((a, b) => getFase2BoxSeqNum(a.codigo) - getFase2BoxSeqNum(b.codigo));
-      saveFase2BoxesMap(f2Map);
+      saveFase2BoxesMap(f2Map, { immediate: true });
 
       if (!(opts && opts.silent)) {
         refreshAfterLayerChange(oid);
@@ -4569,8 +5096,10 @@
         createdAt: srcBox.createdAt || nowIso,
         updatedAt: nowIso
       };
+      srcEntry.updatedAt = nowIso;
+      f2Map[destId].updatedAt = nowIso;
       f2Map[destId].boxes.push(destBox);
-      saveFase2BoxesMap(f2Map);
+      saveFase2BoxesMap(f2Map, { immediate: true });
 
       if (!fieldPhotosMap[destId]) fieldPhotosMap[destId] = { id: destId, fotos: [], ubicacion: destAmb };
       if (!Array.isArray(fieldPhotosMap[destId].fotos)) fieldPhotosMap[destId].fotos = [];
@@ -4600,7 +5129,7 @@
             updatedAt: nowIso
           };
         }
-        localStorage.setItem('fdm_hojas_rotulo_a4_v1', JSON.stringify(hojas));
+        saveHojasRotuloA4Map(hojas, { skipCloudSync: true });
       } catch (e) {}
 
       let renumbered = [];
@@ -8307,7 +8836,7 @@
         rowFontScale: activeArmadorCtx.rowFontScale || 'auto',
         rows: cleanedRows,
         updatedAt: new Date().toISOString()
-      });
+      }, { immediate: true });
 
       if (activeArmadorCtx.isF2) {
         const f2Map = getFase2BoxesMap();
@@ -8317,7 +8846,8 @@
           if (box) {
             box.resumen = finalShortSummary;
             box.updatedAt = new Date().toISOString();
-            saveFase2BoxesMap(f2Map);
+            entry.updatedAt = box.updatedAt;
+            saveFase2BoxesMap(f2Map, { immediate: true });
           }
         }
       }
