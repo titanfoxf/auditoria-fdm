@@ -3433,6 +3433,26 @@
       return `${pref}-${obraStr}-C${seq}`;
     }
 
+    function getFase2PhotoUniqueKey(f) {
+      if (!f || typeof f !== 'object') return '';
+      if (f.file_id) return 'fid:' + String(f.file_id).trim();
+      if (f.drive_url) return 'url:' + String(f.drive_url).trim();
+      if (f.id) return 'id:' + String(f.id).trim();
+      return '';
+    }
+
+    function rewriteFase2SubCode(subCod, oldCod, newCod) {
+      const s = String(subCod || '').trim();
+      const o = String(oldCod || '').trim();
+      const n = String(newCod || '').trim();
+      if (!s || !o || !n) return s;
+      const upS = s.toUpperCase();
+      const upO = o.toUpperCase();
+      if (upS === upO) return n;
+      if (upS.startsWith(upO + '-')) return n + s.slice(o.length);
+      return s;
+    }
+
     function hydrateFase2FromPhotos() {
       const f2Map = getFase2BoxesMap();
       let changed = false;
@@ -3440,6 +3460,28 @@
         const obraId = parseInt(oKey, 10) || oKey;
         const fData = fieldPhotosMap[oKey];
         if (!fData || !Array.isArray(fData.fotos)) return;
+
+        const hiddenArr = Array.isArray(f2Map[obraId]?.hiddenPhotoKeys) ? f2Map[obraId].hiddenPhotoKeys : [];
+        const hiddenSet = new Set(hiddenArr.map(k => String(k || '').trim()).filter(Boolean));
+        if (hiddenSet.size > 0) {
+          fData.fotos = fData.fotos.filter(f => !(isFase2Photo(f) && hiddenSet.has(getFase2PhotoUniqueKey(f))));
+        }
+
+        const codeRemap = (f2Map[obraId] && typeof f2Map[obraId].codeRemap === 'object' && f2Map[obraId].codeRemap)
+          ? f2Map[obraId].codeRemap
+          : null;
+        if (codeRemap) {
+          fData.fotos.forEach(f => {
+            if (!isFase2Photo(f)) return;
+            const curC = String(f.codigo_caja || '').trim();
+            if (curC && Object.prototype.hasOwnProperty.call(codeRemap, curC) && codeRemap[curC]) {
+              const mappedC = String(codeRemap[curC]).trim();
+              f.codigo_caja = mappedC;
+              if (f.sub_codigo) f.sub_codigo = rewriteFase2SubCode(f.sub_codigo, curC, mappedC);
+            }
+          });
+        }
+
         const deletedCodesArr = Array.isArray(f2Map[obraId]?.deletedCodes) ? f2Map[obraId].deletedCodes : [];
         const deletedSet = new Set(deletedCodesArr.map(c => String(c || '').trim()).filter(Boolean));
         if (deletedSet.size > 0) {
@@ -3483,32 +3525,44 @@
         });
       });
 
-      // Re-hidratar referencias de Foto Adicional de Fase 1 copiadas como Exterior en Fase 2
+      // Re-hidratar referencias de Foto Adicional de Fase 1 copiadas y fotos trasladadas entre obras
       Object.keys(f2Map).forEach(oidKey => {
         const oid = parseInt(oidKey, 10);
         const entry = f2Map[oidKey];
         if (!oid || !entry || !Array.isArray(entry.boxes)) return;
         entry.boxes.forEach(box => {
-          if (!box || !Array.isArray(box.copiedExtFotos) || box.copiedExtFotos.length === 0) return;
-          if (!fieldPhotosMap[oid]) fieldPhotosMap[oid] = { id: oid, fotos: [], ubicacion: '' };
-          if (!Array.isArray(fieldPhotosMap[oid].fotos)) fieldPhotosMap[oid].fotos = [];
-          const fotosArr = fieldPhotosMap[oid].fotos;
-          box.copiedExtFotos.forEach(ref => {
-            if (!ref || !ref.id) return;
-            const exists = fotosArr.some(x =>
-              String(x.id || '') === String(ref.id) ||
-              (isFase2Photo(x) && (x.codigo_caja || '').trim() === box.codigo && !isFase2ItemPhoto(x) &&
-                ((ref.file_id && x.file_id === ref.file_id) || (ref.drive_url && x.drive_url === ref.drive_url) || (ref.src_photo_id && x.src_photo_id === ref.src_photo_id)))
-            );
-            if (!exists) {
-              fotosArr.push({
-                ...ref,
-                slot: 'fase2',
-                codigo_caja: box.codigo,
-                ubicacion: box.amb || ref.ubicacion || '',
-                copied_from_f1: true
-              });
-            }
+          if (!box) return;
+          const refGroups = [
+            { arr: box.copiedExtFotos, flag: 'copied_from_f1' },
+            { arr: box.attachedFotos, flag: 'moved_from_obra' }
+          ];
+          refGroups.forEach(({ arr, flag }) => {
+            if (!Array.isArray(arr) || arr.length === 0) return;
+            if (!fieldPhotosMap[oid]) fieldPhotosMap[oid] = { id: oid, fotos: [], ubicacion: '' };
+            if (!Array.isArray(fieldPhotosMap[oid].fotos)) fieldPhotosMap[oid].fotos = [];
+            const fotosArr = fieldPhotosMap[oid].fotos;
+            arr.forEach(ref => {
+              if (!ref || !ref.id) return;
+              const exists = fotosArr.some(x =>
+                String(x.id || '') === String(ref.id) ||
+                (isFase2Photo(x) && (x.codigo_caja || '').trim() === box.codigo && (
+                  (ref.file_id && x.file_id === ref.file_id) ||
+                  (ref.drive_url && x.drive_url === ref.drive_url) ||
+                  (ref.src_photo_id && x.src_photo_id === ref.src_photo_id)
+                ))
+              );
+              if (!exists) {
+                const injected = {
+                  ...ref,
+                  slot: ref.slot || 'fase2',
+                  codigo_caja: box.codigo,
+                  ubicacion: box.amb || ref.ubicacion || ''
+                };
+                if (flag === 'copied_from_f1') injected.copied_from_f1 = true;
+                if (flag === 'moved_from_obra') injected.moved_from_obra = ref.moved_from_obra || true;
+                fotosArr.push(injected);
+              }
+            });
           });
         });
       });
@@ -3992,6 +4046,12 @@
         const closeBtn = layer.f1PendingCount > 0 && layer.f2Count > 0
           ? `<button type="button" onclick="toggleObraFase2Closed(${obraId})" style="background:${layer.closedObra ? '#475569' : '#059669'}; color:white; border:none; border-radius:7px; padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:800; cursor:pointer;">${layer.closedObra ? '↩️ Reabrir pendientes F1' : '✅ Cerrar obra en Fase 2'}</button>`
           : (layer.f1PendingCount > 0 ? `<button type="button" onclick="switchDrawerTab('UBICACION')" style="background:#EFF6FF; color:#1D4ED8; border:1px solid #93C5FD; border-radius:7px; padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:800; cursor:pointer;">📦 Ver ${layer.f1PendingCount} pend. Fase 1 ➔</button>` : '');
+        const printAllF2Btn = layer.f2Count > 0
+          ? `<button type="button" onclick="imprimirRotulosObraLote(${obraId})" style="background:#5B21B6; color:#FFFFFF; border:none; border-radius:7px; padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Revisar e imprimir todos los Rótulos A4 de esta obra">🖨️ Imprimir Todos (${layer.f2Count})</button>`
+          : '';
+        const renumberF2Btn = (typeof hasFase2NumberingGap === 'function' && hasFase2NumberingGap(obraId))
+          ? `<button type="button" onclick="promptRenumberFase2Boxes(${obraId})" style="background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; border-radius:7px; padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Cerrar huecos en la secuencia de cajas y ajustar rótulos A4 a C1..C${layer.f2Count}">🔢 Reajustar C1..C${layer.f2Count}</button>`
+          : '';
 
         stripEl.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -4004,6 +4064,8 @@
             </div>
             <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
               <a href="campo.html?obra=${obraId}&tab=FASE2" target="_blank" style="background:#064E3B; color:#6EE7B7; border:1px solid #34D399; border-radius:7px; padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:800; text-decoration:none;">📱 Modo Campo (Fase 2) ➔</a>
+              ${printAllF2Btn}
+              ${renumberF2Btn}
               ${closeBtn}
             </div>
           </div>
@@ -4061,6 +4123,7 @@
                 <button type="button" onclick="triggerUploadFotoFase2(${obraId}, '${encodedCod}', 'exterior', true)" style="background:#FFFFFF; border:1px solid #10B981; color:#065F46; padding:0.3rem 0.58rem; border-radius:7px; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Tomar o subir foto exterior de la caja armada/cerrada">📦 Foto Exterior</button>
                 ${proced.length > 0 ? `<button type="button" onclick="copiarFotoAdicionalF1AFase2(${obraId}, '${encodedCod}')" style="background:#F0FDFA; border:1px solid #14B8A6; color:#0F766E; padding:0.3rem 0.58rem; border-radius:7px; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Copiar la(s) Foto(s) Adicional(es) de la caja Fase 1 de procedencia como Exterior">📥 Foto Adic. F1</button>` : ''}
                 <button type="button" onclick="openArmadorRotuloModal(${obraId}, '${encodedCod}')" style="background:#059669; border:none; color:#FFFFFF; padding:0.32rem 0.68rem; border-radius:7px; font-size:0.72rem; font-weight:800; cursor:pointer;">🏷️ Armar / Imprimir Rótulo A4</button>
+                <button type="button" onclick="openMoveFase2BoxModal(${obraId}, '${encodedCod}')" style="background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; padding:0.3rem 0.58rem; border-radius:7px; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Trasladar esta caja (con su rótulo A4 y fotos) a otro proyecto y reajustar la numeración">🔀 Mover obra</button>
                 <button type="button" onclick="deleteFase2Box(${obraId}, '${encodedCod}')" style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:0.3rem 0.52rem; border-radius:7px; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Quitar de Fase 2 (no borra Fase 1)">🗑️</button>
               </div>
             </div>
@@ -4222,9 +4285,16 @@
       entry.boxes = entry.boxes.filter(b => b.codigo !== cod);
       if (!Array.isArray(entry.deletedCodes)) entry.deletedCodes = [];
       if (cod && !entry.deletedCodes.includes(cod)) entry.deletedCodes.push(cod);
+      if (!Array.isArray(entry.hiddenPhotoKeys)) entry.hiddenPhotoKeys = [];
 
       const fData = fieldPhotosMap[obraId];
       if (fData && Array.isArray(fData.fotos)) {
+        fData.fotos.forEach(f => {
+          if (isFase2Photo(f) && String(f.codigo_caja || '').trim() === cod) {
+            const pk = getFase2PhotoUniqueKey(f);
+            if (pk && !entry.hiddenPhotoKeys.includes(pk)) entry.hiddenPhotoKeys.push(pk);
+          }
+        });
         fData.fotos = fData.fotos.filter(f => !(isFase2Photo(f) && String(f.codigo_caja || '').trim() === cod));
       }
 
@@ -4253,6 +4323,428 @@
       saveFase2BoxesMap(f2Map);
       refreshAfterLayerChange(obraId);
       showToast(`🗑️ Caja "${cod}" quitada de Fase 2`);
+    }
+
+    function getFase2BoxSeqNum(cod) {
+      const m = String(cod || '').match(/-C(\d+)$/i);
+      return m ? parseInt(m[1], 10) : 9999;
+    }
+
+    function computeFase2RenumberPlan(obraId, boxes) {
+      const pref = getDefaultFase2Prefix(obraId);
+      const obraStr = obraId === 999 ? 'MIX' : String(obraId).padStart(2, '0');
+      const sorted = (Array.isArray(boxes) ? boxes : []).slice().sort((a, b) => {
+        const sa = getFase2BoxSeqNum(a.codigo);
+        const sb = getFase2BoxSeqNum(b.codigo);
+        return sa !== sb ? sa - sb : String(a.codigo || '').localeCompare(String(b.codigo || ''));
+      });
+      return sorted.map((box, idx) => {
+        const oldCod = String(box.codigo || '').trim();
+        const mPref = oldCod.match(/^(.+)-C\d+$/i);
+        const basePref = mPref ? mPref[1] : `${pref}-${obraStr}`;
+        const newCod = `${basePref}-C${idx + 1}`;
+        return { box, oldCod, newCod };
+      });
+    }
+
+    function hasFase2NumberingGap(obraId) {
+      const boxes = getFase2BoxesForObra(obraId);
+      if (!boxes || boxes.length === 0) return false;
+      return computeFase2RenumberPlan(obraId, boxes).some(item => item.oldCod !== item.newCod);
+    }
+
+    function renumberFase2BoxesForObra(obraId, opts) {
+      const oid = parseInt(obraId, 10) || obraId;
+      const f2Map = getFase2BoxesMap();
+      const entry = f2Map[oid];
+      if (!entry || !Array.isArray(entry.boxes) || entry.boxes.length === 0) return [];
+
+      const plan = computeFase2RenumberPlan(oid, entry.boxes);
+      const changes = plan.filter(item => item.oldCod && item.oldCod !== item.newCod);
+      if (changes.length === 0) return [];
+
+      const renameMap = {};
+      changes.forEach(item => { renameMap[item.oldCod] = item.newCod; });
+
+      // Atomic A4 Rotulo key & row update
+      try {
+        const hojas = getHojasRotuloA4Map();
+        const oldSnapshots = {};
+        changes.forEach(item => {
+          const oldKey = `${oid}::${item.oldCod}`;
+          if (Object.prototype.hasOwnProperty.call(hojas, oldKey)) {
+            oldSnapshots[item.oldCod] = hojas[oldKey];
+            delete hojas[oldKey];
+          }
+          delete hojas[`${oid}::${item.newCod}`];
+        });
+        changes.forEach(item => {
+          const snap = oldSnapshots[item.oldCod];
+          if (snap) {
+            const cloned = JSON.parse(JSON.stringify(snap));
+            if (Array.isArray(cloned.rows)) {
+              cloned.rows = cloned.rows.map(r => ({ ...r, caja: item.newCod }));
+            }
+            cloned.updatedAt = new Date().toISOString();
+            hojas[`${oid}::${item.newCod}`] = cloned;
+          }
+        });
+        localStorage.setItem('fdm_hojas_rotulo_a4_v1', JSON.stringify(hojas));
+      } catch (e) {}
+
+      // Update boxes & nested photo refs
+      const nowIso = new Date().toISOString();
+      changes.forEach(({ box, oldCod, newCod }) => {
+        box.codigo = newCod;
+        box.updatedAt = nowIso;
+        [box.copiedExtFotos, box.attachedFotos].forEach(arr => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach(ref => {
+            if (!ref) return;
+            ref.codigo_caja = newCod;
+            if (ref.sub_codigo) ref.sub_codigo = rewriteFase2SubCode(ref.sub_codigo, oldCod, newCod);
+          });
+        });
+      });
+
+      // Atomic update of in-memory Fase 2 photos
+      const fData = fieldPhotosMap[oid];
+      if (fData && Array.isArray(fData.fotos)) {
+        fData.fotos.forEach(f => {
+          if (!isFase2Photo(f)) return;
+          const curCod = String(f.codigo_caja || '').trim();
+          if (Object.prototype.hasOwnProperty.call(renameMap, curCod)) {
+            const targetCod = renameMap[curCod];
+            f.codigo_caja = targetCod;
+            if (f.sub_codigo) f.sub_codigo = rewriteFase2SubCode(f.sub_codigo, curCod, targetCod);
+          }
+        });
+      }
+
+      // Persist chained reload remapping for Drive rows
+      if (!entry.codeRemap || typeof entry.codeRemap !== 'object') entry.codeRemap = {};
+      Object.keys(entry.codeRemap).forEach(origCod => {
+        const prevMapped = entry.codeRemap[origCod];
+        if (Object.prototype.hasOwnProperty.call(renameMap, prevMapped)) {
+          entry.codeRemap[origCod] = renameMap[prevMapped];
+        }
+      });
+      Object.keys(renameMap).forEach(oldC => {
+        if (!Object.prototype.hasOwnProperty.call(entry.codeRemap, oldC)) {
+          entry.codeRemap[oldC] = renameMap[oldC];
+        }
+      });
+      Object.keys(entry.codeRemap).forEach(k => {
+        if (entry.codeRemap[k] === k) delete entry.codeRemap[k];
+      });
+
+      if (Array.isArray(entry.deletedCodes)) {
+        const activeSet = new Set(entry.boxes.map(b => b.codigo));
+        entry.deletedCodes = entry.deletedCodes.filter(c => !activeSet.has(c));
+      }
+
+      entry.boxes.sort((a, b) => getFase2BoxSeqNum(a.codigo) - getFase2BoxSeqNum(b.codigo));
+      saveFase2BoxesMap(f2Map);
+
+      if (!(opts && opts.silent)) {
+        refreshAfterLayerChange(oid);
+      }
+      return changes.map(c => ({ from: c.oldCod, to: c.newCod }));
+    }
+
+    function promptRenumberFase2Boxes(obraId) {
+      const f2Boxes = getFase2BoxesForObra(obraId);
+      const plan = computeFase2RenumberPlan(obraId, f2Boxes).filter(x => x.oldCod !== x.newCod);
+      if (plan.length === 0) {
+        showToast('✅ La numeración ya está ordenada sin huecos.');
+        return;
+      }
+      const previewTxt = plan.map(x => `• ${x.oldCod} ➔ ${x.newCod}`).join('\n');
+      if (typeof confirm === 'function' && !confirm(`¿Reajustar la numeración correlativa de las ${f2Boxes.length} cajas Fase 2 y actualizar sus rótulos A4?\n\n${previewTxt}`)) {
+        return;
+      }
+      const res = renumberFase2BoxesForObra(obraId);
+      showToast(`🔢 Numeración reajustada (${res.length} caja(s) actualizada(s)).`);
+    }
+
+    function moverCajaFase2AOtraObra(srcObraId, encodedSrcCod, destObraId, opts) {
+      const srcId = parseInt(srcObraId, 10) || srcObraId;
+      const destId = parseInt(destObraId, 10) || destObraId;
+      const srcCod = decodeURIComponent(encodedSrcCod || '').trim();
+      const options = opts || {};
+      if (!srcId || !destId || !srcCod || srcId === destId) return null;
+
+      const f2Map = getFase2BoxesMap();
+      const srcEntry = f2Map[srcId];
+      if (!srcEntry || !Array.isArray(srcEntry.boxes)) return null;
+      const srcBox = srcEntry.boxes.find(b => b.codigo === srcCod);
+      if (!srcBox) return null;
+
+      const destProj = (projectsData || []).find(p => p.id === destId) || {};
+      const destCod = getNextFase2Code(destId);
+      const destAmb = String(options.destAmb || getDefaultFase2Ambiente(destId) || srcBox.amb || 'OTROS').trim();
+      const nowIso = new Date().toISOString();
+
+      // Gather all Fase 2 photos belonging to srcCod without duplicating or touching Fase 1
+      const srcFData = fieldPhotosMap[srcId];
+      const rawMatched = [];
+      const seenKeys = new Set();
+      const addPhotoCandidate = (f) => {
+        if (!f || typeof f !== 'object') return;
+        const pk = getFase2PhotoUniqueKey(f) || String(f.id || '');
+        if (pk && seenKeys.has(pk)) return;
+        if (pk) seenKeys.add(pk);
+        rawMatched.push(f);
+      };
+      if (srcFData && Array.isArray(srcFData.fotos)) {
+        srcFData.fotos.filter(f => isFase2Photo(f) && String(f.codigo_caja || '').trim() === srcCod).forEach(addPhotoCandidate);
+      }
+      [srcBox.copiedExtFotos, srcBox.attachedFotos].forEach(arr => {
+        if (Array.isArray(arr)) arr.forEach(addPhotoCandidate);
+      });
+
+      // Record hidden keys on source so Drive reload won't resurrect moved photos under srcId
+      if (!Array.isArray(srcEntry.hiddenPhotoKeys)) srcEntry.hiddenPhotoKeys = [];
+      const movedUniqueKeys = [];
+      rawMatched.forEach(f => {
+        const pk = getFase2PhotoUniqueKey(f);
+        if (pk) {
+          movedUniqueKeys.push(pk);
+          if (!srcEntry.hiddenPhotoKeys.includes(pk)) srcEntry.hiddenPhotoKeys.push(pk);
+        }
+      });
+
+      if (srcFData && Array.isArray(srcFData.fotos)) {
+        srcFData.fotos = srcFData.fotos.filter(f => !(isFase2Photo(f) && String(f.codigo_caja || '').trim() === srcCod));
+      }
+
+      // Remove srcBox from source and reset its Fase 1 procedencia status
+      srcEntry.boxes = srcEntry.boxes.filter(b => b.codigo !== srcCod);
+      if (!Array.isArray(srcEntry.deletedCodes)) srcEntry.deletedCodes = [];
+      if (!srcEntry.deletedCodes.includes(srcCod)) srcEntry.deletedCodes.push(srcCod);
+
+      if (Array.isArray(srcBox.procedencia) && srcBox.procedencia.length > 0) {
+        const f1Status = getFase1StatusMap();
+        let f1Changed = false;
+        srcBox.procedencia.forEach(pCod => {
+          const stillUsed = srcEntry.boxes.some(b => Array.isArray(b.procedencia) && b.procedencia.includes(pCod));
+          if (!stillUsed && f1Status[`${srcId}::${pCod}`] !== 'pending') {
+            f1Status[`${srcId}::${pCod}`] = 'pending';
+            f1Changed = true;
+          }
+        });
+        if (f1Changed) saveFase1StatusMap(f1Status);
+      }
+
+      // Build moved photos array for destination
+      const movedFotosArray = rawMatched.map((f, idx) => ({
+        ...f,
+        id: f.id ? String(f.id) : `f2mov_${destCod}_${idx}_${Date.now()}`,
+        slot: f.slot || 'fase2',
+        codigo_caja: destCod,
+        sub_codigo: f.sub_codigo ? rewriteFase2SubCode(f.sub_codigo, srcCod, destCod) : '',
+        ubicacion: destAmb,
+        moved_from_obra: srcId,
+        moved_from_cod: srcCod
+      }));
+
+      if (!f2Map[destId] || typeof f2Map[destId] !== 'object') f2Map[destId] = { closedObra: false, boxes: [] };
+      if (!Array.isArray(f2Map[destId].boxes)) f2Map[destId].boxes = [];
+      if (Array.isArray(f2Map[destId].deletedCodes)) {
+        f2Map[destId].deletedCodes = f2Map[destId].deletedCodes.filter(c => c !== destCod);
+      }
+      if (Array.isArray(f2Map[destId].hiddenPhotoKeys) && movedUniqueKeys.length > 0) {
+        const unhideSet = new Set(movedUniqueKeys);
+        f2Map[destId].hiddenPhotoKeys = f2Map[destId].hiddenPhotoKeys.filter(k => !unhideSet.has(k));
+      }
+
+      const destBox = {
+        codigo: destCod,
+        amb: destAmb,
+        estante: srcBox.estante || '',
+        resumen: srcBox.resumen || '',
+        procedencia: [],
+        movedFrom: `${srcId}::${srcCod}`,
+        attachedFotos: movedFotosArray.map(x => ({ ...x })),
+        createdAt: srcBox.createdAt || nowIso,
+        updatedAt: nowIso
+      };
+      f2Map[destId].boxes.push(destBox);
+      saveFase2BoxesMap(f2Map);
+
+      if (!fieldPhotosMap[destId]) fieldPhotosMap[destId] = { id: destId, fotos: [], ubicacion: destAmb };
+      if (!Array.isArray(fieldPhotosMap[destId].fotos)) fieldPhotosMap[destId].fotos = [];
+      movedFotosArray.forEach(mf => fieldPhotosMap[destId].fotos.push({ ...mf }));
+
+      // Move A4 Rotulo preserving rows & rowFontScale while updating box code and project title
+      try {
+        const hojas = getHojasRotuloA4Map();
+        const srcHoja = hojas[`${srcId}::${srcCod}`] || null;
+        delete hojas[`${srcId}::${srcCod}`];
+        const clonedRows = (srcHoja && Array.isArray(srcHoja.rows) && srcHoja.rows.length > 0)
+          ? srcHoja.rows.map((r, i) => ({
+            num: String(r.num || (i + 1)).padStart(2, '0'),
+            contenido: String(r.contenido || '').toUpperCase(),
+            caja: destCod
+          }))
+          : (srcBox.resumen ? [{ num: '01', contenido: String(srcBox.resumen).toUpperCase(), caja: destCod }] : []);
+        if (clonedRows.length > 0 || srcHoja) {
+          hojas[`${destId}::${destCod}`] = {
+            projDesc: destProj.desc || `OBRA N° ${destId}`,
+            amb: destAmb,
+            estante: (srcHoja && srcHoja.estante) || srcBox.estante || '',
+            procedencia: [],
+            shortSummary: (srcHoja && srcHoja.shortSummary) || srcBox.resumen || '',
+            rowFontScale: (srcHoja && srcHoja.rowFontScale) || 'auto',
+            rows: clonedRows,
+            updatedAt: nowIso
+          };
+        }
+        localStorage.setItem('fdm_hojas_rotulo_a4_v1', JSON.stringify(hojas));
+      } catch (e) {}
+
+      let renumbered = [];
+      if (options.renumberSource !== false) {
+        renumbered = renumberFase2BoxesForObra(srcId, { silent: true });
+      }
+
+      refreshAfterLayerChange(srcId);
+      refreshAfterLayerChange(destId);
+
+      return {
+        srcObraId: srcId,
+        srcCod,
+        destObraId: destId,
+        destCod,
+        destAmb,
+        movedPhotosCount: movedFotosArray.length,
+        renumbered
+      };
+    }
+
+    let activeMoveF2Ctx = null;
+
+    function openMoveFase2BoxModal(srcObraId, encodedSrcCod) {
+      const srcCod = decodeURIComponent(encodedSrcCod || '').trim();
+      const srcBox = getFase2BoxesForObra(srcObraId).find(b => b.codigo === srcCod);
+      const srcProj = (projectsData || []).find(p => p.id === srcObraId) || {};
+      if (!srcBox) return;
+
+      const hojas = getHojasRotuloA4Map();
+      const h = hojas[`${srcObraId}::${srcCod}`];
+      const rowsCount = (h && Array.isArray(h.rows)) ? h.rows.filter(r => r.contenido && !/^[-_\s]+$/.test(r.contenido)).length : 0;
+      const fData = fieldPhotosMap[srcObraId] || { fotos: [] };
+      const fotosCount = (fData.fotos || []).filter(f => isFase2Photo(f) && String(f.codigo_caja || '').trim() === srcCod).length;
+
+      activeMoveF2Ctx = { srcObraId, srcCod, rowsCount, fotosCount };
+
+      const infoEl = document.getElementById('moveF2SrcInfo');
+      if (infoEl) {
+        infoEl.innerHTML = `
+          <div><strong>Caja actual:</strong> <span style="font-family:monospace; color:#065F46; font-weight:900;">${escapeHtmlAttr(srcCod)}</span> • <strong>Obra origen N° ${srcObraId}:</strong> ${escapeHtmlAttr((srcProj.desc || '').slice(0, 120))}</div>
+          <div style="font-size:0.74rem; color:#475569; margin-top:3px;">Se trasladará con <strong>${rowsCount} fila(s) de Rótulo A4</strong> y <strong>${fotosCount} foto(s)</strong> de Fase 2.</div>
+        `;
+      }
+      const searchInp = document.getElementById('moveF2SearchInput');
+      if (searchInp) searchInp.value = '';
+      const chk = document.getElementById('moveF2RenumberChk');
+      if (chk) chk.checked = true;
+
+      renderMoveFase2ProjectOptions();
+      const modal = document.getElementById('moveFase2BoxModal');
+      if (modal) modal.classList.add('open');
+      if (searchInp) setTimeout(() => searchInp.focus(), 60);
+    }
+
+    function closeMoveFase2BoxModal() {
+      const modal = document.getElementById('moveFase2BoxModal');
+      if (modal) modal.classList.remove('open');
+      activeMoveF2Ctx = null;
+    }
+
+    function renderMoveFase2ProjectOptions() {
+      if (!activeMoveF2Ctx) return;
+      const sel = document.getElementById('moveF2DestSelect');
+      const q = (document.getElementById('moveF2SearchInput')?.value || '').trim().toLowerCase();
+      if (!sel) return;
+
+      const prevVal = parseInt(sel.value || '0', 10);
+      const list = (projectsData || []).filter(p => {
+        if (!p || p.id === activeMoveF2Ctx.srcObraId) return false;
+        if (!q) return true;
+        const ps = (typeof getProjectPseudonym === 'function' ? getProjectPseudonym(p.id) : '').toLowerCase();
+        const hay = `${p.id} ${p.cui || ''} ${p.desc || ''} ${p.provincia || ''} ${ps}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      sel.innerHTML = list.map(p => {
+        const ps = typeof getProjectPseudonym === 'function' ? getProjectPseudonym(p.id) : '';
+        const tdrTag = (typeof isProjectInTdr2022_2025 === 'function' && isProjectInTdr2022_2025(p)) ? ' [TDR]' : '';
+        const label = `N° ${String(p.id).padStart(2, '0')}${tdrTag}${ps ? ' [' + ps + ']' : ''} — ${String(p.desc || '').slice(0, 95)}`;
+        return `<option value="${p.id}" ${p.id === prevVal ? 'selected' : ''}>${escapeHtmlAttr(label)}</option>`;
+      }).join('');
+
+      if (!sel.value && sel.options.length > 0) {
+        sel.selectedIndex = 0;
+      }
+      updateMoveFase2Preview();
+    }
+
+    function updateMoveFase2Preview() {
+      if (!activeMoveF2Ctx) return;
+      const sel = document.getElementById('moveF2DestSelect');
+      const ambSel = document.getElementById('moveF2DestAmbSelect');
+      const prevEl = document.getElementById('moveF2PreviewBox');
+      const chk = document.getElementById('moveF2RenumberChk');
+      const destId = parseInt(sel?.value || '0', 10);
+
+      if (ambSel && destId) {
+        const defAmb = getDefaultFase2Ambiente(destId);
+        const opts = FASE2_AMBIENTE_OPTIONS.slice();
+        if (defAmb && !opts.includes(defAmb)) opts.unshift(defAmb);
+        ambSel.innerHTML = opts.map(a => `<option value="${escapeHtmlAttr(a)}" ${a === defAmb ? 'selected' : ''}>${escapeHtmlAttr(a)}</option>`).join('');
+      }
+
+      if (!prevEl) return;
+      if (!destId) {
+        prevEl.innerHTML = '<span style="color:#B45309;">Selecciona un proyecto destino arriba para ver cómo quedará la numeración.</span>';
+        return;
+      }
+
+      const nextDestCod = getNextFase2Code(destId);
+      const remaining = getFase2BoxesForObra(activeMoveF2Ctx.srcObraId).filter(b => b.codigo !== activeMoveF2Ctx.srcCod);
+      const renumPlan = computeFase2RenumberPlan(activeMoveF2Ctx.srcObraId, remaining).filter(x => x.oldCod !== x.newCod);
+      const willRenumber = !!(chk && chk.checked);
+
+      const renumHtml = remaining.length === 0
+        ? `<div>En <strong>Obra ${activeMoveF2Ctx.srcObraId}</strong> ya no quedarán otras cajas Fase 2.</div>`
+        : (willRenumber
+          ? (renumPlan.length > 0
+            ? `<div><strong>Reajuste automático en Obra ${activeMoveF2Ctx.srcObraId}:</strong> ${renumPlan.map(x => `<code>${escapeHtmlAttr(x.oldCod)}</code> ➔ <code>${escapeHtmlAttr(x.newCod)}</code>`).join(' • ')}</div>`
+            : `<div>En <strong>Obra ${activeMoveF2Ctx.srcObraId}</strong> las ${remaining.length} caja(s) restante(s) ya mantienen su numeración C1..C${remaining.length}.</div>`)
+          : `<div>Se mantendrá el código actual de las cajas restantes en Obra ${activeMoveF2Ctx.srcObraId}.</div>`);
+
+      prevEl.innerHTML = `
+        <div><strong>En Obra ${destId}:</strong> ingresará como <code style="font-weight:900; color:#065F46;">${escapeHtmlAttr(nextDestCod)}</code> (${escapeHtmlAttr(ambSel?.value || getDefaultFase2Ambiente(destId))}).</div>
+        ${renumHtml}
+      `;
+    }
+
+    function confirmMoveFase2Box() {
+      if (!activeMoveF2Ctx) return;
+      const destId = parseInt(document.getElementById('moveF2DestSelect')?.value || '0', 10);
+      if (!destId || destId === activeMoveF2Ctx.srcObraId) {
+        showToast('Selecciona un proyecto destino diferente al actual.');
+        return;
+      }
+      const destAmb = document.getElementById('moveF2DestAmbSelect')?.value || getDefaultFase2Ambiente(destId);
+      const renumberSource = !!document.getElementById('moveF2RenumberChk')?.checked;
+      const res = moverCajaFase2AOtraObra(activeMoveF2Ctx.srcObraId, encodeURIComponent(activeMoveF2Ctx.srcCod), destId, { destAmb, renumberSource });
+      closeMoveFase2BoxModal();
+      if (res) {
+        const renumTxt = res.renumbered.length > 0 ? ` • ${res.renumbered.length} caja(s) renumerada(s)` : '';
+        showToast(`✅ ${res.srcCod} movida a Obra N° ${res.destObraId} como ${res.destCod}${renumTxt}`);
+      }
     }
 
     async function deleteFase2Photo(obraId, encodedPhotoId, encodedCod) {
@@ -4284,6 +4776,29 @@
           if (modal && modal.classList.contains('open')) openArmadorRotuloModal(obraId, encodeURIComponent(cod));
         }
         showToast(`🗑️ Referencia exterior quitada de Fase 2 (original Fase 1 intacto).`);
+        return true;
+      }
+
+      if (photoObj.moved_from_obra) {
+        if (typeof confirm === 'function' && !confirm(`¿Quitar esta foto trasladada desde Obra N° ${photoObj.moved_from_obra} en "${cod}"?\n(No elimina archivos en Drive de la obra anterior).`)) {
+          return false;
+        }
+        fData.fotos = fData.fotos.filter(f => f !== photoObj);
+        const f2Map = getFase2BoxesMap();
+        const entry = f2Map[obraId];
+        if (entry && Array.isArray(entry.boxes)) {
+          const box = entry.boxes.find(b => b.codigo === cod);
+          if (box && Array.isArray(box.attachedFotos)) {
+            box.attachedFotos = box.attachedFotos.filter(x => String(x.id || '') !== pid);
+            saveFase2BoxesMap(f2Map);
+          }
+        }
+        refreshAfterLayerChange(obraId);
+        if (typeof activeArmadorCtx !== 'undefined' && activeArmadorCtx && activeArmadorCtx.obraId === obraId && activeArmadorCtx.cod === cod) {
+          const modal = document.getElementById('armadorRotuloModal');
+          if (modal && modal.classList.contains('open')) openArmadorRotuloModal(obraId, encodeURIComponent(cod));
+        }
+        showToast(`🗑️ Foto trasladada quitada de "${cod}".`);
         return true;
       }
 
@@ -9719,6 +10234,46 @@
     </div>
   </div>
 
+
+  <!-- Modal Mover Caja Fase 2 a Otra Obra -->
+  <div class="armador-modal-backdrop" id="moveFase2BoxModal" onclick="if(event.target.id==='moveFase2BoxModal') closeMoveFase2BoxModal()">
+    <div class="armador-modal" style="max-width:720px; max-height:90vh;">
+      <div class="armador-modal-header" style="background: linear-gradient(135deg, #1E3A8A, #1D4ED8);">
+        <div>
+          <h2 style="font-size:1.05rem; font-weight:800; margin:0;">🔀 Trasladar Caja Fase 2 a Otro Proyecto</h2>
+          <div style="font-size:0.75rem; color:#DBEAFE; margin-top:2px;">Mueve el rótulo A4, sus filas y fotos al proyecto correcto y reajusta la numeración automáticamente.</div>
+        </div>
+        <button type="button" class="close-btn" onclick="closeMoveFase2BoxModal()" style="position:static;">&times;</button>
+      </div>
+      <div class="armador-modal-body" style="padding:1rem 1.25rem; display:flex; flex-direction:column; gap:0.75rem;">
+        <div id="moveF2SrcInfo" style="background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:9px; padding:0.65rem 0.85rem; font-size:0.8rem; color:#0F172A;"></div>
+
+        <div>
+          <label style="display:block; font-size:0.72rem; font-weight:800; color:#1E293B; text-transform:uppercase; margin-bottom:4px;">1. Buscar y elegir proyecto destino</label>
+          <input type="text" id="moveF2SearchInput" class="armador-input" oninput="renderMoveFase2ProjectOptions()" placeholder="Buscar por N° de obra, CUI, pseudónimo o nombre..." style="margin-bottom:0.45rem;">
+          <select id="moveF2DestSelect" class="armador-input" size="7" onchange="updateMoveFase2Preview()" style="height:auto; min-height:155px; font-size:0.78rem; padding:0.35rem;"></select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr; gap:0.5rem;">
+          <div>
+            <label style="display:block; font-size:0.72rem; font-weight:800; color:#1E293B; text-transform:uppercase; margin-bottom:4px;">2. Ambiente físico en la obra destino</label>
+            <select id="moveF2DestAmbSelect" class="armador-input" onchange="updateMoveFase2Preview()"></select>
+          </div>
+          <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.78rem; font-weight:700; color:#1E293B; background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:0.5rem 0.7rem; cursor:pointer;">
+            <input type="checkbox" id="moveF2RenumberChk" checked onchange="updateMoveFase2Preview()">
+            <span>Reajustar automáticamente la numeración (C1, C2...) de las cajas restantes en la obra origen</span>
+          </label>
+        </div>
+
+        <div id="moveF2PreviewBox" style="background:#EFF6FF; border:1.5px solid #93C5FD; border-radius:9px; padding:0.65rem 0.85rem; font-size:0.78rem; color:#1E3A8A; line-height:1.45;"></div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.25rem;">
+          <button type="button" class="armador-chip" style="padding:0.5rem 1rem; font-size:0.8rem;" onclick="closeMoveFase2BoxModal()">Cancelar</button>
+          <button type="button" class="btn" style="background:#1D4ED8; color:#FFFFFF; padding:0.5rem 1.15rem; font-size:0.82rem; font-weight:800;" onclick="confirmMoveFase2Box()">✅ Mover Caja y Reajustar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Lightbox Modal para fotos de Cajas con Zoom -->
   <div class="lightbox-modal" id="dashboardLightbox" onclick="closeDashboardLightbox()">
