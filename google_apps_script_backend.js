@@ -356,10 +356,12 @@ function doPost(e) {
       }
 
       const sheetCajas = getOrCreateSheetCajas(ss);
-      try {
-        crearRespaldoAutomaticoCajas(ss, sheetCajas, "RESPALDO_CAJAS_AUTO");
-      } catch (bakErr) {
-        Logger.log("Aviso respaldo automático antes de reorganizar: " + bakErr);
+      if (payload.skip_backup !== true) {
+        try {
+          crearRespaldoAutomaticoCajas(ss, sheetCajas, "RESPALDO_CAJAS_AUTO");
+        } catch (bakErr) {
+          Logger.log("Aviso respaldo automático antes de reorganizar: " + bakErr);
+        }
       }
 
       const opsByFileId = {};
@@ -399,14 +401,11 @@ function doPost(e) {
         const newSubCod = String(op.new_sub_codigo || "").trim();
         const newDesc = String(op.new_desc || "").trim();
 
-        if (newObraId && newObraId !== rowObraId) {
-          sheetCajas.getRange(i + 1, 2).setValue(newObraId);
-        }
-        if (newCod && newCod !== rowCod) {
-          sheetCajas.getRange(i + 1, 3).setValue(newCod);
-        }
-        if (newAmb) {
-          sheetCajas.getRange(i + 1, 4).setValue(newAmb);
+        const finalObraId = newObraId || rowObraId;
+        const finalCod = newCod || rowCod;
+        const finalAmb = newAmb || String(row[3] || "");
+        if (finalObraId !== rowObraId || finalCod !== rowCod || (newAmb && newAmb !== String(row[3] || ""))) {
+          sheetCajas.getRange(i + 1, 2, 1, 3).setValues([[finalObraId, finalCod, finalAmb]]);
         }
         if (rowFileId && String(row[7] || "").trim() !== rowFileId) {
           sheetCajas.getRange(i + 1, 8).setValue(rowFileId);
@@ -562,6 +561,12 @@ function doPost(e) {
         message: `MATRIZ_69_OBRAS poblada con ${resSync.totalObras} proyectos y respaldo en ${resSync.backupSheet}.`
       })).setMimeType(ContentService.MimeType.JSON);
     }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      action: action,
+      message: "Acción no reconocida en el backend desplegado: " + action
+    })).setMimeType(ContentService.MimeType.JSON);
 
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({

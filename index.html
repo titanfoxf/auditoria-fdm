@@ -5471,6 +5471,89 @@
       return ops;
     }
 
+    function reconcileReorganizedDriveBatch(batchOps, updatedFileIds, touchedOids) {
+      const updatedIds = new Set((Array.isArray(updatedFileIds) ? updatedFileIds : []).map(x => String(x || '').trim()).filter(Boolean));
+      const opByKey = {};
+      (batchOps || []).forEach(op => {
+        const k = op.file_id || op.drive_url;
+        if (k && (updatedIds.size === 0 || updatedIds.has(op.file_id) || updatedIds.has(op.drive_url))) {
+          opByKey[k] = op;
+        }
+      });
+
+      const f2Map = getFase2BoxesMap();
+      Object.keys(fieldPhotosMap || {}).forEach(oKey => {
+        const fData = fieldPhotosMap[oKey];
+        if (!fData || !Array.isArray(fData.fotos)) return;
+        fData.fotos.forEach(f => {
+          if (!f) return;
+          const canonFid = extractDriveFileId(f.file_id || f.drive_url);
+          const k = canonFid || String(f.drive_url || '').trim();
+          const op = k ? opByKey[k] : null;
+          if (!op) return;
+          f._raw_obra_id = op.new_obra_id;
+          f._raw_codigo_caja = op.new_codigo_caja;
+          if (op.new_sub_codigo) f._raw_sub_codigo = op.new_sub_codigo;
+          delete f.moved_from_obra;
+          delete f.moved_from_cod;
+          if (touchedOids) touchedOids.add(String(oKey));
+        });
+      });
+
+      const reconciledAliases = new Set();
+      Object.values(opByKey).forEach(op => {
+        if (op.file_id) reconciledAliases.add('fid:' + op.file_id);
+        if (op.drive_url) reconciledAliases.add('url:' + op.drive_url);
+      });
+
+      let f2Changed = false;
+      Object.keys(f2Map || {}).forEach(oidKey => {
+        const entry = f2Map[oidKey];
+        if (!entry || typeof entry !== 'object') return;
+        if (Array.isArray(entry.hiddenPhotoKeys)) {
+          const beforeLen = entry.hiddenPhotoKeys.length;
+          entry.hiddenPhotoKeys = entry.hiddenPhotoKeys.filter(k => !reconciledAliases.has(k));
+          if (entry.hiddenPhotoKeys.length !== beforeLen) f2Changed = true;
+        }
+        if (entry.photoRemap && typeof entry.photoRemap === 'object') {
+          Object.keys(entry.photoRemap).forEach(pk => {
+            if (reconciledAliases.has(pk)) { delete entry.photoRemap[pk]; f2Changed = true; }
+          });
+        }
+        if (Array.isArray(entry.boxes)) {
+          entry.boxes.forEach(b => {
+            if (!b) return;
+            if (Array.isArray(b.attachedFotos)) {
+              const beforeLen = b.attachedFotos.length;
+              b.attachedFotos = b.attachedFotos.filter(ref => {
+                const aliases = getFase2PhotoKeyAliases(ref);
+                return !aliases.some(k => reconciledAliases.has(k));
+              });
+              if (b.attachedFotos.length !== beforeLen) {
+                f2Changed = true;
+                if (b.attachedFotos.length === 0 && b.movedFrom) delete b.movedFrom;
+              }
+            }
+          });
+        }
+        if (entry.codeRemap && typeof entry.codeRemap === 'object') {
+          const fDataOid = fieldPhotosMap[oidKey] || { fotos: [] };
+          Object.keys(entry.codeRemap).forEach(oldC => {
+            const hasRemaining = (fDataOid.fotos || []).some(f =>
+              isFase2Photo(f) && !f.copied_from_f1 && String(f._raw_codigo_caja || '').trim() === oldC
+            );
+            if (!hasRemaining) {
+              delete entry.codeRemap[oldC];
+              f2Changed = true;
+            }
+          });
+        }
+      });
+
+      if (f2Changed) saveFase2BoxesMap(f2Map, { skipCloudSync: true });
+      return f2Changed;
+    }
+
     async function syncPendingDriveMovesForObra(obraId, opts) {
       const options = opts || {};
       const gasUrl = (typeof localStorage !== 'undefined' && localStorage.getItem('fdm_gas_url')) ? localStorage.getItem('fdm_gas_url').trim() : '';
@@ -5492,125 +5575,105 @@
       }
 
       if (!options.silent) {
-        showToast(`☁️ Actualizando ${ops.length} foto(s) en Google Drive y CENSO_CAJAS_FOTOS...`);
-      }
-
-      try {
-        const res = await fetch(gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'reorganize_fase2_photos',
-            operations: ops
-          })
+        const boxCounts = {};
+        ops.forEach(op => {
+          const arrow = String(op.old_obra_id) !== String(op.new_obra_id)
+            ? `• Obra ${op.old_obra_id} (${op.old_codigo_caja}) ➔ Obra ${op.new_obra_id} (${op.new_codigo_caja}) [traslado]`
+            : `• ${op.old_codigo_caja} ➔ ${op.new_codigo_caja}`;
+          boxCounts[arrow] = (boxCounts[arrow] || 0) + 1;
         });
-        const data = await res.json().catch(() => null);
-        if (!data || data.status !== 'success' || data.action !== 'reorganize_fase2_photos') {
-          if (!options.silent) {
-            showToast('ℹ️ Los códigos ya están ordenados en la App. Para renombrar los archivos físicos en Drive, actualiza google_apps_script_backend.js en Apps Script.');
-          }
+        const summaryLines = Object.keys(boxCounts).map(k => `${k}: ${boxCounts[k]} foto(s)`).join('\n');
+        if (typeof confirm === 'function' && !confirm(
+          `Se actualizarán ${ops.length} archivo(s) afectados en Google Drive y CENSO_CAJAS_FOTOS (en lotes de 10, con respaldo previo):\n\n${summaryLines}\n\n(No toca fotos de Fase 1 ni cajas no afectadas). ¿Continuar?`
+        )) {
           return null;
         }
+      }
 
-        const updatedIds = new Set((Array.isArray(data.updated_file_ids) ? data.updated_file_ids : []).map(x => String(x || '').trim()).filter(Boolean));
-        const opByKey = {};
-        ops.forEach(op => {
-          const k = op.file_id || op.drive_url;
-          if (k && (updatedIds.size === 0 || updatedIds.has(op.file_id) || updatedIds.has(op.drive_url))) {
-            opByKey[k] = op;
-          }
-        });
+      const BATCH_SIZE = 10;
+      const totalBatches = Math.ceil(ops.length / BATCH_SIZE);
+      const touchedOids = new Set();
+      let totalRows = 0;
+      let totalRenamed = 0;
+      let totalMoved = 0;
+      let anyF2Changed = false;
+      let lastErrMsg = '';
+      let hadFetchThrow = false;
 
-        // Actualizar origen crudo en memoria y limpiar hiddenPhotoKeys / photoRemap / attachedFotos ya conciliados
-        const f2Map = getFase2BoxesMap();
-        const touchedOids = new Set();
-        Object.keys(fieldPhotosMap || {}).forEach(oKey => {
-          const fData = fieldPhotosMap[oKey];
-          if (!fData || !Array.isArray(fData.fotos)) return;
-          fData.fotos.forEach(f => {
-            if (!f) return;
-            const canonFid = extractDriveFileId(f.file_id || f.drive_url);
-            const k = canonFid || String(f.drive_url || '').trim();
-            const op = k ? opByKey[k] : null;
-            if (!op) return;
-            f._raw_obra_id = op.new_obra_id;
-            f._raw_codigo_caja = op.new_codigo_caja;
-            if (op.new_sub_codigo) f._raw_sub_codigo = op.new_sub_codigo;
-            delete f.moved_from_obra;
-            delete f.moved_from_cod;
-            touchedOids.add(String(oKey));
-          });
-        });
-
-        const reconciledAliases = new Set();
-        Object.values(opByKey).forEach(op => {
-          if (op.file_id) reconciledAliases.add('fid:' + op.file_id);
-          if (op.drive_url) reconciledAliases.add('url:' + op.drive_url);
-        });
-
-        let f2Changed = false;
-        Object.keys(f2Map || {}).forEach(oidKey => {
-          const entry = f2Map[oidKey];
-          if (!entry || typeof entry !== 'object') return;
-          if (Array.isArray(entry.hiddenPhotoKeys)) {
-            const beforeLen = entry.hiddenPhotoKeys.length;
-            entry.hiddenPhotoKeys = entry.hiddenPhotoKeys.filter(k => !reconciledAliases.has(k));
-            if (entry.hiddenPhotoKeys.length !== beforeLen) f2Changed = true;
-          }
-          if (entry.photoRemap && typeof entry.photoRemap === 'object') {
-            Object.keys(entry.photoRemap).forEach(pk => {
-              if (reconciledAliases.has(pk)) { delete entry.photoRemap[pk]; f2Changed = true; }
-            });
-          }
-          if (Array.isArray(entry.boxes)) {
-            entry.boxes.forEach(b => {
-              if (!b) return;
-              if (Array.isArray(b.attachedFotos)) {
-                const beforeLen = b.attachedFotos.length;
-                b.attachedFotos = b.attachedFotos.filter(ref => {
-                  const aliases = getFase2PhotoKeyAliases(ref);
-                  return !aliases.some(k => reconciledAliases.has(k));
-                });
-                if (b.attachedFotos.length !== beforeLen) {
-                  f2Changed = true;
-                  if (b.attachedFotos.length === 0 && b.movedFrom) delete b.movedFrom;
-                }
-              }
-            });
-          }
-          if (entry.codeRemap && typeof entry.codeRemap === 'object') {
-            const fDataOid = fieldPhotosMap[oidKey] || { fotos: [] };
-            Object.keys(entry.codeRemap).forEach(oldC => {
-              const hasRemaining = (fDataOid.fotos || []).some(f =>
-                isFase2Photo(f) && !f.copied_from_f1 && String(f._raw_codigo_caja || '').trim() === oldC
-              );
-              if (!hasRemaining) {
-                delete entry.codeRemap[oldC];
-                f2Changed = true;
-              }
-            });
-          }
-        });
-
-        if (f2Changed) {
-          saveFase2BoxesMap(f2Map, { skipCloudSync: true });
-          if (typeof pushCloudCabinetStateNow === 'function') await pushCloudCabinetStateNow();
+      for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
+        const batchOps = ops.slice(bIdx * BATCH_SIZE, (bIdx + 1) * BATCH_SIZE);
+        if (!options.silent) {
+          showToast(`☁️ Renombrando en Drive/Sheets: lote ${bIdx + 1}/${totalBatches} (${bIdx * BATCH_SIZE}/${ops.length} fotos)...`);
         }
+        try {
+          const res = await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'reorganize_fase2_photos',
+              skip_backup: bIdx > 0,
+              operations: batchOps
+            })
+          });
+          if (!res.ok) {
+            lastErrMsg = `HTTP ${res.status}`;
+            break;
+          }
+          const data = await res.json().catch(() => null);
+          if (!data || data.status !== 'success' || data.action !== 'reorganize_fase2_photos') {
+            lastErrMsg = (data && data.message) ? data.message : 'Acción no reconocida en Apps Script';
+            break;
+          }
+
+          if (reconcileReorganizedDriveBatch(batchOps, data.updated_file_ids, touchedOids)) {
+            anyF2Changed = true;
+          }
+          totalRows += Number(data.rows_updated || batchOps.length);
+          totalRenamed += Number(data.files_renamed || 0);
+          totalMoved += Number(data.files_moved || 0);
+        } catch (e) {
+          hadFetchThrow = true;
+          lastErrMsg = e && e.message ? e.message : 'Failed to fetch';
+          break;
+        }
+      }
+
+      if (anyF2Changed && typeof pushCloudCabinetStateNow === 'function') {
+        await pushCloudCabinetStateNow();
+      }
+      if (totalRows > 0) {
         hydrateFase2FromPhotos();
         if (obraId) refreshAfterLayerChange(obraId);
         touchedOids.forEach(oidStr => {
           const parsedOid = parseInt(oidStr, 10) || oidStr;
           if (String(parsedOid) !== String(obraId)) refreshAfterLayerChange(parsedOid);
         });
-
-        if (!options.silent) {
-          showToast(`☁️ Drive y Sheets actualizados: ${data.rows_updated || 0} fila(s), ${data.files_renamed || 0} archivo(s) renombrado(s)${data.files_moved ? `, ${data.files_moved} movido(s)` : ''}.`);
-        }
-        return data;
-      } catch (e) {
-        if (!options.silent) showToast('⚠️ Error conectando con Drive para renombrar: ' + e.message);
-        return null;
       }
+
+      if (lastErrMsg) {
+        if (!options.silent) {
+          if (totalRows > 0) {
+            showToast(`⚠️ Se completaron ${totalRows}/${ops.length} fotos (${totalRenamed} renombradas) antes de una interrupción (${lastErrMsg}). Pulsa el botón de nuevo para continuar con las restantes.`);
+          } else {
+            showToast(`⚠️ No se pudo ejecutar en Apps Script (${lastErrMsg}).`);
+            if (hadFetchThrow && typeof alert === 'function') {
+              alert(
+                `No se pudo conectar con Google Apps Script (${lastErrMsg}).\n\n` +
+                `Esto ocurre cuando tu Web App de Apps Script aún tiene publicada una versión anterior sin "reorganize_fase2_photos":\n` +
+                `1) Abre tu editor de Apps Script, pega todo "google_apps_script_backend.js" y guarda (Ctrl+S).\n` +
+                `2) Ve a Implementar ➔ Gestionar implementaciones ➔ ✏️ Editar ➔ Versión: "Nueva versión" ➔ Implementar (así conservas la misma URL).\n` +
+                `3) Vuelve aquí y pulsa de nuevo "☁️ Renombrar en Drive/Sheets".`
+              );
+            }
+          }
+        }
+        return totalRows > 0 ? { status: 'partial', rows_updated: totalRows, files_renamed: totalRenamed, files_moved: totalMoved } : null;
+      }
+
+      if (!options.silent) {
+        showToast(`☁️ Drive y Sheets actualizados: ${totalRows} fila(s), ${totalRenamed} archivo(s) renombrado(s)${totalMoved ? `, ${totalMoved} movido(s)` : ''}.`);
+      }
+      return { status: 'success', rows_updated: totalRows, files_renamed: totalRenamed, files_moved: totalMoved };
     }
 
     let activeMoveF2Ctx = null;
