@@ -3100,8 +3100,10 @@
       // 3. Si es de 2026 en adelante, queda fuera
       if (iniY >= 2026 || finY >= 2026) return false;
 
-      // 4. Debe ser una obra ejecutada/culminada/liquidada (o con término real comprobado en 2022-2025)
-      const isCulminatedOrExec = isProjectExecutedOrLiquidated(p) || (finY >= 2022 && finY <= 2025);
+      // 4. Debe ser una obra ejecutada/culminada/liquidada (o con término real comprobado en 2022-2025) o iniciada en 2025 en ejecución
+      const est = (p.estatus || '').toUpperCase().trim();
+      const isInExecution2025 = (iniY === 2025 && est === 'EN EJECUCION');
+      const isCulminatedOrExec = isProjectExecutedOrLiquidated(p) || (finY >= 2022 && finY <= 2025) || isInExecution2025;
       if (!isCulminatedOrExec) return false;
 
       return (iniY >= 2022 && iniY <= 2025) || (finY >= 2022 && finY <= 2025);

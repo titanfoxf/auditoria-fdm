@@ -3305,7 +3305,9 @@
       if (finY > 0 && finY < 2022) return '';
       if (iniY > 0 && iniY < 2022 && !(finY >= 2022 && finY <= 2025)) return '';
       if (iniY >= 2026 || finY >= 2026) return '';
-      const isCulm = isCampoExecutedOrLiq(p) || (finY >= 2022 && finY <= 2025);
+      const est = (p.estatus || '').toUpperCase().trim();
+      const isInExec2025 = (iniY === 2025 && est === 'EN EJECUCION');
+      const isCulm = isCampoExecutedOrLiq(p) || (finY >= 2022 && finY <= 2025) || isInExec2025;
       if (!isCulm) return '';
       if (!((iniY >= 2022 && iniY <= 2025) || (finY >= 2022 && finY <= 2025))) return '';
       if (iniY > 0 && iniY < 2022 && finY >= 2022 && finY <= 2025) return '2021_CULM';
