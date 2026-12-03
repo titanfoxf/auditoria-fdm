@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="./jszip.min.js"></script>
   <style>
     :root {
       --primary: #1B365D;
@@ -511,6 +512,14 @@
     .audit-view-btn.active { background: #1E3A8A; border-color: #1E3A8A; color: #FFFFFF; box-shadow: 0 2px 5px rgba(30,58,138,0.25); }
     .tdr-cell-ok { display: inline-block; background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; font-size: 0.68rem; font-weight: 700; padding: 2px 5px; border-radius: 5px; line-height: 1.25; }
     .tdr-cell-miss { display: inline-block; background: #FEF2F2; color: #991B1B; border: 1px dashed #FCA5A5; font-size: 0.67rem; font-weight: 700; padding: 2px 5px; border-radius: 5px; }
+    .conf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.55rem; }
+    .conf-field { display: flex; flex-direction: column; gap: 3px; }
+    .conf-field label { font-size: 0.68rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.25px; }
+    .conf-field input { padding: 0.42rem 0.6rem; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 0.8rem; color: #0F172A; background: #FFFFFF; font-family: inherit; }
+    .conf-field input:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 2px rgba(37,99,235,0.14); }
+    .conf-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 0.75rem; }
+    .conf-pend-item { display: inline-flex; align-items: center; gap: 4px; background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; padding: 3px 8px; border-radius: 99px; font-size: 0.71rem; font-weight: 700; cursor: pointer; }
+    .conf-pend-item:hover { background: #FEF3C7; border-color: #D97706; }
   </style>
 </head>
 <body>
@@ -610,6 +619,9 @@
         </button>
         <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#0F766E,#0D9488); border-color:#14B8A6;" onclick="imprimirFichasAuditoriaTdrDirecto()" title="Imprimir o guardar en PDF las Fichas PMO-F02 de todas las obras TDR 2022–2025 ordenadas por bloque">
           📄 Fichas PMO-F02 (TDR)
+        </button>
+        <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#1E3A8A,#2563EB); border-color:#60A5FA;" onclick="openConformidadModal()" title="Semáforo de cierre y generador en vivo de Carta e Informe de Conformidad O/S I11-00014 (.docx y PDF)">
+          📑 Conformidad O/S I11-00014
         </button>
       </div>
 
@@ -11083,6 +11095,727 @@
       showToast(`📋 Listado Preliminar generado: ${tdrList.length} obras 2022–2025 + ${validarList.length} por validar PMO`);
     }
 
+    // =========================================================================
+    // GENERADOR EN VIVO DE EXPEDIENTE DE CONFORMIDAD O/S N° I11-00014 (.docx/PDF)
+    // =========================================================================
+    const CONFORMIDAD_META_KEY = 'fdm_conformidad_meta_v1';
+
+    function formatLongDateEs(dateObj) {
+      const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+      const d = dateObj || new Date();
+      return `${String(d.getDate()).padStart(2,'0')} de ${meses[d.getMonth()]} del ${d.getFullYear()}`;
+    }
+
+    function getDefaultConformidadMeta() {
+      return {
+        cartaNum: 'CARTA N° 001-2026-FHZ/CONSULTOR',
+        informeNum: 'INFORME TÉCNICO N° 001-2026-FHZ/OS-I11-00014',
+        fechaDoc: formatLongDateEs(new Date()),
+        dirEjecutiva: 'Abog. ROSSMERY BETHSABÉ SILVA ACEVEDO',
+        gerentePmo: 'Gerencia de Gestión de Proyectos (PMO)',
+        consultor: 'Ing. Fernando Huancapaza Zea',
+        cip: '[COMPLETAR CIP]',
+        ruc: '[COMPLETAR RUC]',
+        montoOs: 'S/ [COMPLETAR MONTO]',
+        rheNum: '[E001-___]',
+        bancoCci: '[BANCO / CCI 20 DÍGITOS]',
+        plazoTexto: 'Servicio ejecutado dentro del plazo contractual (O/S N° I11-00014)',
+        webUrl: 'https://titanfoxf.github.io/auditoria-fdm/'
+      };
+    }
+
+    function loadConformidadMeta() {
+      const def = getDefaultConformidadMeta();
+      try {
+        const saved = JSON.parse(localStorage.getItem(CONFORMIDAD_META_KEY) || '{}');
+        return Object.assign({}, def, saved);
+      } catch (e) {
+        return def;
+      }
+    }
+
+    function applyConformidadMetaToInputs(meta) {
+      const map = {
+        confCartaNum: 'cartaNum',
+        confInformeNum: 'informeNum',
+        confFechaDoc: 'fechaDoc',
+        confDirEjecutiva: 'dirEjecutiva',
+        confGerentePmo: 'gerentePmo',
+        confConsultor: 'consultor',
+        confCip: 'cip',
+        confRuc: 'ruc',
+        confMontoOs: 'montoOs',
+        confRheNum: 'rheNum',
+        confBancoCci: 'bancoCci',
+        confPlazoTexto: 'plazoTexto',
+        confWebUrl: 'webUrl'
+      };
+      Object.entries(map).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = meta[key] || '';
+      });
+    }
+
+    function saveConformidadMetaFromInputs() {
+      const meta = {
+        cartaNum: document.getElementById('confCartaNum')?.value || '',
+        informeNum: document.getElementById('confInformeNum')?.value || '',
+        fechaDoc: document.getElementById('confFechaDoc')?.value || '',
+        dirEjecutiva: document.getElementById('confDirEjecutiva')?.value || '',
+        gerentePmo: document.getElementById('confGerentePmo')?.value || '',
+        consultor: document.getElementById('confConsultor')?.value || '',
+        cip: document.getElementById('confCip')?.value || '',
+        ruc: document.getElementById('confRuc')?.value || '',
+        montoOs: document.getElementById('confMontoOs')?.value || '',
+        rheNum: document.getElementById('confRheNum')?.value || '',
+        bancoCci: document.getElementById('confBancoCci')?.value || '',
+        plazoTexto: document.getElementById('confPlazoTexto')?.value || '',
+        webUrl: document.getElementById('confWebUrl')?.value || ''
+      };
+      try {
+        localStorage.setItem(CONFORMIDAD_META_KEY, JSON.stringify(meta));
+      } catch (e) {}
+      return meta;
+    }
+
+    function computeConformidadSnapshot() {
+      const all = projectsData || [];
+      const civils = all.filter(p => p && p.es_obra_civil === true && p.id !== 999);
+      const tdr = all.filter(p => isProjectInTdr2022_2025(p)).sort(compareProjectsArchiveOrder);
+      const hojasMap = typeof getHojasRotuloA4Map === 'function' ? getHojasRotuloA4Map() : {};
+
+      let withCenso = 0;
+      let withFase2 = 0;
+      let totalActiveBoxes = 0;
+      let totalRotulosA4 = 0;
+      let totalPhotos = 0;
+      let totPrio = 0;
+      let totEjec = 0;
+      const pendingCenso = [];
+      const pendingFase2 = [];
+
+      const blockStats = ARCHIVE_BLOCK_ORDER.map(k => ({
+        key: k,
+        label: ARCHIVE_BLOCKS[k].label,
+        short: ARCHIVE_BLOCKS[k].short,
+        amb: ARCHIVE_BLOCKS[k].defaultAmb,
+        prefix: ARCHIVE_BLOCKS[k].prefix,
+        count: 0,
+        prio: 0,
+        ejec: 0,
+        boxes: 0
+      }));
+      const blockByKey = Object.fromEntries(blockStats.map(b => [b.key, b]));
+
+      const tdrRows = tdr.map((p, i) => {
+        const blkKey = getProjectArchiveBlockKey(p);
+        const blk = ARCHIVE_BLOCKS[blkKey] || { label: 'PERIODO 2022–2025', short: '2022–2025', defaultAmb: 'ARCHIVO-PMO', prefix: 'PMO' };
+        const layer = typeof getObraLayerSummary === 'function' ? getObraLayerSummary(p.id) : { f2Count: 0, f1TotalCount: 0, phaseState: 'NONE' };
+        const tr = compileTdrTraceabilityForProject(p);
+        const fData = fieldPhotosMap[p.id] || { fotos: [] };
+        const fotos = fData.fotos || [];
+        const f2Boxes = typeof getFase2BoxesForObra === 'function' ? getFase2BoxesForObra(p.id) : [];
+
+        const boxSet = new Set();
+        fotos.forEach(f => {
+          const cod = (f.codigo_caja || f.nota || '').trim();
+          if (cod) boxSet.add(cod);
+        });
+        f2Boxes.forEach(b => { if (b.codigo) boxSet.add(b.codigo); });
+
+        let rotCount = 0;
+        boxSet.forEach(cod => {
+          const h = hojasMap[`${p.id}::${cod}`];
+          if (h && Array.isArray(h.rows) && h.rows.some(r => r.contenido)) rotCount++;
+        });
+
+        const hasCenso = !isProjectMissingCensus(p) || f2Boxes.length > 0;
+        const hasF2 = f2Boxes.length > 0;
+        const activeBoxesCount = hasF2 ? f2Boxes.length : tr.totalCajas;
+
+        if (hasCenso) withCenso++;
+        else pendingCenso.push(p);
+
+        if (hasF2) withFase2++;
+        else pendingFase2.push(p);
+
+        totalActiveBoxes += activeBoxesCount;
+        totalRotulosA4 += rotCount;
+        totalPhotos += fotos.length;
+        totPrio += Number(p.prio || 0);
+        totEjec += Number(p.costo_ejec || 0);
+
+        if (blockByKey[blkKey]) {
+          blockByKey[blkKey].count++;
+          blockByKey[blkKey].prio += Number(p.prio || 0);
+          blockByKey[blkKey].ejec += Number(p.costo_ejec || 0);
+          blockByKey[blkKey].boxes += activeBoxesCount;
+        }
+
+        const finalUbic = (typeof compileUbicacionFase2 === 'function' ? compileUbicacionFase2(p.id) : '')
+          || (typeof getProjectFinalArchiveLabel === 'function' ? getProjectFinalArchiveLabel(p) : '')
+          || compileUbicacionCajas(p.id)
+          || `${blk.defaultAmb} (Pendiente censo/reubicación)`;
+
+        const boxCodes = hasF2
+          ? f2Boxes.map(b => b.codigo).join(', ')
+          : (Array.from(boxSet).join(', ') || 'Sin cajas');
+
+        return {
+          idx: i + 1,
+          p,
+          blkKey,
+          blk,
+          tr,
+          layer,
+          hasCenso,
+          hasF2,
+          activeBoxesCount,
+          rotCount,
+          fotosCount: fotos.length,
+          boxCodes,
+          finalUbic
+        };
+      });
+
+      return {
+        totalCartera: all.length,
+        civilsCount: civils.length,
+        tdrCount: tdr.length,
+        restCount: civils.length - tdr.length,
+        withCenso,
+        withFase2,
+        totalActiveBoxes,
+        totalRotulosA4,
+        totalPhotos,
+        totPrio,
+        totEjec,
+        pendingCenso,
+        pendingFase2,
+        blockStats,
+        tdrRows
+      };
+    }
+
+    function openConformidadModal() {
+      const m = document.getElementById('conformidadServicioModal');
+      if (!m) return;
+      const meta = loadConformidadMeta();
+      applyConformidadMetaToInputs(meta);
+      renderConformidadSnapshot();
+      m.classList.add('open');
+    }
+
+    function closeConformidadModal() {
+      const m = document.getElementById('conformidadServicioModal');
+      if (m) m.classList.remove('open');
+    }
+
+    function renderConformidadSnapshot() {
+      const snap = computeConformidadSnapshot();
+      const strip = document.getElementById('confLiveKpiStrip');
+      const pendBox = document.getElementById('confPendingObrasBox');
+      if (strip) {
+        const pctCenso = snap.tdrCount ? Math.round((snap.withCenso / snap.tdrCount) * 100) : 0;
+        const pctF2 = snap.tdrCount ? Math.round((snap.withFase2 / snap.tdrCount) * 100) : 0;
+        strip.innerHTML = `
+          <span class="audit-kpi-pill">🎯 Universo TDR: <strong>${snap.tdrCount}</strong> obras</span>
+          <span class="audit-kpi-pill" style="color:${snap.withCenso === snap.tdrCount ? '#15803D' : '#0369A1'};border-color:#93C5FD;">📦 Con Acervo Censado: <strong>${snap.withCenso}/${snap.tdrCount}</strong> (${pctCenso}%)</span>
+          <span class="audit-kpi-pill" style="color:#0F766E;border-color:#5EEAD4;">🏛️ Consolidadas Fase 2: <strong>${snap.withFase2}/${snap.tdrCount}</strong> (${pctF2}%)</span>
+          <span class="audit-kpi-pill" style="color:#4C1D95;border-color:#C4B5FD;">🗃️ Cajas Activas: <strong>${snap.totalActiveBoxes}</strong> • 🏷️ Rótulos A4: <strong>${snap.totalRotulosA4}</strong></span>
+          <span class="audit-kpi-pill">📷 Evidencias Drive: <strong>${snap.totalPhotos}</strong></span>
+        `;
+      }
+      if (pendBox) {
+        if (snap.pendingFase2.length === 0) {
+          pendBox.innerHTML = `<div style="color:#166534; font-weight:800; font-size:0.8rem;">✅ Todas las ${snap.tdrCount} obras TDR cuentan con cajas consolidadas en Fase 2. Ya puedes descargar el expediente definitivo.</div>`;
+        } else {
+          const pills = snap.pendingFase2.slice(0, 14).map(p => {
+            const stTag = isProjectMissingCensus(p) ? '🚨 Sin cajas' : '📦 Solo F1';
+            return `<button type="button" class="conf-pend-item" onclick="closeConformidadModal(); openDrawer(${p.id});" title="${escapeHtmlAttr(p.desc || '')}">#${p.id} ${stTag}</button>`;
+          }).join('');
+          const extra = snap.pendingFase2.length > 14 ? `<span style="font-size:0.72rem;color:#64748B;font-weight:700;">+${snap.pendingFase2.length - 14} más</span>` : '';
+          pendBox.innerHTML = `
+            <div style="font-size:0.76rem; font-weight:800; color:#92400E; margin-bottom:0.4rem;">⏳ Obras TDR en proceso de encajonado / cierre Fase 2 (${snap.pendingFase2.length} de ${snap.tdrCount}) — Haz clic en cualquiera para completar en el aplicativo:</div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">${pills}${extra}</div>
+          `;
+        }
+      }
+    }
+
+    function escapeXmlText(str) {
+      return String(str ?? '')
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatSolesClient(n) {
+      return 'S/ ' + Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function createDocxClientBuilder() {
+      const parts = [
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">',
+        '<w:body>'
+      ];
+      const b = {
+        banner(title, sub) {
+          parts.push(
+            '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/>'
+            + '<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:right w:val="none"/><w:bottom w:val="single" w:sz="12" w:space="0" w:color="1E3A8A"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>'
+            + '<w:tr><w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/><w:tcMar><w:top w:w="40" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tcMar></w:tcPr>'
+            + `<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:before="0" w:after="20"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1E3A8A"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(title)}</w:t></w:r></w:p>`
+            + `<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="0D9488"/><w:sz w:val="17"/><w:szCs w:val="17"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(sub)}</w:t></w:r></w:p>`
+            + '</w:tc></w:tr></w:tbl>'
+          );
+          b.p('', { spaceBefore: 40, spaceAfter: 60 });
+          return b;
+        },
+        p(text, opts = {}) {
+          const align = opts.align || 'both';
+          const sb = opts.spaceBefore !== undefined ? opts.spaceBefore : 40;
+          const sa = opts.spaceAfter !== undefined ? opts.spaceAfter : 80;
+          const sz = opts.size || 20;
+          const col = opts.color || '1E293B';
+          let rPr = `<w:rPr><w:color w:val="${col}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`;
+          if (opts.bold) rPr += '<w:b/>';
+          if (opts.italic) rPr += '<w:i/>';
+          rPr += '</w:rPr>';
+          const run = text ? `<w:r>${rPr}<w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r>` : '';
+          parts.push(`<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:before="${sb}" w:after="${sa}" w:line="276" w:lineRule="auto"/></w:pPr>${run}</w:p>`);
+          return b;
+        },
+        pLead(prefix, text, opts = {}) {
+          const align = opts.align || 'both';
+          const sz = opts.size || 20;
+          const pCol = opts.prefixColor || '1E3A8A';
+          const sa = opts.spaceAfter !== undefined ? opts.spaceAfter : 70;
+          parts.push(
+            `<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:before="40" w:after="${sa}" w:line="276" w:lineRule="auto"/></w:pPr>`
+            + `<w:r><w:rPr><w:b/><w:color w:val="${pCol}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(prefix)} </w:t></w:r>`
+            + `<w:r><w:rPr><w:color w:val="1E293B"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r></w:p>`
+          );
+          return b;
+        },
+        h1(text) {
+          parts.push(
+            '<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="CBD5E1"/></w:pBdr><w:spacing w:before="240" w:after="100"/></w:pPr>'
+            + `<w:r><w:rPr><w:b/><w:color w:val="1E3A8A"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r></w:p>`
+          );
+          return b;
+        },
+        h2(text) {
+          parts.push(
+            '<w:p><w:pPr><w:pStyle w:val="Heading2"/><w:keepNext/><w:spacing w:before="180" w:after="80"/></w:pPr>'
+            + `<w:r><w:rPr><w:b/><w:color w:val="0D9488"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r></w:p>`
+          );
+          return b;
+        },
+        callout(title, body, borderCol = '1E3A8A', fillCol = 'F1F5F9') {
+          parts.push(
+            '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/>'
+            + `<w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:left w:val="single" w:sz="24" w:space="0" w:color="${borderCol}"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/></w:tblBorders></w:tblPr>`
+            + `<w:tr><w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fillCol}"/><w:tcMar><w:top w:w="110" w:type="dxa"/><w:bottom w:w="110" w:type="dxa"/><w:left w:w="170" w:type="dxa"/><w:right w:w="150" w:type="dxa"/></w:tcMar></w:tcPr>`
+            + `<w:p><w:pPr><w:spacing w:before="0" w:after="40"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="${borderCol}"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(title)}</w:t></w:r></w:p>`
+            + `<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:before="0" w:after="0" w:line="260" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:color w:val="1E293B"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(body)}</w:t></w:r></w:p></w:tc></w:tr></w:tbl>`
+          );
+          b.p('', { spaceBefore: 30, spaceAfter: 60 });
+          return b;
+        },
+        table(headers, rows, widths = [], aligns = [], headerBg = '1E3A8A', fontSz = 17, padV = 80) {
+          let html = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/>'
+            + `<w:tblBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/><w:left w:val="none"/><w:bottom w:val="single" w:sz="8" w:space="0" w:color="${headerBg}"/><w:right w:val="none"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>`
+            + '<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>';
+          headers.forEach((h, i) => {
+            const wXml = widths[i] ? `<w:tcW w:w="${widths[i]}" w:type="dxa"/>` : '';
+            html += `<w:tc><w:tcPr>${wXml}<w:shd w:val="clear" w:color="auto" w:fill="${headerBg}"/><w:vAlign w:val="center"/><w:tcMar><w:top w:w="${padV + 15}" w:type="dxa"/><w:bottom w:w="${padV + 15}" w:type="dxa"/><w:left w:w="95" w:type="dxa"/><w:right w:w="95" w:type="dxa"/></w:tcMar></w:tcPr>`
+              + `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="${fontSz + 1}"/><w:szCs w:val="${fontSz + 1}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(h)}</w:t></w:r></w:p></w:tc>`;
+          });
+          html += '</w:tr>';
+          rows.forEach((row, rIdx) => {
+            const isTot = typeof row[0] === 'string' && row[0].toUpperCase().includes('TOTAL') && row[0].length < 45;
+            const bg = isTot ? 'EFF6FF' : (rIdx % 2 === 1 ? 'F8FAFC' : 'FFFFFF');
+            html += '<w:tr><w:trPr><w:cantSplit/></w:trPr>';
+            row.forEach((cell, i) => {
+              const txt = String(cell ?? '');
+              const wXml = widths[i] ? `<w:tcW w:w="${widths[i]}" w:type="dxa"/>` : '';
+              const al = aligns[i] || (i === 0 || txt.length > 30 ? 'left' : 'center');
+              const bTag = isTot ? '<w:b/>' : '';
+              html += `<w:tc><w:tcPr>${wXml}<w:shd w:val="clear" w:color="auto" w:fill="${bg}"/><w:vAlign w:val="center"/><w:tcMar><w:top w:w="${padV}" w:type="dxa"/><w:bottom w:w="${padV}" w:type="dxa"/><w:left w:w="95" w:type="dxa"/><w:right w:w="95" w:type="dxa"/></w:tcMar></w:tcPr>`
+                + `<w:p><w:pPr><w:jc w:val="${al}"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr>${bTag}<w:color w:val="1E293B"/><w:sz w:val="${fontSz}"/><w:szCs w:val="${fontSz}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(txt)}</w:t></w:r></w:p></w:tc>`;
+            });
+            html += '</w:tr>';
+          });
+          html += '</w:tbl>';
+          parts.push(html);
+          b.p('', { spaceBefore: 30, spaceAfter: 50 });
+          return b;
+        },
+        signatures(leftLines, rightLines) {
+          const cols = rightLines ? [leftLines, rightLines] : [leftLines];
+          const w = rightLines ? 4819 : 9638;
+          let html = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr><w:tr><w:trPr><w:cantSplit/></w:trPr>';
+          cols.forEach(lines => {
+            html += `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:tcMar><w:top w:w="320" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar></w:tcPr>`
+              + '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="180" w:after="40"/></w:pPr><w:r><w:rPr><w:color w:val="64748B"/><w:sz w:val="18"/></w:rPr><w:t>______________________________________</w:t></w:r></w:p>';
+            lines.forEach((ln, idx) => {
+              const bTag = idx === 0 ? '<w:b/>' : '';
+              const col = idx === 0 ? '1E3A8A' : '334155';
+              const sz = idx === 0 ? 19 : 17;
+              html += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="20"/></w:pPr><w:r><w:rPr>${bTag}<w:color w:val="${col}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(ln)}</w:t></w:r></w:p>`;
+            });
+            html += '</w:tc>';
+          });
+          html += '</w:tr></w:tbl>';
+          parts.push(html);
+          return b;
+        },
+        buildDocumentXml() {
+          return parts.join('')
+            + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
+        },
+        async buildZipBlob() {
+          if (typeof JSZip === 'undefined') throw new Error('JSZip no disponible');
+          const zip = new JSZip();
+          zip.file('[Content_Types].xml',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            + '<Default Extension="xml" ContentType="application/xml"/>'
+            + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+            + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+            + '</Types>');
+          zip.file('_rels/.rels',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+            + '</Relationships>');
+          zip.file('word/_rels/document.xml.rels',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+            + '</Relationships>');
+          zip.file('word/styles.xml',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            + '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="es-PE"/></w:rPr></w:rPrDefault></w:docDefaults>'
+            + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'
+            + '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/></w:style>'
+            + '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/></w:style>'
+            + '</w:styles>');
+          zip.file('word/document.xml', b.buildDocumentXml());
+          return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        }
+      };
+      return b;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    function buildCartaConformidadDocxBuilder(meta, snap) {
+      const doc = createDocxClientBuilder();
+      doc.banner('FONDO DE DESARROLLO DE MOQUEGUA — FDM', 'ENTREGA DE PRODUCTO FINAL Y SOLICITUD DE CONFORMIDAD • O/S N° I11-00014');
+      doc.p(`Moquegua, ${meta.fechaDoc}`, { align: 'right', bold: true, color: '1E3A8A', size: 20, spaceAfter: 100 });
+      doc.p(meta.cartaNum, { align: 'left', bold: true, color: '1E3A8A', size: 22, spaceAfter: 90 });
+      doc.p('Señora:', { align: 'left', bold: true, color: '4B5563', size: 19, spaceAfter: 10 });
+      doc.p(meta.dirEjecutiva, { align: 'left', bold: true, color: '1E293B', size: 20, spaceAfter: 10 });
+      doc.p('Directora Ejecutiva — Fondo de Desarrollo de Moquegua (FDM)', { align: 'left', bold: true, color: '1E293B', size: 19, spaceAfter: 10 });
+      doc.p(`Atención: ${meta.gerentePmo} — Área Usuaria`, { align: 'left', italic: true, color: '0D9488', size: 19, spaceAfter: 15 });
+      doc.p('Presente. -', { align: 'left', bold: true, color: '1E293B', size: 19, spaceAfter: 100 });
+
+      doc.pLead('ASUNTO :', 'ENTREGA DE PRODUCTO FINAL Y SOLICITUD DE CONFORMIDAD DE SERVICIO Y TRÁMITE DE PAGO — ORDEN DE SERVICIO N° I11-00014', { size: 19, spaceAfter: 40 });
+      doc.pLead('REFERENCIA :', `a) Orden de Servicio N° I11-00014  |  b) TDR Reg. N° 000383 / Req. N° 000393  |  c) ${meta.informeNum}`, { size: 19, spaceAfter: 100 });
+
+      doc.p('De mi mayor consideración:');
+      doc.p(`Tengo el agrado de dirigirme a usted para saludarla cordialmente y, en cumplimiento estricto de la Orden de Servicio N° I11-00014 y los Términos de Referencia Req. N° 000393, presentar formalmente el Entregable Final del "Servicio de Recopilación, Organización y Ubicación Documental de Obras Ejecutadas y Culminadas — Periodo 2022–2025", solicitando la emisión de la Conformidad de Servicio correspondiente.`);
+      doc.p(`A la fecha de corte, se consolida la trazabilidad documental de las ${snap.tdrCount} obras civiles objetivo del periodo 2022–2025 (analizando ${snap.civilsCount} obras civiles sobre ${snap.totalCartera} intervenciones), con ${snap.withCenso}/${snap.tdrCount} obras con acervo ubicado (${snap.withFase2} consolidadas en Fase 2), ${snap.totalActiveBoxes} cajas físicas inventariadas, ${snap.totalRotulosA4} rótulos oficiales A4 y ${snap.totalPhotos} evidencias fotográficas en Google Drive.`);
+
+      doc.table(
+        ['ÍTEM', 'ENTREGABLE / COMPONENTE DEL SERVICIO', 'DETALLE Y MEDIO DE VERIFICACIÓN'],
+        [
+          ['01', `Informe Técnico Final (${meta.informeNum})`, `Cumplimiento de TDR 5.1–5.6 y 7, matriz maestra de ${snap.tdrCount} obras 2022–2025, ubicaciones en archivo y conciliación de cartera (${snap.civilsCount} obras civiles).`],
+          ['02', 'Anexo 01: Libro Excel Entregable TDR (6 Hojas)', `FDM_ENTREGABLE_OFICIAL_TDR_000393.xlsx (${snap.tdrCount} obras, trazabilidad 5 rubros, inventario ${snap.totalActiveBoxes} cajas, faltantes TDR 5.4, índice Drive e historial F1).`],
+          ['03', `Anexo 02: Dossier de ${snap.tdrCount} Fichas PMO-F02`, 'Fichas Técnicas Individuales Ejecutivas PMO-F02 ordenadas desde BLOQUE 2021-Culm. hasta BLOQUE 2025.'],
+          ['04', 'Anexo 03: Rótulos Oficiales A4 y Carteles de Archivo', `${snap.totalRotulosA4} Hojas de Rótulo A4 uniformes en cajas y Carteles Separadores por Bloque (ARCHIVO-2021-CULM a ARCHIVO-2025).`],
+          ['05', 'Anexo 04: Repositorio Digital en Google Drive / Sheets', `${snap.totalPhotos} evidencias fotográficas indexadas con URLs directas y matriz sincronizada.`],
+          ['06', 'Anexo 05: Aplicativo Web de Consulta en Tiempo Real', `Plataforma Gabinete y Campo (${meta.webUrl}) con buscador, historial PMO y exportación en vivo.`]
+        ],
+        [680, 3250, 5708],
+        ['center', 'left', 'left'],
+        '1E3A8A',
+        17,
+        75
+      );
+
+      doc.table(
+        ['DATO ADMINISTRATIVO / PAGO', 'INFORMACIÓN DEL LOCADOR'],
+        [
+          ['Locador / Consultor:', `${meta.consultor}  •  CIP: ${meta.cip}  •  RUC: ${meta.ruc}`],
+          ['Orden de Servicio / Plazo:', `O/S N° I11-00014 (Req. N° 000393)  •  ${meta.plazoTexto}`],
+          ['Monto Contractual / RHE:', `${meta.montoOs}  •  Recibo por Honorarios Electrónico N° ${meta.rheNum}`],
+          ['Entidad Bancaria / CCI:', `${meta.bancoCci}`]
+        ],
+        [3100, 6538],
+        ['left', 'left'],
+        '0D9488',
+        17,
+        70
+      );
+
+      doc.p('Sin otro particular, quedo a su disposición para cualquier verificación física o digital en los archivos de la Gerencia PMO.', { spaceAfter: 60 });
+      doc.p('Atentamente,', { spaceAfter: 40 });
+      doc.signatures(
+        [meta.consultor, `CIP: ${meta.cip} • RUC: ${meta.ruc}`, 'Locador — O/S N° I11-00014'],
+        ['SELLO DE RECEPCIÓN', 'Mesa de Partes / Gerencia PMO', 'Fondo de Desarrollo de Moquegua']
+      );
+      return doc;
+    }
+
+    function buildInformeConformidadDocxBuilder(meta, snap) {
+      const doc = createDocxClientBuilder();
+      doc.banner('FONDO DE DESARROLLO DE MOQUEGUA — FDM', `GERENCIA DE GESTIÓN DE PROYECTOS (PMO) • ${meta.informeNum}`);
+      doc.p(meta.informeNum, { align: 'center', bold: true, color: '1E3A8A', size: 24, spaceAfter: 40 });
+      doc.p('INFORME FINAL DE RECOPILACIÓN, ORGANIZACIÓN Y UBICACIÓN DOCUMENTAL DE OBRAS EJECUTADAS Y CULMINADAS (PERIODO 2022–2025)', { align: 'center', bold: true, color: '0D9488', size: 19, spaceAfter: 120 });
+
+      doc.table(
+        ['CAMPO', 'DETALLE'],
+        [
+          ['A :', `${meta.gerentePmo} — Fondo de Desarrollo de Moquegua (Área Usuaria)`],
+          ['DE :', `${meta.consultor} — Locador de Servicio (O/S N° I11-00014)`],
+          ['ASUNTO :', 'Informe Final de Cumplimiento — Servicio de Recopilación, Organización y Ubicación Documental (2022–2025)'],
+          ['REFERENCIA :', `O/S N° I11-00014 | TDR Reg. N° 000383 / Req. N° 000393 | ${meta.cartaNum}`],
+          ['FECHA CORTE :', `Moquegua, ${meta.fechaDoc}`]
+        ],
+        [1800, 7838],
+        ['left', 'left'],
+        '1E3A8A',
+        17,
+        70
+      );
+
+      doc.h1('I. ANTECEDENTES, OBJETO Y ALCANCE CONTRACTUAL');
+      doc.p(`En cumplimiento de la Orden de Servicio N° I11-00014 (Req. N° 000393 / Reg. N° 000383), se realizó el levantamiento físico, cruce documental con Tomos PMO 2022–2024 e Informes Oficiales N° 005-2025-PMO-FDM y N° 0504-2025-PMO-JELR/FDM, y organización por bloques cronológicos de las ${snap.tdrCount} obras civiles objetivo del periodo 2022–2025 (depuradas de ${snap.civilsCount} obras civiles sobre ${snap.totalCartera} intervenciones totales).`);
+      doc.callout(
+        'ALCANCE Y DESLINDE CONTRACTUAL DEL SERVICIO (O/S N° I11-00014)',
+        'Conforme al borrador PMO-MAN-01 V.02 (págs. 8, 9 y 16) y al TDR Req. N° 000393, el alcance comprende la recopilación, verificación de existencia física, inventario, rotulado A4, ordenamiento en cajas y digitalización de índices del acervo obrante en PMO. Las conciliaciones contables, pagos de saldos y suscripción de actas externas competen a Contabilidad/Finanzas, Logística y Asesoría Legal.',
+        '1E3A8A',
+        'F1F5F9'
+      );
+
+      doc.h1('II. RESUMEN EN VIVO POR BLOQUE CRONOLÓGICO Y ESTADO DE ENCAJONADO');
+      const blkRows = snap.blockStats.map(b => [
+        b.label,
+        b.amb,
+        String(b.count),
+        String(b.boxes),
+        formatSolesClient(b.prio),
+        formatSolesClient(b.ejec)
+      ]);
+      blkRows.push([
+        'TOTAL ENTREGABLE TDR 2022–2025',
+        '5 BLOQUES',
+        String(snap.tdrCount),
+        String(snap.totalActiveBoxes),
+        formatSolesClient(snap.totPrio),
+        formatSolesClient(snap.totEjec)
+      ]);
+      doc.table(
+        ['BLOQUE CRONOLÓGICO', 'AMBIENTE DESTINO', 'OBRAS', 'CAJAS', 'PTO. PRIORIZADO', 'EJECUTADO PMO'],
+        blkRows,
+        [2750, 1750, 750, 750, 1819, 1819],
+        ['left', 'center', 'center', 'center', 'right', 'right'],
+        '1E3A8A',
+        16,
+        70
+      );
+
+      doc.h1(`III. MATRIZ MAESTRA EN VIVO DE LAS ${snap.tdrCount} OBRAS TDR (CON CAJAS Y UBICACIÓN ACTUAL)`);
+      const detailRows = snap.tdrRows.map(r => {
+        const p = r.p;
+        const cui = (p.cui && p.cui !== 'N/D') ? p.cui : 'S/N';
+        const ini = hasValidStart(p) ? p.fecha_inicio : 'S/Inicio';
+        const fin = hasValidEnd(p) ? (p.fecha_termino_verificada_ing || p.fecha_culminacion_real) : ((p.estatus || '').toUpperCase() === 'EN EJECUCION' ? 'En ejec. (2025)' : 'S/Fin');
+        const rubOk = [
+          r.tr.exp.length ? 'Exp' : '',
+          r.tr.val.length ? 'Val' : '',
+          r.tr.inf.length ? 'Inf' : '',
+          r.tr.cuad.length ? 'Cuad' : '',
+          r.tr.liq.length ? 'Liq' : ''
+        ].filter(Boolean).join(', ') || 'Pend.';
+        const faseTag = r.hasF2 ? 'FASE 2' : (r.hasCenso ? 'FASE 1' : 'SIN CAJAS');
+        const sustento = p.resolucion_liquidacion ? ` (${String(p.resolucion_liquidacion).slice(0, 75)})` : '';
+        return [
+          `${String(r.idx).padStart(2, '0')}\n(#${p.id})`,
+          `${r.blk.short}\n${p.provincia}\n${p.convenio}`,
+          `${p.desc} [CUI: ${cui}]`,
+          `Ini: ${ini}\nFin: ${fin}`,
+          `${p.estado_situacional || p.estatus || '—'}${sustento}`,
+          `${faseTag}: ${r.activeBoxesCount} cj (${r.rotCount} A4)\n${r.finalUbic}\nCód: ${r.boxCodes}\nRubros: ${rubOk}`
+        ];
+      });
+      doc.table(
+        ['N°/ID', 'BLOQUE/PROV.', 'OBRA Y CUI', 'FECHAS', 'ESTADO / SUSTENTO PMO', 'UBICACIÓN FÍSICA, CAJAS Y TRAZABILIDAD'],
+        detailRows,
+        [680, 1150, 2500, 1200, 1700, 2408],
+        ['center', 'center', 'left', 'center', 'left', 'left'],
+        '0D9488',
+        14,
+        55
+      );
+
+      doc.h1('IV. CONCLUSIONES');
+      doc.pLead('1.', `Se entrega la sistematización integral de las ${snap.tdrCount} obras civiles TDR 2022–2025 conciliadas frente al universo de ${snap.civilsCount} obras civiles (${snap.restCount} excluidas por ejecución 2020–2021, inicio 2026 o falta de ejecución/fechas).`);
+      doc.pLead('2.', `El archivo registra a la fecha ${snap.withCenso}/${snap.tdrCount} obras censadas (${snap.withFase2} consolidadas en Fase 2), ${snap.totalActiveBoxes} cajas físicas, ${snap.totalRotulosA4} rótulos A4 y ${snap.totalPhotos} evidencias fotográficas respaldadas en Google Drive.`);
+      doc.pLead('3.', 'Los anexos complementarios (Libro Excel Oficial 6 Hojas, Dossier 27 Fichas PMO-F02, Rótulos A4 y Acceso Web en Tiempo Real) forman parte integrante de la entrega para el otorgamiento de la Conformidad de Servicio.');
+      doc.signatures([meta.consultor, `CIP: ${meta.cip} • RUC: ${meta.ruc}`, 'Consultor — O/S N° I11-00014']);
+      return doc;
+    }
+
+    async function downloadCartaConformidadDocx() {
+      try {
+        const meta = saveConformidadMetaFromInputs();
+        const snap = computeConformidadSnapshot();
+        const doc = buildCartaConformidadDocxBuilder(meta, snap);
+        const blob = await doc.buildZipBlob();
+        const stamp = new Date().toISOString().slice(0, 10);
+        triggerBlobDownload(blob, `01_CARTA_CONFORMIDAD_OS_I11-00014_${stamp}.docx`);
+        showToast('✅ Carta de Conformidad (.docx) descargada con los datos en vivo');
+      } catch (e) {
+        alert('Error generando Carta DOCX: ' + (e.message || e));
+      }
+    }
+
+    async function downloadInformeConformidadDocx() {
+      try {
+        const meta = saveConformidadMetaFromInputs();
+        const snap = computeConformidadSnapshot();
+        const doc = buildInformeConformidadDocxBuilder(meta, snap);
+        const blob = await doc.buildZipBlob();
+        const stamp = new Date().toISOString().slice(0, 10);
+        triggerBlobDownload(blob, `02_INFORME_TECNICO_CONFORMIDAD_OS_I11-00014_${stamp}.docx`);
+        showToast(`✅ Informe Técnico (.docx) descargado (${snap.tdrCount} obras TDR + ${snap.totalActiveBoxes} cajas en vivo)`);
+      } catch (e) {
+        alert('Error generando Informe DOCX: ' + (e.message || e));
+      }
+    }
+
+    function printExpedienteConformidadHtml() {
+      const meta = saveConformidadMetaFromInputs();
+      const snap = computeConformidadSnapshot();
+      const win = window.open('', '_blank', 'width=980,height=1100');
+      if (!win) { alert('Permite ventanas emergentes para imprimir o guardar el PDF del expediente.'); return; }
+
+      const blockRowsHtml = snap.blockStats.map(b => `
+        <tr>
+          <td><strong>${escapeHtmlAttr(b.label)}</strong></td>
+          <td style="text-align:center;">${escapeHtmlAttr(b.amb)}</td>
+          <td style="text-align:center;">${b.count}</td>
+          <td style="text-align:center;">${b.boxes}</td>
+          <td style="text-align:right;">${formatSolesClient(b.prio)}</td>
+          <td style="text-align:right;">${formatSolesClient(b.ejec)}</td>
+        </tr>
+      `).join('') + `
+        <tr style="background:#EFF6FF;font-weight:800;">
+          <td>TOTAL ENTREGABLE TDR 2022–2025</td>
+          <td style="text-align:center;">5 BLOQUES</td>
+          <td style="text-align:center;">${snap.tdrCount}</td>
+          <td style="text-align:center;">${snap.totalActiveBoxes}</td>
+          <td style="text-align:right;">${formatSolesClient(snap.totPrio)}</td>
+          <td style="text-align:right;">${formatSolesClient(snap.totEjec)}</td>
+        </tr>`;
+
+      const detailRowsHtml = snap.tdrRows.map(r => {
+        const p = r.p;
+        const cui = (p.cui && p.cui !== 'N/D') ? p.cui : 'S/N';
+        const ini = hasValidStart(p) ? p.fecha_inicio : 'S/Inicio';
+        const fin = hasValidEnd(p) ? (p.fecha_termino_verificada_ing || p.fecha_culminacion_real) : ((p.estatus || '').toUpperCase() === 'EN EJECUCION' ? 'En ejec. (2025)' : 'S/Fin');
+        const faseBadge = r.hasF2 ? '<span style="color:#065F46;font-weight:800;">FASE 2</span>' : (r.hasCenso ? '<span style="color:#B45309;font-weight:800;">FASE 1</span>' : '<span style="color:#DC2626;font-weight:800;">SIN CAJAS</span>');
+        return `
+          <tr>
+            <td style="text-align:center;font-weight:800;">${String(r.idx).padStart(2,'0')}<br>#${p.id}</td>
+            <td style="text-align:center;"><strong>${escapeHtmlAttr(r.blk.short)}</strong><br>${escapeHtmlAttr(p.provincia)}<br>${escapeHtmlAttr(p.convenio)}</td>
+            <td><strong>${escapeHtmlAttr(p.desc)}</strong><br><span style="color:#475569;">CUI: ${escapeHtmlAttr(cui)}</span></td>
+            <td style="text-align:center;font-family:monospace;">${escapeHtmlAttr(ini)}<br>${escapeHtmlAttr(fin)}</td>
+            <td>${escapeHtmlAttr(p.estado_situacional || p.estatus || '—')}${p.resolucion_liquidacion ? '<br><span style="color:#475569;">' + escapeHtmlAttr(String(p.resolucion_liquidacion).slice(0,95)) + '</span>' : ''}</td>
+            <td>${faseBadge}: ${r.activeBoxesCount} cj (${r.rotCount} A4)<br>${escapeHtmlAttr(r.finalUbic)}<br><span style="color:#475569;">Cód: ${escapeHtmlAttr(r.boxCodes)}</span></td>
+          </tr>`;
+      }).join('');
+
+      win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Expediente Conformidad O/S I11-00014</title>
+        <style>
+          @page { size: A4 portrait; margin: 14mm; }
+          body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color: #1E293B; font-size: 9.5pt; line-height: 1.42; margin: 0; }
+          .page-break { page-break-before: always; }
+          .hdr { border-bottom: 2.5px solid #1E3A8A; padding-bottom: 6px; margin-bottom: 12px; display:flex; justify-content:space-between; align-items:flex-end; }
+          .hdr h1 { margin:0; font-size:12pt; color:#1E3A8A; }
+          .hdr span { font-size:8.5pt; color:#0D9488; font-weight:700; }
+          h2 { color:#1E3A8A; border-bottom:1px solid #CBD5E1; padding-bottom:3px; font-size:11pt; margin:14px 0 7px; }
+          table { width:100%; border-collapse:collapse; margin:8px 0 12px; font-size:8.2pt; }
+          th { background:#1E3A8A; color:#FFF; padding:5px 6px; text-align:center; font-weight:700; }
+          td { border-bottom:1px solid #E2E8F0; padding:4.5px 6px; vertical-align:top; }
+          tr:nth-child(even) td { background:#F8FAFC; }
+          .sign-row { display:flex; justify-content:space-around; margin-top:34px; text-align:center; font-size:8.5pt; }
+          .sign-box { width:42%; border-top:1px solid #475569; padding-top:5px; }
+          @media print { .no-print { display:none !important; } }
+        </style></head><body>
+        <div class="no-print" style="background:#EFF6FF;border:1.5px solid #93C5FD;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;border-radius:8px;">
+          <div><strong>📑 Expediente Completo (Carta + Informe Técnico Final — ${snap.tdrCount} Obras TDR / ${snap.totalActiveBoxes} Cajas)</strong><br><span style="font-size:8.5pt;color:#475569;">En la ventana de impresión selecciona <strong>Guardar como PDF</strong>.</span></div>
+          <button onclick="window.print()" style="background:#1E3A8A;color:#FFF;border:none;padding:8px 16px;border-radius:6px;font-weight:800;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button>
+        </div>
+
+        <div class="hdr"><h1>FONDO DE DESARROLLO DE MOQUEGUA — FDM</h1><span>SOLICITUD DE CONFORMIDAD • O/S N° I11-00014</span></div>
+        <div style="text-align:right;font-weight:700;color:#1E3A8A;">Moquegua, ${escapeHtmlAttr(meta.fechaDoc)}</div>
+        <div style="font-size:11pt;font-weight:800;color:#1E3A8A;margin:6px 0 10px;">${escapeHtmlAttr(meta.cartaNum)}</div>
+        <p style="margin:2px 0;"><strong>Señora:</strong><br><strong>${escapeHtmlAttr(meta.dirEjecutiva)}</strong><br>Directora Ejecutiva — Fondo de Desarrollo de Moquegua (FDM)<br><em style="color:#0D9488;">Atención: ${escapeHtmlAttr(meta.gerentePmo)} — Área Usuaria</em></p>
+        <p style="margin:8px 0;"><strong>ASUNTO:</strong> ENTREGA DE PRODUCTO FINAL Y SOLICITUD DE CONFORMIDAD DE SERVICIO — ORDEN DE SERVICIO N° I11-00014<br>
+        <strong>REFERENCIA:</strong> a) O/S N° I11-00014 | b) TDR Reg. N° 000383 / Req. N° 000393 | c) ${escapeHtmlAttr(meta.informeNum)}</p>
+        <p>De mi mayor consideración: hago entrega formal del Producto Final del servicio de recopilación, organización y ubicación documental periodo 2022–2025 (${snap.tdrCount} obras TDR consolidando ${snap.totalActiveBoxes} cajas, ${snap.totalRotulosA4} rótulos A4 y ${snap.totalPhotos} fotos en Drive), solicitando la emisión de la Conformidad de Servicio y trámite de pago.</p>
+        <table><thead><tr><th>ÍTEM</th><th>ENTREGABLE ADJUNTO</th><th>MEDIO DE VERIFICACIÓN</th></tr></thead><tbody>
+          <tr><td style="text-align:center;">01</td><td>Informe Técnico Final (${escapeHtmlAttr(meta.informeNum)})</td><td>Sustento TDR 5.1–5.6 y 7, cuadro maestro ${snap.tdrCount} obras y conciliación ${snap.civilsCount} obras civiles.</td></tr>
+          <tr><td style="text-align:center;">02</td><td>Anexo 01: Libro Excel Entregable TDR (6 Hojas)</td><td>FDM_ENTREGABLE_OFICIAL_TDR_000393.xlsx generado desde plataforma.</td></tr>
+          <tr><td style="text-align:center;">03</td><td>Anexo 02: Dossier ${snap.tdrCount} Fichas PMO-F02</td><td>Fichas técnicas ejecutivas ordenadas BLOQUE 2021-Culm. → BLOQUE 2025.</td></tr>
+          <tr><td style="text-align:center;">04</td><td>Anexo 03: Rótulos Oficiales A4 y Carteles</td><td>${snap.totalRotulosA4} rótulos A4 en cajas y carteles de bloques A21–A25.</td></tr>
+          <tr><td style="text-align:center;">05</td><td>Anexo 04–05: Google Drive + Web en Vivo</td><td>${snap.totalPhotos} evidencias en Drive y sistema ${escapeHtmlAttr(meta.webUrl)}</td></tr>
+        </tbody></table>
+        <table><thead><tr><th colspan="2" style="background:#0D9488;">DATOS ADMINISTRATIVOS Y ABONO</th></tr></thead><tbody>
+          <tr><td><strong>Locador / CIP / RUC</strong></td><td>${escapeHtmlAttr(meta.consultor)} • CIP: ${escapeHtmlAttr(meta.cip)} • RUC: ${escapeHtmlAttr(meta.ruc)}</td></tr>
+          <tr><td><strong>Orden / Monto / RHE</strong></td><td>O/S N° I11-00014 • ${escapeHtmlAttr(meta.montoOs)} • RHE: ${escapeHtmlAttr(meta.rheNum)} • ${escapeHtmlAttr(meta.plazoTexto)}</td></tr>
+          <tr><td><strong>Banco y CCI</strong></td><td>${escapeHtmlAttr(meta.bancoCci)}</td></tr>
+        </tbody></table>
+        <div class="sign-row">
+          <div class="sign-box"><strong>${escapeHtmlAttr(meta.consultor)}</strong><br>CIP: ${escapeHtmlAttr(meta.cip)} • RUC: ${escapeHtmlAttr(meta.ruc)}<br>Locador O/S N° I11-00014</div>
+          <div class="sign-box"><strong>SELLO DE RECEPCIÓN</strong><br>Mesa de Partes / Gerencia PMO<br>Fondo de Desarrollo de Moquegua</div>
+        </div>
+
+        <div class="page-break"></div>
+        <div class="hdr"><h1>FONDO DE DESARROLLO DE MOQUEGUA — GERENCIA PMO</h1><span>${escapeHtmlAttr(meta.informeNum)}</span></div>
+        <div style="text-align:center;font-size:11.5pt;font-weight:800;color:#1E3A8A;margin-bottom:4px;">${escapeHtmlAttr(meta.informeNum)}</div>
+        <div style="text-align:center;font-size:9.5pt;font-weight:700;color:#0D9488;margin-bottom:10px;">INFORME FINAL DE RECOPILACIÓN, ORGANIZACIÓN Y UBICACIÓN DOCUMENTAL (2022–2025)</div>
+        <h2>I. Resumen por Bloque Cronológico de Archivo (${snap.tdrCount} Obras TDR / ${snap.totalActiveBoxes} Cajas)</h2>
+        <table><thead><tr><th>BLOQUE CRONOLÓGICO</th><th>AMBIENTE</th><th>OBRAS</th><th>CAJAS</th><th>PTO. PRIORIZADO</th><th>EJECUTADO PMO</th></tr></thead><tbody>${blockRowsHtml}</tbody></table>
+        <h2>II. Cuadro Maestro de Trazabilidad, Ubicación y Cajas (${snap.tdrCount} Obras TDR)</h2>
+        <table><thead><tr><th>N°/ID</th><th>BLOQ/PROV</th><th>DENOMINACIÓN Y CUI</th><th>FECHAS</th><th>ESTADO / SUSTENTO PMO</th><th>UBICACIÓN FÍSICA Y CAJAS</th></tr></thead><tbody>${detailRowsHtml}</tbody></table>
+        <div class="sign-row"><div class="sign-box"><strong>${escapeHtmlAttr(meta.consultor)}</strong><br>CIP: ${escapeHtmlAttr(meta.cip)}<br>Consultor O/S N° I11-00014</div></div>
+      </body></html>`);
+      win.document.close();
+      setTimeout(() => win.print(), 350);
+    }
+
     // Initialize
     window.addEventListener('DOMContentLoaded', loadProjects);
   </script>
@@ -11318,6 +12051,7 @@
           <button type="button" class="btn" onclick="exportInformeSituacionalMultiSheetExcel()" style="background:#334155; color:white; font-size:0.75rem; padding:0.5rem 0.75rem;" title="Descarga respaldo Excel por Convenios (7 Hojas)">📥 7 Hojas Conv.</button>
           <button type="button" class="btn" onclick="printInformeSituacional()" style="background:#D97706; color:white; font-size:0.78rem; padding:0.5rem 0.85rem;">🖨️ Imprimir / PDF</button>
           <button type="button" class="btn" onclick="imprimirFichasAuditoriaEntregableModal()" style="background:#0F766E; color:white; font-size:0.78rem; padding:0.5rem 0.85rem; font-weight:800; border:1px solid #5EEAD4;" title="Generar PDF / Impresión en lote de las Fichas Técnicas Individuales PMO-F02 para las obras filtradas">📄 Fichas PMO-F02 (Lote)</button>
+          <button type="button" class="btn" onclick="closeAuditMasterModal(); openConformidadModal();" style="background:#1E3A8A; color:white; font-size:0.78rem; padding:0.5rem 0.85rem; font-weight:800; border:1px solid #93C5FD;" title="Generar Carta de Solicitud e Informe Técnico de Conformidad O/S I11-00014 en .docx o PDF con el avance actual">📑 Conformidad (.docx/PDF)</button>
           <button type="button" class="close-btn" onclick="closeAuditMasterModal()" style="position:static;">&times;</button>
         </div>
       </div>
@@ -11407,6 +12141,60 @@
         <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.25rem;">
           <button type="button" class="armador-chip" style="padding:0.5rem 1rem; font-size:0.8rem;" onclick="closeMoveFase2BoxModal()">Cancelar</button>
           <button type="button" class="btn" style="background:#1D4ED8; color:#FFFFFF; padding:0.5rem 1.15rem; font-size:0.82rem; font-weight:800;" onclick="confirmMoveFase2Box()">✅ Mover Caja y Reajustar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Generador de Expediente de Conformidad O/S I11-00014 -->
+  <div class="armador-modal-backdrop" id="conformidadServicioModal" onclick="if(event.target.id==='conformidadServicioModal') closeConformidadModal()">
+    <div class="armador-modal" style="max-width:1080px; max-height:92vh;">
+      <div class="armador-modal-header" style="background: linear-gradient(135deg, #1E3A8A, #0D9488);">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800; margin:0;">📑 Expediente de Conformidad de Servicio — O/S N° I11-00014 (Req. N° 000393)</h2>
+          <div style="font-size:0.77rem; color:#E0F2FE; margin-top:2px;">Genera en 1 clic Carta de Solicitud e Informe Técnico Final en Word (.docx) o PDF A4 actualizados con tus cajas Fase 2 en tiempo real.</div>
+        </div>
+        <button type="button" class="close-btn" onclick="closeConformidadModal()" style="position:static;">&times;</button>
+      </div>
+      <div class="armador-modal-body" style="padding:0.9rem 1.25rem; overflow-y:auto;">
+        <div class="conf-card" style="background:#EFF6FF; border-color:#93C5FD;">
+          <div style="font-size:0.78rem; font-weight:800; color:#1E3A8A; margin-bottom:0.45rem;">🚦 Semáforo en Vivo de Cierre Físico (Entregable TDR 2022–2025):</div>
+          <div class="audit-summary-strip" id="confLiveKpiStrip" style="padding:0; border:none; background:transparent; margin-bottom:0.5rem;"></div>
+          <div id="confPendingObrasBox"></div>
+        </div>
+
+        <div class="conf-card">
+          <div style="font-size:0.78rem; font-weight:800; color:#1E3A8A; margin-bottom:0.55rem;">📝 Datos Administrativos, Numeración y Abono (se guardan automáticamente en tu navegador):</div>
+          <div class="conf-grid">
+            <div class="conf-field"><label>N° Carta Solicitud</label><input type="text" id="confCartaNum" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>N° Informe Técnico Final</label><input type="text" id="confInformeNum" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>Fecha de Presentación</label><input type="text" id="confFechaDoc" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>Directora Ejecutiva FDM</label><input type="text" id="confDirEjecutiva" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>Área Usuaria / Gerencia PMO</label><input type="text" id="confGerentePmo" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>Consultor / Locador</label><input type="text" id="confConsultor" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>N° Colegiatura (CIP)</label><input type="text" id="confCip" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>N° RUC</label><input type="text" id="confRuc" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>Monto Contractual (S/)</label><input type="text" id="confMontoOs" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>Recibo por Honorarios (RHE)</label><input type="text" id="confRheNum" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>Banco y CCI (20 dígitos)</label><input type="text" id="confBancoCci" oninput="saveConformidadMetaFromInputs()"></div>
+            <div class="conf-field"><label>Plazo / Observación</label><input type="text" id="confPlazoTexto" oninput="saveConformidadMetaFromInputs()"></div>
+          </div>
+          <div class="conf-field" style="margin-top:0.5rem;"><label>URL Aplicativo Web en Nube</label><input type="text" id="confWebUrl" oninput="saveConformidadMetaFromInputs()"></div>
+        </div>
+
+        <div class="conf-card" style="background:#F0FDFA; border-color:#5EEAD4;">
+          <div style="font-size:0.78rem; font-weight:800; color:#0F766E; margin-bottom:0.55rem;">📦 Descargar Entregables Principales (Actualizados al instante con tus cajas y fotos reales):</div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+            <button type="button" class="btn" onclick="downloadCartaConformidadDocx()" style="background:#1E3A8A; color:white; font-size:0.82rem; padding:0.58rem 1rem; font-weight:800;">📝 Descargar Carta de Solicitud (.docx)</button>
+            <button type="button" class="btn" onclick="downloadInformeConformidadDocx()" style="background:#0D9488; color:white; font-size:0.82rem; padding:0.58rem 1rem; font-weight:800;">📘 Descargar Informe Técnico Final (.docx)</button>
+            <button type="button" class="btn" onclick="printExpedienteConformidadHtml()" style="background:#D97706; color:white; font-size:0.82rem; padding:0.58rem 1rem; font-weight:800;">🖨️ Imprimir / Guardar PDF A4 (Carta + Informe)</button>
+          </div>
+          <div style="font-size:0.74rem; font-weight:800; color:#334155; margin-bottom:0.4rem;">📎 Anexos Oficiales Complementarios (para adjuntar al expediente):</div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="armador-chip" onclick="exportEntregableTdrExcel()" style="padding:0.44rem 0.85rem; background:#DCFCE7; border-color:#86EFAC; color:#166534; font-weight:800;">📥 Anexo 01: Excel TDR (6 Hojas)</button>
+            <button type="button" class="armador-chip" onclick="imprimirFichasAuditoriaTdrDirecto()" style="padding:0.44rem 0.85rem; background:#CCFBF1; border-color:#5EEAD4; color:#0F766E; font-weight:800;">📄 Anexo 02: 27 Fichas PMO-F02 (PDF)</button>
+            <button type="button" class="armador-chip" onclick="closeConformidadModal(); openArchivePlannerModal();" style="padding:0.44rem 0.85rem; background:#EDE9FE; border-color:#C4B5FD; color:#5B21B6; font-weight:800;">🏷️ Anexo 03: Rótulos A4 y Carteles por Bloques</button>
+          </div>
         </div>
       </div>
     </div>
