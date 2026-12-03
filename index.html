@@ -9426,35 +9426,6 @@
       const projTitle = (document.getElementById('armadorProyectoTitle')?.value || activeArmadorCtx.projDesc || '').trim();
       const pseudoInp = document.getElementById('armadorPseudonimoInput');
       if (pseudoInp && typeof saveProjectPseudonym === 'function') {
-        const savedPseudo = saveProjectPseudonym(obraId, pseudoInp.value);
-        pseudoInp.value = savedPseudo;
-        const qPseudo = document.getElementById('quickInputPseudonimo');
-        if (qPseudo && selectedProjectId === obraId) qPseudo.value = savedPseudo;
-      }
-      const resumenInputVal = (document.getElementById('armadorResumenCorto')?.value || '').trim();
-      const hojas = getHojasRotuloA4Map();
-      const prevHoja = hojas[`${obraId}::${cod}`] || {};
-      const finalShortSummary = (activeArmadorCtx.isCN || activeArmadorCtx.isF2)
-        ? (resumenInputVal || prevHoja.shortSummary || '')
-        : (prevHoja.shortSummary || '');
-      const finalEstante = activeArmadorCtx.estante || prevHoja.estante || '';
-      const finalProcedencia = Array.isArray(activeArmadorCtx.procedencia)
-        ? activeArmadorCtx.procedencia
-        : (Array.isArray(prevHoja.procedencia) ? prevHoja.procedencia : []);
-
-      saveHojaRotuloA4ToLocal(obraId, cod, {
-        projDesc: projTitle,
-        amb: activeArmadorCtx.amb || '',
-        estante: finalEstante,
-        procedencia: finalProcedencia,
-        shortSummary: finalShortSummary,
-        rowFontScale: activeArmadorCtx.rowFontScale || 'auto',
-        rows: cleanedRows,
-        updatedAt: new Date().toISOString()
-      }, { immediate: true });
-
-      if (activeArmadorCtx.isF2) {
-        const f2Map = getFase2BoxesMap();
         const entry = f2Map[obraId];
         if (entry && Array.isArray(entry.boxes)) {
           const box = entry.boxes.find(b => b.codigo === cod);
@@ -11362,14 +11333,21 @@
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">',
         '<w:body>'
       ];
+      function runsWithLineBreaks(text, rPrXml) {
+        const lines = String(text ?? '').split('\n');
+        const inner = lines.map(ln => `<w:t xml:space="preserve">${escapeXmlText(ln)}</w:t>`).join('<w:br/>');
+        return `<w:r>${rPrXml}${inner}</w:r>`;
+      }
       const b = {
         banner(title, sub) {
           parts.push(
-            '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/>'
-            + '<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:right w:val="none"/><w:bottom w:val="single" w:sz="12" w:space="0" w:color="1E3A8A"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>'
-            + '<w:tr><w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/><w:tcMar><w:top w:w="40" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tcMar></w:tcPr>'
-            + `<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:before="0" w:after="20"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="1E3A8A"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(title)}</w:t></w:r></w:p>`
-            + `<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="0D9488"/><w:sz w:val="17"/><w:szCs w:val="17"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(sub)}</w:t></w:r></w:p>`
+            '<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:jc w:val="center"/>'
+            + '<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="single" w:sz="12" w:space="0" w:color="1E3A8A"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>'
+            + '<w:tblLayout w:type="fixed"/></w:tblPr>'
+            + '<w:tblGrid><w:gridCol w:w="9638"/></w:tblGrid>'
+            + '<w:tr><w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/><w:tcMar><w:top w:w="40" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>'
+            + `<w:p><w:pPr><w:spacing w:before="0" w:after="20"/><w:jc w:val="left"/></w:pPr>${runsWithLineBreaks(title, '<w:rPr><w:b/><w:color w:val="1E3A8A"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>')}</w:p>`
+            + `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="left"/></w:pPr>${runsWithLineBreaks(sub, '<w:rPr><w:b/><w:color w:val="0D9488"/><w:sz w:val="17"/><w:szCs w:val="17"/></w:rPr>')}</w:p>`
             + '</w:tc></w:tr></w:tbl>'
           );
           b.p('', { spaceBefore: 40, spaceAfter: 60 });
@@ -11381,12 +11359,12 @@
           const sa = opts.spaceAfter !== undefined ? opts.spaceAfter : 80;
           const sz = opts.size || 20;
           const col = opts.color || '1E293B';
-          let rPr = `<w:rPr><w:color w:val="${col}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`;
+          let rPr = '<w:rPr>';
           if (opts.bold) rPr += '<w:b/>';
           if (opts.italic) rPr += '<w:i/>';
-          rPr += '</w:rPr>';
-          const run = text ? `<w:r>${rPr}<w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r>` : '';
-          parts.push(`<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:before="${sb}" w:after="${sa}" w:line="276" w:lineRule="auto"/></w:pPr>${run}</w:p>`);
+          rPr += `<w:color w:val="${col}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+          const run = text ? runsWithLineBreaks(text, rPr) : '';
+          parts.push(`<w:p><w:pPr><w:spacing w:before="${sb}" w:after="${sa}" w:line="276" w:lineRule="auto"/><w:jc w:val="${align}"/></w:pPr>${run}</w:p>`);
           return b;
         },
         pLead(prefix, text, opts = {}) {
@@ -11394,46 +11372,58 @@
           const sz = opts.size || 20;
           const pCol = opts.prefixColor || '1E3A8A';
           const sa = opts.spaceAfter !== undefined ? opts.spaceAfter : 70;
+          const rPrLead = `<w:rPr><w:b/><w:color w:val="${pCol}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+          const rPrBody = `<w:rPr><w:color w:val="1E293B"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
           parts.push(
-            `<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:before="40" w:after="${sa}" w:line="276" w:lineRule="auto"/></w:pPr>`
-            + `<w:r><w:rPr><w:b/><w:color w:val="${pCol}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(prefix)} </w:t></w:r>`
-            + `<w:r><w:rPr><w:color w:val="1E293B"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r></w:p>`
+            `<w:p><w:pPr><w:spacing w:before="40" w:after="${sa}" w:line="276" w:lineRule="auto"/><w:jc w:val="${align}"/></w:pPr>`
+            + runsWithLineBreaks(`${prefix} `, rPrLead)
+            + runsWithLineBreaks(text, rPrBody)
+            + '</w:p>'
           );
           return b;
         },
         h1(text) {
           parts.push(
             '<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="CBD5E1"/></w:pBdr><w:spacing w:before="240" w:after="100"/></w:pPr>'
-            + `<w:r><w:rPr><w:b/><w:color w:val="1E3A8A"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r></w:p>`
+            + runsWithLineBreaks(text, '<w:rPr><w:b/><w:color w:val="1E3A8A"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>')
+            + '</w:p>'
           );
           return b;
         },
         h2(text) {
           parts.push(
             '<w:p><w:pPr><w:pStyle w:val="Heading2"/><w:keepNext/><w:spacing w:before="180" w:after="80"/></w:pPr>'
-            + `<w:r><w:rPr><w:b/><w:color w:val="0D9488"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r></w:p>`
+            + runsWithLineBreaks(text, '<w:rPr><w:b/><w:color w:val="0D9488"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr>')
+            + '</w:p>'
           );
           return b;
         },
         callout(title, body, borderCol = '1E3A8A', fillCol = 'F1F5F9') {
           parts.push(
-            '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/>'
-            + `<w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:left w:val="single" w:sz="24" w:space="0" w:color="${borderCol}"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/></w:tblBorders></w:tblPr>`
-            + `<w:tr><w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fillCol}"/><w:tcMar><w:top w:w="110" w:type="dxa"/><w:bottom w:w="110" w:type="dxa"/><w:left w:w="170" w:type="dxa"/><w:right w:w="150" w:type="dxa"/></w:tcMar></w:tcPr>`
-            + `<w:p><w:pPr><w:spacing w:before="0" w:after="40"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="${borderCol}"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(title)}</w:t></w:r></w:p>`
-            + `<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:before="0" w:after="0" w:line="260" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:color w:val="1E293B"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(body)}</w:t></w:r></w:p></w:tc></w:tr></w:tbl>`
+            '<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:jc w:val="center"/>'
+            + `<w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:left w:val="single" w:sz="24" w:space="0" w:color="${borderCol}"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>`
+            + '<w:tblLayout w:type="fixed"/></w:tblPr>'
+            + '<w:tblGrid><w:gridCol w:w="9638"/></w:tblGrid>'
+            + `<w:tr><w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${fillCol}"/><w:tcMar><w:top w:w="110" w:type="dxa"/><w:bottom w:w="110" w:type="dxa"/><w:left w:w="170" w:type="dxa"/><w:right w:w="150" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>`
+            + `<w:p><w:pPr><w:spacing w:before="0" w:after="40"/><w:jc w:val="left"/></w:pPr>${runsWithLineBreaks(title, `<w:rPr><w:b/><w:color w:val="${borderCol}"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr>`)}</w:p>`
+            + `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="260" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr>${runsWithLineBreaks(body, '<w:rPr><w:color w:val="1E293B"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr>')}</w:p></w:tc></w:tr></w:tbl>`
           );
           b.p('', { spaceBefore: 30, spaceAfter: 60 });
           return b;
         },
         table(headers, rows, widths = [], aligns = [], headerBg = '1E3A8A', fontSz = 17, padV = 80) {
-          let html = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/>'
-            + `<w:tblBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/><w:left w:val="none"/><w:bottom w:val="single" w:sz="8" w:space="0" w:color="${headerBg}"/><w:right w:val="none"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>`
-            + '<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>';
+          const defW = Math.floor(9638 / Math.max(1, headers.length));
+          const colWidths = headers.map((_, i) => widths[i] || defW);
+          const tblGridXml = `<w:tblGrid>${colWidths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+          let html = '<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:jc w:val="center"/>'
+            + `<w:tblBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/><w:left w:val="none"/><w:bottom w:val="single" w:sz="8" w:space="0" w:color="${headerBg}"/><w:right w:val="none"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/><w:insideV w:val="none"/></w:tblBorders>`
+            + '<w:tblLayout w:type="fixed"/></w:tblPr>'
+            + tblGridXml
+            + '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>';
+          const hdrRPr = `<w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="${fontSz + 1}"/><w:szCs w:val="${fontSz + 1}"/></w:rPr>`;
           headers.forEach((h, i) => {
-            const wXml = widths[i] ? `<w:tcW w:w="${widths[i]}" w:type="dxa"/>` : '';
-            html += `<w:tc><w:tcPr>${wXml}<w:shd w:val="clear" w:color="auto" w:fill="${headerBg}"/><w:vAlign w:val="center"/><w:tcMar><w:top w:w="${padV + 15}" w:type="dxa"/><w:bottom w:w="${padV + 15}" w:type="dxa"/><w:left w:w="95" w:type="dxa"/><w:right w:w="95" w:type="dxa"/></w:tcMar></w:tcPr>`
-              + `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="${fontSz + 1}"/><w:szCs w:val="${fontSz + 1}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(h)}</w:t></w:r></w:p></w:tc>`;
+            html += `<w:tc><w:tcPr><w:tcW w:w="${colWidths[i]}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${headerBg}"/><w:tcMar><w:top w:w="${padV + 15}" w:type="dxa"/><w:bottom w:w="${padV + 15}" w:type="dxa"/><w:left w:w="95" w:type="dxa"/><w:right w:w="95" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>`
+              + `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>${runsWithLineBreaks(h, hdrRPr)}</w:p></w:tc>`;
           });
           html += '</w:tr>';
           rows.forEach((row, rIdx) => {
@@ -11442,11 +11432,11 @@
             html += '<w:tr><w:trPr><w:cantSplit/></w:trPr>';
             row.forEach((cell, i) => {
               const txt = String(cell ?? '');
-              const wXml = widths[i] ? `<w:tcW w:w="${widths[i]}" w:type="dxa"/>` : '';
               const al = aligns[i] || (i === 0 || txt.length > 30 ? 'left' : 'center');
               const bTag = isTot ? '<w:b/>' : '';
-              html += `<w:tc><w:tcPr>${wXml}<w:shd w:val="clear" w:color="auto" w:fill="${bg}"/><w:vAlign w:val="center"/><w:tcMar><w:top w:w="${padV}" w:type="dxa"/><w:bottom w:w="${padV}" w:type="dxa"/><w:left w:w="95" w:type="dxa"/><w:right w:w="95" w:type="dxa"/></w:tcMar></w:tcPr>`
-                + `<w:p><w:pPr><w:jc w:val="${al}"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr>${bTag}<w:color w:val="1E293B"/><w:sz w:val="${fontSz}"/><w:szCs w:val="${fontSz}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(txt)}</w:t></w:r></w:p></w:tc>`;
+              const cellRPr = `<w:rPr>${bTag}<w:color w:val="1E293B"/><w:sz w:val="${fontSz}"/><w:szCs w:val="${fontSz}"/></w:rPr>`;
+              html += `<w:tc><w:tcPr><w:tcW w:w="${colWidths[i]}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${bg}"/><w:tcMar><w:top w:w="${padV}" w:type="dxa"/><w:bottom w:w="${padV}" w:type="dxa"/><w:left w:w="95" w:type="dxa"/><w:right w:w="95" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>`
+                + `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="${al}"/></w:pPr>${runsWithLineBreaks(txt, cellRPr)}</w:p></w:tc>`;
             });
             html += '</w:tr>';
           });
@@ -11458,15 +11448,18 @@
         signatures(leftLines, rightLines) {
           const cols = rightLines ? [leftLines, rightLines] : [leftLines];
           const w = rightLines ? 4819 : 9638;
-          let html = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr><w:tr><w:trPr><w:cantSplit/></w:trPr>';
+          const tblGridXml = `<w:tblGrid>${cols.map(() => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+          let html = '<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>'
+            + tblGridXml
+            + '<w:tr><w:trPr><w:cantSplit/></w:trPr>';
           cols.forEach(lines => {
-            html += `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:tcMar><w:top w:w="320" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar></w:tcPr>`
-              + '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="180" w:after="40"/></w:pPr><w:r><w:rPr><w:color w:val="64748B"/><w:sz w:val="18"/></w:rPr><w:t>______________________________________</w:t></w:r></w:p>';
+            html += `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:tcMar><w:top w:w="320" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>`
+              + '<w:p><w:pPr><w:spacing w:before="180" w:after="40"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:color w:val="64748B"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>______________________________________</w:t></w:r></w:p>';
             lines.forEach((ln, idx) => {
               const bTag = idx === 0 ? '<w:b/>' : '';
               const col = idx === 0 ? '1E3A8A' : '334155';
               const sz = idx === 0 ? 19 : 17;
-              html += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="20"/></w:pPr><w:r><w:rPr>${bTag}<w:color w:val="${col}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${escapeXmlText(ln)}</w:t></w:r></w:p>`;
+              html += `<w:p><w:pPr><w:spacing w:before="0" w:after="20"/><w:jc w:val="center"/></w:pPr>${runsWithLineBreaks(ln, `<w:rPr>${bTag}<w:color w:val="${col}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`)}</w:p>`;
             });
             html += '</w:tc>';
           });
