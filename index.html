@@ -520,6 +520,12 @@
     .conf-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 0.75rem; }
     .conf-pend-item { display: inline-flex; align-items: center; gap: 4px; background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; padding: 3px 8px; border-radius: 99px; font-size: 0.71rem; font-weight: 700; cursor: pointer; }
     .conf-pend-item:hover { background: #FEF3C7; border-color: #D97706; }
+    .plano-cad-wrap { background: #FFFFFF; border: 2px solid #0F172A; border-radius: 10px; padding: 0.65rem; box-shadow: 0 4px 14px rgba(15,23,42,0.08); overflow-x: auto; }
+    .plano-col-node { cursor: pointer; transition: opacity 0.14s, filter 0.14s; }
+    .plano-col-node:hover { filter: brightness(0.93) drop-shadow(0 2px 4px rgba(15,23,42,0.28)); }
+    .plano-mode-btn { background: #FFFFFF; border: 1.5px solid #CBD5E1; color: #334155; padding: 0.38rem 0.72rem; border-radius: 7px; font-size: 0.74rem; font-weight: 800; cursor: pointer; transition: all 0.14s; }
+    .plano-mode-btn:hover { border-color: #2563EB; color: #1D4ED8; }
+    .plano-mode-btn.active { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
   </style>
 </head>
 <body>
@@ -616,6 +622,9 @@
         </button>
         <button type="button" class="btn-archive-plan" onclick="openArchivePlannerModal()" title="Organizar físicamente el archivo por bloques 2021-Culm. → 2025, imprimir carteles y rótulos A4 en lote">
           🗂️ Organizar Archivo por Años (<span id="countArchivePlanProgress">0/0</span>)
+        </button>
+        <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#0369A1,#0284C7); border-color:#38BDF8;" onclick="openPlanoAlmacenModal()" title="Ver e imprimir el Plano Arquitectónico de Almacén-Techo con columnas cronológicas y Carteles de Años tamaño Hoja Bond A4">
+          🗺️ Plano Almacén-Techo + Años A4
         </button>
         <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#0F766E,#0D9488); border-color:#14B8A6;" onclick="imprimirFichasAuditoriaTdrDirecto()" title="Imprimir o guardar en PDF las Fichas PMO-F02 de todas las obras TDR 2022–2025 ordenadas por bloque">
           📄 Fichas PMO-F02 (TDR)
@@ -3195,7 +3204,19 @@
       if (ordA !== ordB) return ordA - ordB;
       const yA = parseInt(getProjectStartYear(a) || '9999', 10);
       const yB = parseInt(getProjectStartYear(b) || '9999', 10);
-      return (yA - yB) || (a.id - b.id);
+      if (yA !== yB) return yA - yB;
+      const toIso = (p) => {
+        if (p && p.fecha_inicio_sort && p.fecha_inicio_sort !== '9999-99-99') return String(p.fecha_inicio_sort);
+        const s = String((p && p.fecha_inicio) || '');
+        const mNum = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
+        if (mNum) return `${mNum[3]}-${mNum[2].padStart(2, '0')}-${mNum[1].padStart(2, '0')}`;
+        const months = { enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06', julio: '07', agosto: '08', setiembre: '09', septiembre: '09', octubre: '10', noviembre: '11', diciembre: '12' };
+        const mTxt = s.toLowerCase().match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+(?:de|del)\s+(20\d{2})/);
+        if (mTxt && months[mTxt[2]]) return `${mTxt[3]}-${months[mTxt[2]]}-${mTxt[1].padStart(2, '0')}`;
+        return '9999-99-99';
+      };
+      const dCmp = toIso(a).localeCompare(toIso(b));
+      return dCmp || (a.id - b.id);
     }
 
     async function syncArchiveRelocationToCloud(p, relocated, destAmb, estante) {
@@ -3673,7 +3694,8 @@
         hojas: getHojasRotuloA4Map(),
         f1: getFase1StatusMap(),
         ps: typeof getProjectPseudonymsMap === 'function' ? getProjectPseudonymsMap() : {},
-        reloc: typeof getArchiveRelocationMap === 'function' ? getArchiveRelocationMap() : {}
+        reloc: typeof getArchiveRelocationMap === 'function' ? getArchiveRelocationMap() : {},
+        plano: typeof getPlanoAlmacenOverridesMap === 'function' ? getPlanoAlmacenOverridesMap() : {}
       };
     }
 
@@ -3892,6 +3914,8 @@
       const mergedPs = mergeSimpleMap(localPs, cloudState.ps);
       const mergedF1 = mergeSimpleMap(localF1, cloudState.f1);
       const mergedReloc = mergeSimpleMap(localReloc, cloudState.reloc);
+      const localPlano = typeof getPlanoAlmacenOverridesMap === 'function' ? getPlanoAlmacenOverridesMap() : {};
+      const mergedPlano = mergeSimpleMap(localPlano, cloudState.plano);
 
       if (changedLocal) {
         saveFase2BoxesMap(mergedF2, { skipCloudSync: true });
@@ -3899,6 +3923,7 @@
         saveFase1StatusMap(mergedF1, { skipCloudSync: true });
         if (typeof saveProjectPseudonymsMap === 'function') saveProjectPseudonymsMap(mergedPs, { skipCloudSync: true });
         try { localStorage.setItem('fdm_archive_relocation_v1', JSON.stringify(mergedReloc)); } catch (e) {}
+        if (typeof savePlanoAlmacenOverridesMap === 'function') savePlanoAlmacenOverridesMap(mergedPlano, { skipCloudSync: true });
       }
 
       if (!needsCloudPush && cloudState.updatedAt) {
@@ -11883,6 +11908,990 @@
       setTimeout(() => win.print(), 350);
     }
 
+    // =========================================================================
+    // PLANO ARQUITECTÓNICO DE DISTRIBUCIÓN CRONOLÓGICA (ALMACÉN-TECHO) + CARTELES A4 BOND DE AÑOS
+    // =========================================================================
+    const PLANO_ALMACEN_OVERRIDES_KEY = 'fdm_plano_almacen_overrides_v1';
+    const PLANO_ALMACEN_PREFS_KEY = 'fdm_plano_almacen_prefs_v1';
+    let selectedPlanoColNum = null;
+
+    const PLANO_YEAR_PALETTE = {
+      '2021_CULM': { yearText: '2021', subText: 'INICIO 2021 • CULM. 2022–2023', codePrefix: 'F21 / A21', stroke: '#6D28D9', fill: '#EDE9FE', dark: '#4C1D95', badge: '#7C3AED' },
+      '2022':      { yearText: '2022', subText: 'OBRAS INICIADAS EN EL AÑO 2022', codePrefix: 'F22 / A22', stroke: '#1D4ED8', fill: '#DBEAFE', dark: '#1E3A8A', badge: '#2563EB' },
+      '2023':      { yearText: '2023', subText: 'OBRAS INICIADAS EN EL AÑO 2023', codePrefix: 'F23 / A23', stroke: '#0F766E', fill: '#CCFBF1', dark: '#134E4A', badge: '#0D9488' },
+      '2024':      { yearText: '2024', subText: 'OBRAS INICIADAS EN EL AÑO 2024', codePrefix: 'F24 / A24', stroke: '#B45309', fill: '#FEF3C7', dark: '#78350F', badge: '#D97706' },
+      '2025':      { yearText: '2025', subText: 'OBRAS INICIADAS EN EL AÑO 2025', codePrefix: 'F25 / A25', stroke: '#B91C1C', fill: '#FEE2E2', dark: '#7F1D1D', badge: '#DC2626' }
+    };
+
+    function getPlanoAlmacenOverridesMap() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(PLANO_ALMACEN_OVERRIDES_KEY) || '{}');
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) { return {}; }
+    }
+
+    function savePlanoAlmacenOverridesMap(map, opts) {
+      try {
+        localStorage.setItem(PLANO_ALMACEN_OVERRIDES_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+      if (!(opts && opts.skipCloudSync)) {
+        if (typeof markCloudCabinetDirty === 'function') markCloudCabinetDirty();
+        if (typeof scheduleCloudCabinetSync === 'function') scheduleCloudCabinetSync(!!(opts && opts.immediate));
+      }
+    }
+
+    function getPlanoAlmacenPrefs() {
+      const def = { mode: 'CRONO_27', signOrient: 'landscape', signClean: false, boxesPerCol: 0 };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(PLANO_ALMACEN_PREFS_KEY) || '{}');
+        return Object.assign(def, (parsed && typeof parsed === 'object') ? parsed : {});
+      } catch (e) { return def; }
+    }
+
+    function savePlanoAlmacenPrefs(patch) {
+      const next = Object.assign(getPlanoAlmacenPrefs(), patch || {});
+      try { localStorage.setItem(PLANO_ALMACEN_PREFS_KEY, JSON.stringify(next)); } catch (e) {}
+      return next;
+    }
+
+    function formatShortMonthYear(p) {
+      if (!p) return '';
+      const iso = (() => {
+        if (p.fecha_inicio_sort && p.fecha_inicio_sort !== '9999-99-99') return String(p.fecha_inicio_sort);
+        const s = String(p.fecha_inicio || '');
+        const mNum = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
+        if (mNum) return `${mNum[3]}-${mNum[2].padStart(2, '0')}-${mNum[1].padStart(2, '0')}`;
+        const months = { enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06', julio: '07', agosto: '08', setiembre: '09', septiembre: '09', octubre: '10', noviembre: '11', diciembre: '12' };
+        const mTxt = s.toLowerCase().match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+(?:de|del)\s+(20\d{2})/);
+        if (mTxt && months[mTxt[2]]) return `${mTxt[3]}-${months[mTxt[2]]}-${mTxt[1].padStart(2, '0')}`;
+        return '';
+      })();
+      if (!iso) return '';
+      const parts = iso.split('-');
+      if (parts.length < 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0].slice(2)}`;
+    }
+
+    function getChronologicalTdrWorksForPlano() {
+      const tdr = (projectsData || []).filter(p => isProjectInTdr2022_2025(p)).sort(compareProjectsArchiveOrder);
+      return tdr.map((p, idx) => {
+        const blkKey = getProjectArchiveBlockKey(p) || '2022';
+        const boxes = typeof getProjectPhysicalBoxesList === 'function'
+          ? getProjectPhysicalBoxesList(p.id, { includeSueltoFallback: false })
+          : [];
+        const pseudo = (typeof getProjectPseudonym === 'function' ? getProjectPseudonym(p.id) : '')
+          || (typeof suggestProjectPseudonym === 'function' ? suggestProjectPseudonym(p.desc) : '')
+          || String(p.desc || '').slice(0, 34).toUpperCase();
+        return {
+          seq: idx + 1,
+          id: p.id,
+          project: p,
+          blkKey,
+          yearText: (PLANO_YEAR_PALETTE[blkKey] || PLANO_YEAR_PALETTE['2022']).yearText,
+          iniShort: formatShortMonthYear(p),
+          iniFull: hasValidStart(p) ? formatCompactDate(p.fecha_inicio) : '—',
+          pseudo,
+          boxCount: boxes.length,
+          boxCodes: boxes.map(b => b.cod)
+        };
+      });
+    }
+
+    function buildPlano27ColumnsModel(modeOverride) {
+      const prefs = getPlanoAlmacenPrefs();
+      const mode = modeOverride || prefs.mode || 'CRONO_27';
+      const works = getChronologicalTdrWorksForPlano();
+      const overrides = getPlanoAlmacenOverridesMap();
+      const cols = [];
+
+      function getTramoMeta(colNum) {
+        if (colNum <= 12) return { tramo: 'SUR', tramoLabel: 'Isla Central — Hilera Sur (Der ➔ Izq)', flowArrow: '⬅' };
+        if (colNum <= 24) return { tramo: 'NORTE', tramoLabel: 'Isla Central — Hilera Norte (Izq ➔ Der)', flowArrow: '➡' };
+        return { tramo: 'ESTE', tramoLabel: 'Módulo Vertical Este (Frente a Tanques)', flowArrow: '⬇' };
+      }
+
+      if (mode === 'BOSQUEJO_ZONA') {
+        // Proporción exacta del bosquejo físico:
+        // Sur (12 col, Der->Izq): C01..C03 = 2021 (3), C04..C08 = 2022 (5), C09..C12 = 2023 (4)
+        // Norte (12 col, Izq->Der): C13..C18 = 2023 (6), C19..C24 = 2024 (6)
+        // Este Vertical (3 col): C25..C26 = 2024 (2), C27 = 2025 (1)
+        const zoneSlots = [
+          '2021_CULM', '2021_CULM', '2021_CULM',
+          '2022', '2022', '2022', '2022', '2022',
+          '2023', '2023', '2023', '2023',
+          '2023', '2023', '2023', '2023', '2023', '2023',
+          '2024', '2024', '2024', '2024', '2024', '2024',
+          '2024', '2024', '2025'
+        ];
+        const byBlk = {};
+        ARCHIVE_BLOCK_ORDER.forEach(k => { byBlk[k] = works.filter(w => w.blkKey === k); });
+        const slotIndicesByBlk = {};
+        zoneSlots.forEach((bk, idx) => {
+          if (!slotIndicesByBlk[bk]) slotIndicesByBlk[bk] = [];
+          slotIndicesByBlk[bk].push(idx);
+        });
+        const assignedWorks = Array.from({ length: 27 }, () => []);
+        ARCHIVE_BLOCK_ORDER.forEach(bk => {
+          const wList = byBlk[bk] || [];
+          const sIdxs = slotIndicesByBlk[bk] || [];
+          if (!sIdxs.length) return;
+          wList.forEach((w, wi) => {
+            const targetPos = Math.min(sIdxs.length - 1, Math.floor((wi * sIdxs.length) / Math.max(1, wList.length)));
+            assignedWorks[sIdxs[targetPos]].push(w);
+          });
+        });
+        for (let i = 0; i < 27; i++) {
+          const colNum = i + 1;
+          const bk = zoneSlots[i];
+          const wArr = assignedWorks[i];
+          const pal = PLANO_YEAR_PALETTE[bk] || PLANO_YEAR_PALETTE['2022'];
+          const idsTxt = wArr.length ? wArr.map(w => `#${w.id}`).join(',') : pal.yearText;
+          const boxesSum = wArr.reduce((s, w) => s + (w.boxCount || 0), 0);
+          cols.push(Object.assign({
+            colNum,
+            colCode: `C-${String(colNum).padStart(2, '0')}`,
+            blkKey: bk,
+            yearText: pal.yearText,
+            topLine: idsTxt,
+            subLine: wArr.length === 1 ? (wArr[0].iniShort || pal.yearText) : (wArr.length > 1 ? `${wArr.length} obras` : `Zona ${pal.yearText}`),
+            detailTitle: wArr.length ? wArr.map(w => `Obra #${w.id} (${w.iniFull}): ${w.pseudo}`).join(' | ') : `Columna reservada Bloque ${pal.yearText}`,
+            works: wArr,
+            boxCount: boxesSum
+          }, getTramoMeta(colNum)));
+        }
+      } else if (mode === 'CAJAS_APILADAS') {
+        // Agrupa las cajas físicas reales en orden cronológico estricto a lo largo de las 27 columnas
+        const units = [];
+        works.forEach(w => {
+          if (w.boxCodes && w.boxCodes.length > 0) {
+            w.boxCodes.forEach(bc => units.push({ work: w, boxCode: bc, isRealBox: true }));
+          } else {
+            units.push({ work: w, boxCode: `OBRA-${w.id}`, isRealBox: false });
+          }
+        });
+        const perCol = prefs.boxesPerCol > 0 ? prefs.boxesPerCol : Math.max(1, Math.ceil(units.length / 27));
+        for (let i = 0; i < 27; i++) {
+          const colNum = i + 1;
+          const slice = units.slice(i * perCol, (i + 1) * perCol);
+          const firstW = slice[0] ? slice[0].work : works[Math.min(works.length - 1, i)];
+          const bk = firstW ? firstW.blkKey : '2025';
+          const pal = PLANO_YEAR_PALETTE[bk] || PLANO_YEAR_PALETTE['2022'];
+          const uniqIds = Array.from(new Set(slice.map(u => u.work.id)));
+          const realBoxes = slice.filter(u => u.isRealBox).length;
+          cols.push(Object.assign({
+            colNum,
+            colCode: `C-${String(colNum).padStart(2, '0')}`,
+            blkKey: bk,
+            yearText: pal.yearText,
+            topLine: uniqIds.length ? uniqIds.map(id => `#${id}`).join(',') : '—',
+            subLine: realBoxes > 0 ? `${realBoxes} cj.` : (slice.length ? `${slice.length} ob.` : 'Libre'),
+            detailTitle: slice.length
+              ? slice.map(u => `${u.boxCode} (#${u.work.id} • ${u.work.iniFull})`).join(' | ')
+              : 'Columna disponible para expansión',
+            works: uniqIds.map(id => works.find(w => w.id === id)).filter(Boolean),
+            boxCount: realBoxes
+          }, getTramoMeta(colNum)));
+        }
+      } else {
+        // Modo por defecto CRONO_27: 27 Obras TDR ordenadas cronológicamente por Año y Fecha de Inicio = 27 Columnas C-01..C-27
+        for (let i = 0; i < 27; i++) {
+          const colNum = i + 1;
+          const w = works[i] || null;
+          const bk = w ? w.blkKey : '2025';
+          const pal = PLANO_YEAR_PALETTE[bk] || PLANO_YEAR_PALETTE['2022'];
+          cols.push(Object.assign({
+            colNum,
+            colCode: `C-${String(colNum).padStart(2, '0')}`,
+            blkKey: bk,
+            yearText: pal.yearText,
+            topLine: w ? `#${w.id}` : '—',
+            subLine: w ? (w.boxCount > 0 ? `${w.boxCount} cj` : (w.iniShort ? w.iniShort.slice(3) : pal.yearText)) : '—',
+            detailTitle: w ? `Obra #${w.id} (${w.iniFull}) • ${w.pseudo}${w.boxCount ? ' • ' + w.boxCount + ' caja(s)' : ''}` : 'Disponible',
+            works: w ? [w] : [],
+            boxCount: w ? w.boxCount : 0
+          }, getTramoMeta(colNum)));
+        }
+      }
+
+      // Aplicar ajustes manuales por columna si el usuario personalizó alguna
+      cols.forEach(c => {
+        const ov = overrides[String(c.colNum)];
+        if (ov && typeof ov === 'object') {
+          if (ov.blkKey && PLANO_YEAR_PALETTE[ov.blkKey]) {
+            c.blkKey = ov.blkKey;
+            c.yearText = PLANO_YEAR_PALETTE[ov.blkKey].yearText;
+          }
+          if (ov.topLine) c.topLine = String(ov.topLine).trim();
+          if (ov.subLine) c.subLine = String(ov.subLine).trim();
+          if (ov.note) c.detailTitle = String(ov.note).trim();
+          if (ov.boxCount !== undefined && ov.boxCount !== '') c.boxCount = Number(ov.boxCount) || 0;
+          c.hasOverride = true;
+        }
+      });
+
+      return { mode, cols, works };
+    }
+
+    function computeContiguousYearRuns(items) {
+      const runs = [];
+      items.forEach((it, idx) => {
+        const prev = runs[runs.length - 1];
+        if (prev && prev.blkKey === it.blkKey) {
+          prev.endIdx = idx;
+          prev.items.push(it);
+        } else {
+          runs.push({ blkKey: it.blkKey, yearText: it.yearText, startIdx: idx, endIdx: idx, items: [it] });
+        }
+      });
+      return runs;
+    }
+
+    function buildPlanoAlmacenSvgHtml(model, opts) {
+      const interactive = !!(opts && opts.interactive);
+      const cols = model.cols;
+
+      // Hilera Sur (12 columnas): en pantalla de izquierda (x=412, C-12) a derecha (x=884, C-01)
+      // Porque el orden cronológico inicia en el extremo derecho inferior (2021 -> 2022 -> 2023) tal como en el bosquejo
+      const colW = 39.5;
+      const colGap = 3.3;
+      const startX = 411;
+
+      const southLeftToRight = [];
+      for (let pos = 0; pos < 12; pos++) {
+        const c = cols[11 - pos]; // pos 0 (izq) = C-12, pos 11 (der) = C-01
+        southLeftToRight.push(Object.assign({}, c, { x: startX + pos * (colW + colGap), y: 300, w: colW, h: 35 }));
+      }
+
+      // Hilera Norte (12 columnas): de izquierda (x=411, C-13) a derecha (x=883, C-24)
+      const northLeftToRight = [];
+      for (let pos = 0; pos < 12; pos++) {
+        const c = cols[12 + pos];
+        northLeftToRight.push(Object.assign({}, c, { x: startX + pos * (colW + colGap), y: 243, w: colW, h: 35 }));
+      }
+
+      // Módulo Vertical Este (3 columnas frente a los tanques): de arriba a abajo C-25, C-26, C-27
+      const eastTopToBottom = [];
+      for (let pos = 0; pos < 3; pos++) {
+        const c = cols[24 + pos];
+        eastTopToBottom.push(Object.assign({}, c, { x: 974, y: 153 + pos * 40, w: 30, h: 35 }));
+      }
+
+      function renderColRect(c, isEast) {
+        const pal = PLANO_YEAR_PALETTE[c.blkKey] || PLANO_YEAR_PALETTE['2022'];
+        const isSel = interactive && selectedPlanoColNum === c.colNum;
+        const clickAttr = interactive ? ` class="plano-col-node" onclick="selectPlanoColumn(${c.colNum})"` : '';
+        const strokeW = isSel ? 3.2 : 2.1;
+        const strokeCol = isSel ? '#0F172A' : pal.stroke;
+        const cx = c.x + c.w / 2;
+        if (isEast) {
+          return `
+            <g${clickAttr}>
+              <title>${escapeHtmlAttr(c.colCode + ' [' + c.yearText + '] — ' + c.detailTitle)}</title>
+              <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${c.w}" height="${c.h}" rx="3" fill="${pal.fill}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
+              <text x="${cx.toFixed(1)}" y="${(c.y + 11.5).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="900" fill="${pal.dark}" font-family="monospace">${escapeHtmlAttr(c.colCode.replace('-', ''))}</text>
+              <text x="${cx.toFixed(1)}" y="${(c.y + 22.5).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="900" fill="#0F172A" font-family="Arial,sans-serif">${escapeHtmlAttr(c.topLine.slice(0, 6))}</text>
+              <text x="${cx.toFixed(1)}" y="${(c.y + 31.5).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" fill="${pal.stroke}" font-family="Arial,sans-serif">${escapeHtmlAttr(c.yearText)}</text>
+            </g>`;
+        }
+        return `
+          <g${clickAttr}>
+            <title>${escapeHtmlAttr(c.colCode + ' [' + c.yearText + '] — ' + c.detailTitle)}</title>
+            <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${c.w}" height="${c.h}" rx="3" fill="${pal.fill}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
+            <rect x="${(c.x + 2).toFixed(1)}" y="${(c.y + 2).toFixed(1)}" width="${(c.w - 4).toFixed(1)}" height="9.5" rx="1.5" fill="${pal.badge}"/>
+            <text x="${cx.toFixed(1)}" y="${(c.y + 9.3).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="900" fill="#FFFFFF" font-family="monospace">${escapeHtmlAttr(c.colCode)}</text>
+            <text x="${cx.toFixed(1)}" y="${(c.y + 21.5).toFixed(1)}" text-anchor="middle" font-size="8.6" font-weight="900" fill="#0F172A" font-family="Arial,sans-serif">${escapeHtmlAttr(c.topLine.slice(0, 7))}</text>
+            <text x="${cx.toFixed(1)}" y="${(c.y + 31.2).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" fill="${pal.dark}" font-family="Arial,sans-serif">${escapeHtmlAttr(c.subLine.slice(0, 8))}</text>
+          </g>`;
+      }
+
+      // Corchetes dinámicos de Años — Hilera Norte (arriba de la isla central)
+      const northRuns = computeContiguousYearRuns(northLeftToRight);
+      const northBracketsSvg = northRuns.map(run => {
+        const pal = PLANO_YEAR_PALETTE[run.blkKey] || PLANO_YEAR_PALETTE['2022'];
+        const x1 = run.items[0].x + 2;
+        const x2 = run.items[run.items.length - 1].x + run.items[run.items.length - 1].w - 2;
+        const mid = (x1 + x2) / 2;
+        const pillW = Math.min(Math.max(54, x2 - x1 - 4), 108);
+        return `
+          <g>
+            <path d="M ${x1.toFixed(1)} 232 L ${x1.toFixed(1)} 223 L ${x2.toFixed(1)} 223 L ${x2.toFixed(1)} 232" fill="none" stroke="${pal.stroke}" stroke-width="2.2"/>
+            <rect x="${(mid - pillW / 2).toFixed(1)}" y="199" width="${pillW.toFixed(1)}" height="21" rx="5" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="2"/>
+            <text x="${mid.toFixed(1)}" y="213.8" text-anchor="middle" font-size="13" font-weight="900" fill="${pal.dark}" font-family="Arial,sans-serif">${escapeHtmlAttr(pal.yearText)}</text>
+          </g>`;
+      }).join('');
+
+      // Corchetes dinámicos de Años — Hilera Sur (debajo de la isla central)
+      const southRuns = computeContiguousYearRuns(southLeftToRight);
+      const southBracketsSvg = southRuns.map(run => {
+        const pal = PLANO_YEAR_PALETTE[run.blkKey] || PLANO_YEAR_PALETTE['2022'];
+        const x1 = run.items[0].x + 2;
+        const x2 = run.items[run.items.length - 1].x + run.items[run.items.length - 1].w - 2;
+        const mid = (x1 + x2) / 2;
+        const pillW = Math.min(Math.max(54, x2 - x1 - 4), 108);
+        return `
+          <g>
+            <path d="M ${x1.toFixed(1)} 346 L ${x1.toFixed(1)} 355 L ${x2.toFixed(1)} 355 L ${x2.toFixed(1)} 346" fill="none" stroke="${pal.stroke}" stroke-width="2.2"/>
+            <rect x="${(mid - pillW / 2).toFixed(1)}" y="359" width="${pillW.toFixed(1)}" height="21" rx="5" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="2"/>
+            <text x="${mid.toFixed(1)}" y="373.8" text-anchor="middle" font-size="13" font-weight="900" fill="${pal.dark}" font-family="Arial,sans-serif">${escapeHtmlAttr(pal.yearText)}</text>
+          </g>`;
+      }).join('');
+
+      // Corchetes dinámicos de Años — Módulo Vertical Este (rotado a la izquierda del estante vertical)
+      const eastRuns = computeContiguousYearRuns(eastTopToBottom);
+      const eastLabelsText = Array.from(new Set(eastRuns.map(r => r.yearText))).join(' / ');
+      const eastPrimaryPal = PLANO_YEAR_PALETTE[eastRuns[0]?.blkKey] || PLANO_YEAR_PALETTE['2024'];
+      const eastY1 = eastTopToBottom[0].y + 2;
+      const eastY2 = eastTopToBottom[eastTopToBottom.length - 1].y + eastTopToBottom[eastTopToBottom.length - 1].h - 2;
+      const eastMidY = (eastY1 + eastY2) / 2;
+
+      return `
+        <svg viewBox="0 0 1180 545" width="100%" style="display:block; max-width:100%; height:auto; background:#FFFFFF;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="cadGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F1F5F9" stroke-width="1"/>
+            </pattern>
+            <pattern id="wallHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#94A3B8" stroke-width="1.4"/>
+            </pattern>
+            <marker id="arrowFlow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0369A1"/>
+            </marker>
+          </defs>
+
+          <!-- Ejes Técnicos CAD -->
+          <g font-family="monospace" font-size="9.5" font-weight="800" fill="#475569">
+            <circle cx="44" cy="14" r="9" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/><text x="44" y="17.5" text-anchor="middle">1</text>
+            <circle cx="308" cy="14" r="9" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/><text x="308" y="17.5" text-anchor="middle">2</text>
+            <circle cx="404" cy="14" r="9" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/><text x="404" y="17.5" text-anchor="middle">3</text>
+            <circle cx="932" cy="14" r="9" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/><text x="932" y="17.5" text-anchor="middle">4</text>
+            <circle cx="1142" cy="14" r="9" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/><text x="1142" y="17.5" text-anchor="middle">5</text>
+
+            <circle cx="15" cy="40" r="9" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/><text x="15" y="43.5" text-anchor="middle">A</text>
+            <circle cx="15" cy="288" r="9" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/><text x="15" y="291.5" text-anchor="middle">B</text>
+            <circle cx="15" cy="518" r="9" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/><text x="15" y="521.5" text-anchor="middle">C</text>
+          </g>
+
+          <!-- Muro Perimetral Doble Línea CAD (ALMACÉN-TECHO) -->
+          <rect x="34" y="30" width="1116" height="496" fill="url(#wallHatch)" stroke="#0F172A" stroke-width="3"/>
+          <rect x="44" y="40" width="1096" height="476" fill="url(#cadGrid)" stroke="#0F172A" stroke-width="2.2"/>
+
+          <!-- Rosa / Norte Referencial -->
+          <g transform="translate(1104, 72)">
+            <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
+            <polygon points="0,-13 5,5 0,1 -5,5" fill="#0F172A"/>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="900" fill="#0F172A">N</text>
+          </g>
+
+          <!-- ESQUINA SUPERIOR IZQUIERDA: ESCALERA EN "L" + TRAGALUZ -->
+          <g>
+            <!-- Descanso Esquina -->
+            <rect x="44" y="40" width="98" height="78" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.6"/>
+            <text x="93" y="76" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="900" fill="#7F1D1D" letter-spacing="0.5">ESCALERA</text>
+            <text x="93" y="90" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="800" fill="#475569">(ACCESO TECHO)</text>
+
+            <!-- 3 Peldaños Verticales (Izquierda) -->
+            <rect x="44" y="118" width="98" height="28" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.3"/>
+            <rect x="44" y="146" width="98" height="28" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.3"/>
+            <rect x="44" y="174" width="98" height="28" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.3"/>
+            <line x1="93" y1="196" x2="93" y2="124" stroke="#7F1D1D" stroke-width="1.8" marker-end="url(#arrowFlow)"/>
+
+            <!-- 5 Peldaños Horizontales (Arriba) -->
+            <rect x="142" y="40" width="33" height="78" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.3"/>
+            <rect x="175" y="40" width="33" height="78" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.3"/>
+            <rect x="208" y="40" width="33" height="78" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.3"/>
+            <rect x="241" y="40" width="33" height="78" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.3"/>
+            <rect x="274" y="40" width="34" height="78" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.3"/>
+            <line x1="150" y1="79" x2="298" y2="79" stroke="#7F1D1D" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+            <!-- TRAGALUZ -->
+            <rect x="142" y="118" width="166" height="84" fill="#F0F9FF" stroke="#0F172A" stroke-width="2.6"/>
+            <line x1="142" y1="118" x2="308" y2="202" stroke="#93C5FD" stroke-width="1.3" stroke-dasharray="5,4"/>
+            <line x1="308" y1="118" x2="142" y2="202" stroke="#93C5FD" stroke-width="1.3" stroke-dasharray="5,4"/>
+            <rect x="184" y="147" width="82" height="26" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#BAE6FD" stroke-width="1"/>
+            <text x="225" y="162" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="900" fill="#7F1D1D" letter-spacing="0.5">TRAGALUZ</text>
+            <text x="225" y="170.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.3" font-weight="700" fill="#0369A1">VACÍO / ILUMINACIÓN</text>
+          </g>
+
+          <!-- SECTOR IZQUIERDO: 2 MÓDULOS GRISES + LAVADERO -->
+          <g>
+            <rect x="144" y="220" width="136" height="66" rx="16" fill="#94A3B8" fill-opacity="0.78" stroke="#475569" stroke-width="2"/>
+            <text x="212" y="256" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="800" fill="#1E293B">MOBILIARIO / MESA 1</text>
+
+            <rect x="155" y="326" width="114" height="78" rx="16" fill="#94A3B8" fill-opacity="0.78" stroke="#475569" stroke-width="2"/>
+            <text x="212" y="368" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="800" fill="#1E293B">MOBILIARIO / MESA 2</text>
+
+            <!-- LAVADERO -->
+            <text x="128" y="452" font-family="Arial,sans-serif" font-size="9.5" font-weight="900" fill="#7F1D1D" letter-spacing="0.4">LAVADERO</text>
+            <rect x="120" y="458" width="152" height="48" rx="14" fill="#FFF1F2" stroke="#7F1D1D" stroke-width="3"/>
+            <rect x="198" y="466" width="64" height="32" rx="8" fill="#FFFFFF" stroke="#7F1D1D" stroke-width="2.4"/>
+            <circle cx="230" cy="482" r="3.5" fill="none" stroke="#7F1D1D" stroke-width="1.6"/>
+            <line x1="158" y1="468" x2="158" y2="496" stroke="#FDA4AF" stroke-width="1.2"/>
+            <line x1="172" y1="468" x2="172" y2="496" stroke="#FDA4AF" stroke-width="1.2"/>
+            <line x1="186" y1="468" x2="186" y2="496" stroke="#FDA4AF" stroke-width="1.2"/>
+          </g>
+
+          <!-- SECTOR SUPERIOR CENTRAL (BLOQUE GRIS + REPISA BORDE MORADO) E INFERIOR -->
+          <g>
+            <rect x="402" y="40" width="546" height="96" fill="#94A3B8" fill-opacity="0.82" stroke="#475569" stroke-width="2"/>
+            <text x="675" y="92" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="800" fill="#1E293B" letter-spacing="0.8">ZONA SUPERIOR ADOSADA / ALMACENAJE AUXILIAR</text>
+
+            <rect x="404" y="138" width="542" height="24" fill="#FAF5FF" stroke="#9333EA" stroke-width="2.8"/>
+            <text x="675" y="153.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.2" font-weight="900" fill="#6B21A8" letter-spacing="0.5">ESTANTERÍA / REPISA LINEAL NORTE</text>
+
+            <rect x="404" y="424" width="542" height="22" fill="#94A3B8" fill-opacity="0.85" stroke="#64748B" stroke-width="1.8"/>
+            <text x="675" y="438.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="800" fill="#1E293B" letter-spacing="0.5">MÓDULO / ZÓCALO LINEAL SUR</text>
+          </g>
+
+          <!-- SECTOR DERECHO: PLATAFORMA CON 2 TANQUES DE AGUA CIRCULARES -->
+          <g>
+            <rect x="1028" y="128" width="98" height="196" rx="24" fill="#FFF1F2" stroke="#7F1D1D" stroke-width="3.2"/>
+            <circle cx="1077" cy="180" r="38" fill="#FFFFFF" stroke="#7F1D1D" stroke-width="2.8"/>
+            <circle cx="1077" cy="180" r="10" fill="#FFE4E6" stroke="#7F1D1D" stroke-width="1.4"/>
+            <text x="1077" y="183" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="900" fill="#7F1D1D">TQ-1</text>
+
+            <circle cx="1077" cy="270" r="38" fill="#FFFFFF" stroke="#7F1D1D" stroke-width="2.8"/>
+            <circle cx="1077" cy="270" r="10" fill="#FFE4E6" stroke="#7F1D1D" stroke-width="1.4"/>
+            <text x="1077" y="273" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="900" fill="#7F1D1D">TQ-2</text>
+
+            <text x="1077" y="340" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="900" fill="#7F1D1D">TANQUES DE AGUA</text>
+          </g>
+
+          <!-- CORCHETES CRONOLÓGICOS DE AÑO (NORTE Y SUR) -->
+          ${northBracketsSvg}
+          ${southBracketsSvg}
+
+          <!-- FLECHAS DE RECORRIDO CRONOLÓGICO -->
+          <g>
+            <!-- Inicio C-01 abajo a la derecha (Der -> Izq) -->
+            <line x1="918" y1="396" x2="424" y2="396" stroke="#0369A1" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrowFlow)"/>
+            <rect x="575" y="387" width="190" height="16" rx="4" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1"/>
+            <text x="670" y="398" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.8" font-weight="900" fill="#0369A1">⬅ FLUJO SUR (C-01 ➔ C-12: 2021 A 2023)</text>
+            <rect x="875" y="385" width="54" height="17" rx="4" fill="#6D28D9"/>
+            <text x="902" y="396.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.6" font-weight="900" fill="#FFFFFF">🏁 INICIO</text>
+
+            <!-- Giro en U por el extremo izquierdo (C-12 -> C-13) -->
+            <path d="M 398 318 C 366 318, 366 260, 398 260" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrowFlow)"/>
+            <text x="363" y="287" text-anchor="end" font-family="Arial,sans-serif" font-size="7.5" font-weight="900" fill="#0F766E">GIRO</text>
+            <text x="363" y="296" text-anchor="end" font-family="Arial,sans-serif" font-size="7" font-weight="800" fill="#0369A1">C12➔C13</text>
+
+            <!-- Flujo Norte arriba (Izq -> Der: C-13 -> C-24) -->
+            <line x1="422" y1="184" x2="914" y2="184" stroke="#0369A1" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrowFlow)"/>
+            <rect x="575" y="175" width="192" height="16" rx="4" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1"/>
+            <text x="671" y="186" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.8" font-weight="900" fill="#0369A1">FLUJO NORTE (C-13 ➔ C-24: 2023 A 2024) ➡</text>
+
+            <!-- Paso de C-24 al Módulo Vertical Este (C-25..C-27) por arriba sin cruzar etiqueta -->
+            <path d="M 922 235 C 928 136, 982 132, 989 145" fill="none" stroke="#0369A1" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrowFlow)"/>
+          </g>
+
+          <!-- ISLA CENTRAL DE ARCHIVO (DOBLE HILERA ESPALDA CON ESPALDA: 12 NORTE + 12 SUR) -->
+          <g>
+            <rect x="403" y="236" width="528" height="106" rx="3" fill="#F8FAFC" stroke="#0F172A" stroke-width="3.2"/>
+            <!-- Tarima Azul Norte -->
+            <rect x="407" y="240" width="520" height="41" rx="2" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+            <!-- Separador Espalda con Espalda -->
+            <line x1="405" y1="289" x2="929" y2="289" stroke="#334155" stroke-width="2" stroke-dasharray="6,4"/>
+            <!-- Tarima Azul Sur -->
+            <rect x="407" y="297" width="520" height="41" rx="2" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+
+            ${northLeftToRight.map(c => renderColRect(c, false)).join('')}
+            ${southLeftToRight.map(c => renderColRect(c, false)).join('')}
+          </g>
+
+          <!-- MÓDULO VERTICAL ESTE (TARIMA AZUL JUNTO A TANQUES: 3 COLUMNAS C-25..C-27) -->
+          <g>
+            <rect x="970" y="148" width="38" height="125" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.8"/>
+            ${eastTopToBottom.map(c => renderColRect(c, true)).join('')}
+
+            <!-- Etiqueta Vertical Rotada de Año (igual al bosquejo) -->
+            <path d="M 966 ${eastY1.toFixed(1)} L 960 ${eastY1.toFixed(1)} L 960 ${eastY2.toFixed(1)} L 966 ${eastY2.toFixed(1)}" fill="none" stroke="${eastPrimaryPal.stroke}" stroke-width="2"/>
+            <g transform="translate(952, ${eastMidY.toFixed(1)}) rotate(-90)">
+              <rect x="-38" y="-16" width="76" height="18" rx="4" fill="${eastPrimaryPal.fill}" stroke="${eastPrimaryPal.stroke}" stroke-width="1.8"/>
+              <text x="0" y="-3.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="900" fill="${eastPrimaryPal.dark}">${escapeHtmlAttr(eastLabelsText)}</text>
+            </g>
+          </g>
+
+          <!-- Leyenda Compacta Integrada dentro del Plano (Abajo-Centro/Derecha) -->
+          <g transform="translate(340, 464)">
+            <rect x="0" y="0" width="784" height="42" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+            <text x="12" y="15" font-family="Arial,sans-serif" font-size="8.2" font-weight="900" fill="#0F172A">LEYENDA CRONOLÓGICA POR AÑO DE INICIO (COLUMNAS DE CAJAS C-01 A C-27):</text>
+            ${ARCHIVE_BLOCK_ORDER.map((bk, idx) => {
+              const pal = PLANO_YEAR_PALETTE[bk];
+              const cntCols = cols.filter(c => c.blkKey === bk).length;
+              const lx = 12 + idx * 154;
+              return `
+                <g transform="translate(${lx}, 21)">
+                  <rect x="0" y="0" width="18" height="14" rx="3" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="2"/>
+                  <text x="23" y="10.5" font-family="Arial,sans-serif" font-size="8.5" font-weight="900" fill="${pal.dark}">${escapeHtmlAttr(pal.yearText)} (${cntCols} col.)</text>
+                </g>`;
+            }).join('')}
+          </g>
+        </svg>
+      `;
+    }
+
+    function openPlanoAlmacenModal() {
+      const modal = document.getElementById('planoAlmacenModal');
+      if (!modal) return;
+      modal.classList.add('open');
+      renderPlanoAlmacenModal();
+    }
+
+    function closePlanoAlmacenModal() {
+      const modal = document.getElementById('planoAlmacenModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function setPlanoAlmacenMode(mode) {
+      savePlanoAlmacenPrefs({ mode });
+      renderPlanoAlmacenModal();
+    }
+
+    function setPlanoSignPrefs(patch) {
+      savePlanoAlmacenPrefs(patch);
+      renderPlanoAlmacenModal();
+    }
+
+    function selectPlanoColumn(colNum) {
+      selectedPlanoColNum = colNum;
+      renderPlanoAlmacenModal();
+      const ed = document.getElementById('planoColEditorBox');
+      if (ed && ed.scrollIntoView) ed.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function saveSelectedPlanoColumnOverride() {
+      if (!selectedPlanoColNum) return;
+      const bk = document.getElementById('planoEditBlk')?.value || '2022';
+      const topLine = (document.getElementById('planoEditTop')?.value || '').trim();
+      const subLine = (document.getElementById('planoEditSub')?.value || '').trim();
+      const note = (document.getElementById('planoEditNote')?.value || '').trim();
+      const map = getPlanoAlmacenOverridesMap();
+      map[String(selectedPlanoColNum)] = { blkKey: bk, topLine, subLine, note, updatedAt: new Date().toISOString() };
+      savePlanoAlmacenOverridesMap(map, { immediate: true });
+      renderPlanoAlmacenModal();
+      showToast(`✅ Columna C-${String(selectedPlanoColNum).padStart(2, '0')} actualizada en el plano`);
+    }
+
+    function clearSelectedPlanoColumnOverride() {
+      if (!selectedPlanoColNum) return;
+      const map = getPlanoAlmacenOverridesMap();
+      delete map[String(selectedPlanoColNum)];
+      savePlanoAlmacenOverridesMap(map, { immediate: true });
+      renderPlanoAlmacenModal();
+      showToast(`↩️ Columna C-${String(selectedPlanoColNum).padStart(2, '0')} restaurada al cálculo cronológico`);
+    }
+
+    function resetAllPlanoOverrides() {
+      const map = getPlanoAlmacenOverridesMap();
+      if (Object.keys(map).length === 0) {
+        showToast('No hay columnas editadas manualmente.');
+        return;
+      }
+      if (!confirm('¿Restaurar todas las columnas C-01 a C-27 al cálculo cronológico automático?')) return;
+      savePlanoAlmacenOverridesMap({}, { immediate: true });
+      selectedPlanoColNum = null;
+      renderPlanoAlmacenModal();
+      showToast('↩️ Todas las columnas restauradas al orden cronológico automático.');
+    }
+
+    function renderPlanoAlmacenModal() {
+      const prefs = getPlanoAlmacenPrefs();
+      const model = buildPlano27ColumnsModel(prefs.mode);
+
+      document.querySelectorAll('.plano-mode-btn[data-plano-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.planoMode === model.mode);
+      });
+      const selOrient = document.getElementById('planoSignOrientSelect');
+      if (selOrient) selOrient.value = prefs.signOrient || 'landscape';
+      const chkClean = document.getElementById('planoSignCleanCheck');
+      if (chkClean) chkClean.checked = !!prefs.signClean;
+
+      const svgBox = document.getElementById('planoAlmacenSvgContainer');
+      if (svgBox) svgBox.innerHTML = buildPlanoAlmacenSvgHtml(model, { interactive: true });
+
+      // Editor rápido de columna seleccionada
+      const edBox = document.getElementById('planoColEditorBox');
+      if (edBox) {
+        if (selectedPlanoColNum) {
+          const c = model.cols.find(x => x.colNum === selectedPlanoColNum);
+          if (c) {
+            edBox.style.display = 'block';
+            edBox.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                <strong style="color:#0F172A; font-size:0.82rem;">✏️ Editando Columna ${escapeHtmlAttr(c.colCode)} — ${escapeHtmlAttr(c.tramoLabel)} ${c.hasOverride ? '<span style="color:#0369A1;">(Personalizada)</span>' : ''}</strong>
+                <button type="button" class="armador-chip" onclick="selectedPlanoColNum=null; renderPlanoAlmacenModal();">✕ Cerrar editor</button>
+              </div>
+              <div style="font-size:0.74rem; color:#475569; margin-bottom:8px;">Detalle actual: <strong>${escapeHtmlAttr(c.detailTitle)}</strong></div>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; align-items:end;">
+                <div class="conf-field">
+                  <label>Año / Bloque</label>
+                  <select id="planoEditBlk" style="padding:0.42rem; border:1.5px solid #CBD5E1; border-radius:7px; font-weight:800;">
+                    ${ARCHIVE_BLOCK_ORDER.map(bk => `<option value="${bk}" ${c.blkKey === bk ? 'selected' : ''}>${PLANO_YEAR_PALETTE[bk].yearText} (${ARCHIVE_BLOCKS[bk].short})</option>`).join('')}
+                  </select>
+                </div>
+                <div class="conf-field">
+                  <label>Código / Obra en Columna</label>
+                  <input type="text" id="planoEditTop" value="${escapeHtmlAttr(c.topLine)}" placeholder="Ej: #52 o #48,#52">
+                </div>
+                <div class="conf-field">
+                  <label>Subtítulo (Cajas o Fecha)</label>
+                  <input type="text" id="planoEditSub" value="${escapeHtmlAttr(c.subLine)}" placeholder="Ej: 5 cajas o 04/22">
+                </div>
+                <div class="conf-field">
+                  <label>Nota / Rango de Cajas</label>
+                  <input type="text" id="planoEditNote" value="${escapeHtmlAttr(c.detailTitle)}" placeholder="Ej: F22-52-C1 a F22-52-C5">
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn" onclick="saveSelectedPlanoColumnOverride()" style="background:#0284C7; color:white; padding:0.45rem 0.85rem; font-size:0.76rem; font-weight:800;">💾 Guardar</button>
+                  ${c.hasOverride ? `<button type="button" class="btn" onclick="clearSelectedPlanoColumnOverride()" style="background:#E2E8F0; color:#1E293B; padding:0.45rem 0.7rem; font-size:0.75rem; font-weight:800;">↩️ Auto</button>` : ''}
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          edBox.style.display = 'none';
+        }
+      }
+
+      // Tabla cronológica de las 27 columnas debajo del plano
+      const tbody = document.getElementById('planoColumnsTbody');
+      if (tbody) {
+        tbody.innerHTML = model.cols.map(c => {
+          const pal = PLANO_YEAR_PALETTE[c.blkKey] || PLANO_YEAR_PALETTE['2022'];
+          const firstW = c.works && c.works[0];
+          return `
+            <tr onclick="selectPlanoColumn(${c.colNum})" style="cursor:pointer; ${selectedPlanoColNum === c.colNum ? 'background:#E0F2FE;' : ''}">
+              <td style="text-align:center; font-family:monospace; font-weight:900; color:#0F172A;">${escapeHtmlAttr(c.colCode)}</td>
+              <td style="text-align:center;"><span style="background:${pal.fill}; color:${pal.dark}; border:1.5px solid ${pal.stroke}; padding:2px 8px; border-radius:99px; font-weight:900; font-size:0.74rem;">${escapeHtmlAttr(pal.yearText)}</span></td>
+              <td style="font-size:0.74rem; font-weight:700; color:#334155;">${escapeHtmlAttr(c.tramoLabel)}</td>
+              <td style="text-align:center; font-weight:900; color:#1E3A8A;">${escapeHtmlAttr(c.topLine)}</td>
+              <td style="text-align:center; font-family:monospace; font-size:0.75rem;">${escapeHtmlAttr(firstW ? firstW.iniFull : c.subLine)}</td>
+              <td style="font-size:0.75rem; color:#0F172A; font-weight:600;">${escapeHtmlAttr(c.detailTitle)}</td>
+              <td style="text-align:center; font-weight:800;">${c.boxCount > 0 ? `${c.boxCount} cj.` : escapeHtmlAttr(c.subLine)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function imprimirPlanoAlmacenA4(includeInventorySheet) {
+      const prefs = getPlanoAlmacenPrefs();
+      const model = buildPlano27ColumnsModel(prefs.mode);
+      const svgHtml = buildPlanoAlmacenSvgHtml(model, { interactive: false });
+      const fechaHoy = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const modeTitle = model.mode === 'BOSQUEJO_ZONA'
+        ? 'ZONIFICACIÓN FÍSICA POR TRAMOS DE ESTANTERÍA (2021 ➔ 2025)'
+        : (model.mode === 'CAJAS_APILADAS'
+          ? 'DISTRIBUCIÓN POR CAJAS FÍSICAS APILADAS EN ORDEN CRONOLÓGICO'
+          : 'ORDEN CRONOLÓGICO POR AÑO Y FECHA DE INICIO (27 COLUMNAS C-01 A C-27)');
+
+      const tableRowsHtml = model.cols.map(c => {
+        const pal = PLANO_YEAR_PALETTE[c.blkKey] || PLANO_YEAR_PALETTE['2022'];
+        const firstW = c.works && c.works[0];
+        return `
+          <tr>
+            <td style="text-align:center;font-weight:900;font-family:monospace;">${escapeHtmlAttr(c.colCode)}</td>
+            <td style="text-align:center;font-weight:900;background:${pal.fill};color:${pal.dark};">${escapeHtmlAttr(pal.yearText)}</td>
+            <td>${escapeHtmlAttr(c.tramoLabel)}</td>
+            <td style="text-align:center;font-weight:900;">${escapeHtmlAttr(c.topLine)}</td>
+            <td style="text-align:center;white-space:nowrap;">${escapeHtmlAttr(firstW ? firstW.iniFull : '—')}</td>
+            <td>${escapeHtmlAttr(c.detailTitle)}</td>
+          </tr>`;
+      }).join('');
+
+      const secondPageHtml = includeInventorySheet ? `
+        <div class="bond-page idx-page">
+          <div style="border:2.5px solid #0F172A; padding:6px 12px; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; background:#F8FAFC;">
+            <div>
+              <div style="font-size:8pt; font-weight:900; color:#0369A1;">FONDO DE DESARROLLO DE MOQUEGUA (FDM) • O/S N° I11-00014</div>
+              <div style="font-size:12pt; font-weight:900; color:#0F172A;">ÍNDICE CRONOLÓGICO DE COLUMNAS DE CAJAS EN ALMACÉN-TECHO (C-01 A C-27)</div>
+            </div>
+            <div style="text-align:right; font-size:8pt; font-weight:800; color:#334155;">LÁMINA A-02<br>FORMATO A4 BOND</div>
+          </div>
+          <table class="idx-tbl">
+            <thead>
+              <tr>
+                <th style="width:52px;">COL.</th>
+                <th style="width:52px;">AÑO</th>
+                <th style="width:185px;">SECTOR / FRENTE EN PLANO</th>
+                <th style="width:62px;">OBRA(S)</th>
+                <th style="width:76px;">F. INICIO</th>
+                <th>DENOMINACIÓN / PSEUDÓNIMO Y CONTENIDO DE LA COLUMNA</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
+        </div>` : '';
+
+      const win = window.open('', '_blank', 'width=1220,height=860');
+      if (!win) { alert('Permite ventanas emergentes para imprimir el Plano A4 Bond.'); return; }
+      win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+        <title>Plano Distribución Almacén-Techo (A4 Bond)</title>
+        <style>
+          @page { size: A4 landscape; margin: 7mm; }
+          * { box-sizing: border-box; }
+          html, body { margin: 0; padding: 0; background: #FFFFFF; font-family: Arial, Helvetica, sans-serif; color: #0F172A; }
+          .bond-page { width: 100%; height: 194mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; break-after: page; border: 2.5px solid #0F172A; padding: 3.5mm; }
+          .bond-page.idx-page { justify-content: flex-start; gap: 2mm; }
+          .bond-page:last-child { page-break-after: auto; break-after: auto; }
+          .plan-frame { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; }
+          .plan-frame svg { width: 100%; height: 100%; max-height: 156mm; }
+          .title-block { flex: 0 0 auto; border-top: 2.5px solid #0F172A; padding-top: 2.5mm; display: grid; grid-template-columns: 1.5fr 2.2fr 1.1fr 0.7fr; gap: 0; font-size: 7.5pt; }
+          .tb-cell { border-right: 1.5px solid #0F172A; padding: 1mm 3mm; }
+          .tb-cell:last-child { border-right: none; text-align: center; }
+          .tb-k { font-size: 6.2pt; font-weight: 900; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; }
+          .tb-v { font-size: 8.5pt; font-weight: 900; color: #0F172A; margin-top: 1px; }
+          .idx-tbl { width: 100%; border-collapse: collapse; font-size: 7.1pt; }
+          .idx-tbl th { background: #0F172A; color: #FFFFFF; padding: 3.5px 5px; border: 1px solid #0F172A; text-align: left; }
+          .idx-tbl td { border: 1px solid #64748B; padding: 3.1px 6px; line-height: 1.2; }
+          @media print { .no-print { display: none !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+        </style></head><body>
+        <div class="no-print" style="padding:10px 16px; background:#0F172A; color:#FFF; display:flex; justify-content:space-between; align-items:center;">
+          <strong>🗺️ Plano Arquitectónico Almacén-Techo — Tamaño Hoja Bond A4 Horizontal</strong>
+          <button onclick="window.print()" style="background:#0284C7; color:#FFF; border:none; padding:8px 18px; border-radius:6px; font-weight:900; cursor:pointer;">🖨️ Imprimir en Hoja Bond A4</button>
+        </div>
+        <div class="bond-page">
+          <div class="plan-frame">${svgHtml}</div>
+          <div class="title-block">
+            <div class="tb-cell">
+              <div class="tb-k">Entidad / Ambiente Físico</div>
+              <div class="tb-v">FONDO DE DESARROLLO DE MOQUEGUA</div>
+              <div style="font-size:7.2pt; font-weight:800; color:#0369A1;">ARCHIVO CENTRAL — ALMACÉN TECHO</div>
+            </div>
+            <div class="tb-cell">
+              <div class="tb-k">Plano de Distribución y Trazabilidad Física (Fase 2)</div>
+              <div class="tb-v">ESQUEMA GENERAL DE COLUMNAS DE CAJAS POR AÑO Y FECHA DE INICIO</div>
+              <div style="font-size:6.9pt; font-weight:700; color:#334155;">${escapeHtmlAttr(modeTitle)}</div>
+            </div>
+            <div class="tb-cell">
+              <div class="tb-k">Servicio / Consultoría</div>
+              <div class="tb-v">O/S N° I11-00014 (TDR 2022–2025)</div>
+              <div style="font-size:7pt; font-weight:700; color:#475569;">Fecha: ${escapeHtmlAttr(fechaHoy)} • 27 Columnas</div>
+            </div>
+            <div class="tb-cell">
+              <div class="tb-k">Lámina</div>
+              <div style="font-size:14pt; font-weight:900; color:#0F172A; line-height:1.1;">A-01</div>
+              <div style="font-size:6.5pt; font-weight:800; color:#0369A1;">A4 BOND</div>
+            </div>
+          </div>
+        </div>
+        ${secondPageHtml}
+      </body></html>`);
+      win.document.close();
+      setTimeout(() => win.print(), 350);
+    }
+
+    function buildYearSignsPagesData(setMode) {
+      const prefs = getPlanoAlmacenPrefs();
+      const model = buildPlano27ColumnsModel(prefs.mode);
+      const works = model.works;
+
+      if (setMode === 'ZONAS') {
+        // Genera 1 cartel Hoja Bond A4 por cada zona de año en cada tramo del plano (Sur, Norte, Este),
+        // exactamente para pegar en cada sector marcado con años en el bosquejo
+        const southCols = [];
+        for (let pos = 0; pos < 12; pos++) southCols.push(model.cols[11 - pos]); // izq->der en plano
+        const northCols = model.cols.slice(12, 24);
+        const eastCols = model.cols.slice(24, 27);
+
+        const zones = [];
+        function extractRunWorks(run) {
+          const map = new Map();
+          (run.items || []).forEach(it => {
+            (it.works || []).forEach(w => { if (w && !map.has(w.id)) map.set(w.id, w); });
+          });
+          const arr = Array.from(map.values());
+          return arr.length ? arr : works.filter(w => w.blkKey === run.blkKey);
+        }
+        // Orden cronológico de pegado: Sur (Der->Izq), luego Norte (Izq->Der), luego Este
+        computeContiguousYearRuns(model.cols.slice(0, 12)).forEach(r => {
+          const firstC = r.items[0].colCode;
+          const lastC = r.items[r.items.length - 1].colCode;
+          zones.push({
+            blkKey: r.blkKey,
+            zoneTitle: `ISLA CENTRAL — FRENTE SUR (${firstC === lastC ? firstC : firstC + ' A ' + lastC})`,
+            flowLabel: '⬅ SENTIDO CRONOLÓGICO (DERECHA A IZQUIERDA)',
+            works: extractRunWorks(r)
+          });
+        });
+        computeContiguousYearRuns(northCols).forEach(r => {
+          const firstC = r.items[0].colCode;
+          const lastC = r.items[r.items.length - 1].colCode;
+          zones.push({
+            blkKey: r.blkKey,
+            zoneTitle: `ISLA CENTRAL — FRENTE NORTE (${firstC === lastC ? firstC : firstC + ' A ' + lastC})`,
+            flowLabel: 'SENTIDO CRONOLÓGICO (IZQUIERDA A DERECHA) ➡',
+            works: extractRunWorks(r)
+          });
+        });
+        computeContiguousYearRuns(eastCols).forEach(r => {
+          const firstC = r.items[0].colCode;
+          const lastC = r.items[r.items.length - 1].colCode;
+          zones.push({
+            blkKey: r.blkKey,
+            zoneTitle: `MÓDULO VERTICAL ESTE — JUNTO A TANQUES (${firstC === lastC ? firstC : firstC + ' A ' + lastC})`,
+            flowLabel: '⬇ CONTINUACIÓN CRONOLÓGICA EN MÓDULO VERTICAL',
+            works: extractRunWorks(r)
+          });
+        });
+        return zones;
+      }
+
+      // Modo ANIOS_5: 1 Hoja Bond A4 por cada año (2021, 2022, 2023, 2024, 2025)
+      return ARCHIVE_BLOCK_ORDER.map(bk => {
+        const matchCols = model.cols.filter(c => c.blkKey === bk);
+        const colRange = matchCols.length
+          ? `${matchCols[0].colCode} A ${matchCols[matchCols.length - 1].colCode}`
+          : ARCHIVE_BLOCKS[bk].defaultAmb;
+        return {
+          blkKey: bk,
+          zoneTitle: `ZONA DE ARCHIVO ALMACÉN-TECHO • COLUMNAS ${colRange}`,
+          flowLabel: 'ORDENADO CRONOLÓGICAMENTE POR FECHA DE INICIO',
+          works: works.filter(w => w.blkKey === bk)
+        };
+      });
+    }
+
+    function imprimirCartelesAniosHojaBond(setMode) {
+      const prefs = getPlanoAlmacenPrefs();
+      const orient = prefs.signOrient === 'portrait' ? 'portrait' : 'landscape';
+      const isLand = orient === 'landscape';
+      const cleanOnly = !!prefs.signClean;
+      const signs = buildYearSignsPagesData(setMode || 'ZONAS');
+
+      const pagesHtml = signs.map((sg, idx) => {
+        const pal = PLANO_YEAR_PALETTE[sg.blkKey] || PLANO_YEAR_PALETTE['2022'];
+        const worksChips = (!cleanOnly && sg.works && sg.works.length)
+          ? `<div class="works-strip">
+              ${sg.works.map(w => `<span class="w-pill" style="border-color:${pal.stroke}; color:${pal.dark};"><strong>#${w.id}</strong> (${escapeHtmlAttr(w.iniFull)})</span>`).join(' <span style="color:#64748B;font-weight:900;">➔</span> ')}
+            </div>`
+          : '';
+        const yearFontPt = isLand
+          ? (cleanOnly ? '205pt' : '168pt')
+          : (cleanOnly ? '155pt' : '132pt');
+
+        return `
+          <div class="year-bond-sheet" style="border-color:${pal.stroke}; background:#FFFFFF;">
+            <div class="yb-inner" style="border-color:${pal.stroke};">
+              <div class="yb-top" style="background:${pal.dark}; color:#FFFFFF;">
+                <div class="yb-entity">FONDO DE DESARROLLO DE MOQUEGUA (FDM) • ARCHIVO CENTRAL ALMACÉN-TECHO</div>
+                <div class="yb-code" style="background:${pal.fill}; color:${pal.dark};">${escapeHtmlAttr(pal.codePrefix)}</div>
+              </div>
+
+              <div class="yb-center">
+                <div class="yb-kicker" style="color:${pal.stroke};">AÑO DE INICIO DE EJECUCIÓN</div>
+                <div class="yb-year" style="font-size:${yearFontPt}; color:${pal.dark};">${escapeHtmlAttr(pal.yearText)}</div>
+                <div class="yb-sub" style="background:${pal.fill}; border-color:${pal.stroke}; color:${pal.dark};">
+                  ${escapeHtmlAttr(pal.subText)}
+                </div>
+                ${worksChips}
+              </div>
+
+              <div class="yb-bottom" style="background:${pal.fill}; border-top-color:${pal.stroke}; color:${pal.dark};">
+                <span>📍 ${escapeHtmlAttr(sg.zoneTitle)}</span>
+                <span>${escapeHtmlAttr(sg.flowLabel)}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const win = window.open('', '_blank', isLand ? 'width=1160,height=840' : 'width=860,height=1120');
+      if (!win) { alert('Permite ventanas emergentes para imprimir los Carteles de Años en Hoja Bond.'); return; }
+      win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+        <title>Carteles de Años — Hoja Bond A4 (${signs.length} hojas)</title>
+        <style>
+          @page { size: A4 ${isLand ? 'landscape' : 'portrait'}; margin: 8mm; }
+          * { box-sizing: border-box; }
+          html, body { margin: 0; padding: 0; background: #FFFFFF; font-family: Arial, Helvetica, sans-serif; }
+          .year-bond-sheet {
+            width: 100%;
+            height: ${isLand ? '192mm' : '279mm'};
+            border: 6px solid #1E3A8A;
+            border-radius: 14px;
+            padding: 3.5mm;
+            page-break-after: always;
+            break-after: page;
+            display: flex;
+          }
+          .year-bond-sheet:last-child { page-break-after: auto; break-after: auto; }
+          .yb-inner {
+            flex: 1;
+            border: 2px dashed #1E3A8A;
+            border-radius: 9px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+          }
+          .yb-top {
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+          }
+          .yb-entity { font-size: ${isLand ? '11pt' : '9.5pt'}; font-weight: 900; letter-spacing: 0.7px; }
+          .yb-code { padding: 4px 12px; border-radius: 99px; font-size: 10.5pt; font-weight: 900; font-family: monospace; white-space: nowrap; }
+          .yb-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6px 18px;
+          }
+          .yb-kicker { font-size: 12pt; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; margin-bottom: -6px; }
+          .yb-year { font-weight: 900; line-height: 0.94; letter-spacing: -4px; margin: 4px 0 8px 0; }
+          .yb-sub {
+            display: inline-block;
+            padding: 7px 24px;
+            border: 2.5px solid #1E3A8A;
+            border-radius: 99px;
+            font-size: ${isLand ? '14.5pt' : '12.5pt'};
+            font-weight: 900;
+            letter-spacing: 0.8px;
+          }
+          .works-strip {
+            margin-top: 10px;
+            max-width: 94%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            font-size: 8.8pt;
+          }
+          .w-pill {
+            background: #FFFFFF;
+            border: 1.5px solid #94A3B8;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            white-space: nowrap;
+          }
+          .yb-bottom {
+            padding: 9px 18px;
+            border-top: 2.5px solid #1E3A8A;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: ${isLand ? '10.5pt' : '9.2pt'};
+            font-weight: 900;
+          }
+          @media print { .no-print { display: none !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+        </style></head><body>
+        <div class="no-print" style="padding:10px 16px; background:#0F172A; color:#FFF; display:flex; justify-content:space-between; align-items:center;">
+          <strong>🪧 Carteles de Años Tamaño Hoja Bond A4 (${signs.length} hojas • ${isLand ? 'Horizontal' : 'Vertical'})</strong>
+          <button onclick="window.print()" style="background:#16A34A; color:#FFF; border:none; padding:8px 18px; border-radius:6px; font-weight:900; cursor:pointer;">🖨️ Imprimir ${signs.length} Hojas Bond A4</button>
+        </div>
+        ${pagesHtml}
+      </body></html>`);
+      win.document.close();
+      setTimeout(() => win.print(), 350);
+    }
+
     // Initialize
     window.addEventListener('DOMContentLoaded', loadProjects);
   </script>
@@ -12062,6 +13071,7 @@
             <button type="button" class="orient-btn active" data-rot-orient="landscape" onclick="setRotuloPrintOrientation('landscape')">📄 Horizontal</button>
             <button type="button" class="orient-btn" data-rot-orient="portrait" onclick="setRotuloPrintOrientation('portrait')">📄 Vertical</button>
           </div>
+          <button type="button" class="btn" onclick="openPlanoAlmacenModal()" style="background:#0284C7; color:#FFFFFF; font-size:0.76rem; padding:0.46rem 0.8rem; font-weight:800; border:1px solid #7DD3FC;">🗺️ Plano Almacén-Techo + Años Bond</button>
           <button type="button" class="btn" onclick="imprimirCartelesBloquesTdr()" style="background:#0EA5E9; color:#FFFFFF; font-size:0.76rem; padding:0.46rem 0.8rem; font-weight:800;">🪧 Imprimir Carteles Separadores A4</button>
           <button type="button" class="btn" onclick="imprimirHojaRutaBloque()" style="background:#F59E0B; color:#0F172A; font-size:0.76rem; padding:0.46rem 0.8rem; font-weight:800;">📋 Hoja de Ruta Bloque</button>
           <button type="button" class="btn" onclick="imprimirPanelAntesDespues()" style="background:#10B981; color:#FFFFFF; font-size:0.76rem; padding:0.46rem 0.8rem; font-weight:800;">📸 Panel Antes / Después</button>
@@ -12261,7 +13271,74 @@
             <button type="button" class="armador-chip" onclick="exportEntregableTdrExcel()" style="padding:0.44rem 0.85rem; background:#DCFCE7; border-color:#86EFAC; color:#166534; font-weight:800;">📥 Anexo 01: Excel TDR (6 Hojas)</button>
             <button type="button" class="armador-chip" onclick="imprimirFichasAuditoriaTdrDirecto()" style="padding:0.44rem 0.85rem; background:#CCFBF1; border-color:#5EEAD4; color:#0F766E; font-weight:800;">📄 Anexo 02: 27 Fichas PMO-F02 (PDF)</button>
             <button type="button" class="armador-chip" onclick="closeConformidadModal(); openArchivePlannerModal();" style="padding:0.44rem 0.85rem; background:#EDE9FE; border-color:#C4B5FD; color:#5B21B6; font-weight:800;">🏷️ Anexo 03: Rótulos A4 y Carteles por Bloques</button>
+            <button type="button" class="armador-chip" onclick="closeConformidadModal(); openPlanoAlmacenModal();" style="padding:0.44rem 0.85rem; background:#E0F2FE; border-color:#7DD3FC; color:#0369A1; font-weight:800;">🗺️ Anexo 04: Plano Almacén-Techo + Años A4</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Plano Arquitectónico de Almacén-Techo + Carteles de Años en Hoja Bond A4 -->
+  <div class="armador-modal-backdrop" id="planoAlmacenModal" onclick="if(event.target.id==='planoAlmacenModal') closePlanoAlmacenModal()">
+    <div class="armador-modal" style="max-width:1360px;">
+      <div class="armador-modal-header" style="background: linear-gradient(135deg, #0F172A, #0369A1); flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:1.12rem; font-weight:800; margin:0;">🗺️ Plano Arquitectónico de Almacén-Techo — Columnas Cronológicas y Carteles A4 Bond</h2>
+          <div style="font-size:0.77rem; color:#BAE6FD; margin-top:2px;">Recorrido cronológico por Año y Fecha de Inicio: Hilera Sur (Der ➔ Izq: 2021 ➔ 2023) • Giro Izq. • Hilera Norte (Izq ➔ Der: 2023 ➔ 2024) • Módulo Este (2024 / 2025). Haz clic en cualquier columna para editarla.</div>
+        </div>
+        <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn" onclick="imprimirPlanoAlmacenA4(false)" style="background:#0284C7; color:#FFFFFF; font-size:0.77rem; padding:0.48rem 0.85rem; font-weight:800; border:1px solid #7DD3FC;">🖨️ Imprimir Plano (1 Hoja Bond A4)</button>
+          <button type="button" class="btn" onclick="imprimirPlanoAlmacenA4(true)" style="background:#0F766E; color:#FFFFFF; font-size:0.77rem; padding:0.48rem 0.85rem; font-weight:800;">📋 Plano + Índice de Columnas (2 A4)</button>
+          <button type="button" class="btn" onclick="imprimirCartelesAniosHojaBond('ZONAS')" style="background:#F59E0B; color:#0F172A; font-size:0.78rem; padding:0.48rem 0.9rem; font-weight:900;">🪧 Carteles Años por Zona (Hoja Bond)</button>
+          <button type="button" class="btn" onclick="imprimirCartelesAniosHojaBond('ANIOS_5')" style="background:#16A34A; color:#FFFFFF; font-size:0.77rem; padding:0.48rem 0.85rem; font-weight:800;">🪧 5 Años (2021–2025 Bond)</button>
+          <button type="button" class="close-btn" onclick="closePlanoAlmacenModal()" style="position:static;">&times;</button>
+        </div>
+      </div>
+
+      <div class="audit-modal-controls" style="justify-content:space-between; gap:0.65rem;">
+        <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+          <span style="font-size:0.73rem; font-weight:800; color:#334155;">Distribución de las 27 Columnas:</span>
+          <button type="button" class="plano-mode-btn active" data-plano-mode="CRONO_27" onclick="setPlanoAlmacenMode('CRONO_27')" title="1 Columna por cada una de las 27 Obras TDR en orden estricto de año y fecha de inicio">🏗️ 27 Obras Cronológicas (1 por Col.)</button>
+          <button type="button" class="plano-mode-btn" data-plano-mode="BOSQUEJO_ZONA" onclick="setPlanoAlmacenMode('BOSQUEJO_ZONA')" title="Agrupa las obras según los tramos exactos del bosquejo físico (Sur: 2021-2023, Norte: 2023-2024, Este: 2024/2025)">📐 Tramos del Bosquejo Físico</button>
+          <button type="button" class="plano-mode-btn" data-plano-mode="CAJAS_APILADAS" onclick="setPlanoAlmacenMode('CAJAS_APILADAS')" title="Reparte automáticamente todas las cajas físicas reales registradas (Fase 2 / Censo) en las 27 columnas">📦 Por Cajas Físicas Apiladas</button>
+          <button type="button" class="armador-chip" onclick="resetAllPlanoOverrides()" title="Restaurar columnas personalizadas al cálculo automático">↩️ Reset Manual</button>
+        </div>
+        <div style="display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap;">
+          <label style="font-size:0.74rem; font-weight:800; color:#334155; display:inline-flex; align-items:center; gap:4px;">
+            Hoja Bond Años:
+            <select id="planoSignOrientSelect" onchange="setPlanoSignPrefs({ signOrient: this.value })" style="padding:0.28rem 0.5rem; border:1px solid #CBD5E1; border-radius:6px; font-size:0.74rem; font-weight:700;">
+              <option value="landscape">📄 Horizontal (A4)</option>
+              <option value="portrait">📄 Vertical (A4)</option>
+            </select>
+          </label>
+          <label style="font-size:0.74rem; font-weight:700; color:#334155; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+            <input type="checkbox" id="planoSignCleanCheck" onchange="setPlanoSignPrefs({ signClean: this.checked })">
+            Solo Año Gigante (limpio)
+          </label>
+        </div>
+      </div>
+
+      <div class="audit-modal-body" style="padding:0.85rem 1.2rem;">
+        <div class="plano-cad-wrap" id="planoAlmacenSvgContainer"></div>
+
+        <div id="planoColEditorBox" class="conf-card" style="display:none; margin-top:0.75rem; background:#F0F9FF; border-color:#7DD3FC;"></div>
+
+        <div style="margin-top:0.85rem;">
+          <div style="font-size:0.8rem; font-weight:900; color:#0F172A; margin-bottom:0.4rem;">📋 Detalle Cronológico de Columnas en Almacén-Techo (Haz clic en una fila o en el plano para personalizar una columna):</div>
+          <table class="batch-dates-table">
+            <thead>
+              <tr>
+                <th style="width:72px; text-align:center;">COLUMNA</th>
+                <th style="width:78px; text-align:center;">AÑO</th>
+                <th style="width:235px;">UBICACIÓN EN PLANO</th>
+                <th style="width:88px; text-align:center;">OBRA(S)</th>
+                <th style="width:98px; text-align:center;">FECHA INICIO</th>
+                <th>PROYECTO / PSEUDÓNIMO / CONTENIDO</th>
+                <th style="width:80px; text-align:center;">CAJAS</th>
+              </tr>
+            </thead>
+            <tbody id="planoColumnsTbody"></tbody>
+          </table>
         </div>
       </div>
     </div>
