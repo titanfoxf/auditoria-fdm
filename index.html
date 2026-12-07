@@ -1072,13 +1072,18 @@
     }
 
     function saveHojasRotuloA4Map(map, opts) {
+      let savedOk = true;
       try {
         localStorage.setItem(HOJAS_ROTULO_STORAGE_KEY, JSON.stringify(map || {}));
-      } catch (e) {}
+      } catch (e) {
+        savedOk = false;
+        console.error('Error guardando fdm_hojas_rotulo_a4 en localStorage:', e);
+      }
       if (!(opts && opts.skipCloudSync)) {
         if (typeof markCloudCabinetDirty === 'function') markCloudCabinetDirty();
         if (typeof scheduleCloudCabinetSync === 'function') scheduleCloudCabinetSync(!!(opts && opts.immediate));
       }
+      return savedOk;
     }
 
     function saveHojaRotuloA4ToLocal(obraId, cod, hojaData, opts) {
@@ -1086,7 +1091,7 @@
       const entry = { ...(hojaData || {}) };
       if (!entry.updatedAt) entry.updatedAt = new Date().toISOString();
       map[`${obraId}::${cod}`] = entry;
-      saveHojasRotuloA4Map(map, opts);
+      return saveHojasRotuloA4Map(map, opts);
     }
 
     function migrateLegacyHojasV1IfNeeded() {
@@ -3583,6 +3588,7 @@
     const CLOUD_SYNC_META_KEY = 'fdm_cloud_cabinet_sync_meta_v1';
     let cloudCabinetSyncTimer = null;
     let isCloudCabinetSyncing = false;
+    let pendingCloudCabinetResync = false;
 
     function getCloudSyncMeta() {
       try {
@@ -3905,8 +3911,14 @@
 
     async function pushCloudCabinetStateNow() {
       const gasUrl = (localStorage.getItem('fdm_gas_url') || '').trim();
-      if (!gasUrl || isCloudCabinetSyncing) return false;
+      if (!gasUrl) return false;
+      if (isCloudCabinetSyncing) {
+        pendingCloudCabinetResync = true;
+        updateCabinetSyncButtonUi('pending');
+        return false;
+      }
       isCloudCabinetSyncing = true;
+      pendingCloudCabinetResync = false;
       updateCabinetSyncButtonUi('syncing');
 
       try {
@@ -3965,6 +3977,10 @@
         return false;
       } finally {
         isCloudCabinetSyncing = false;
+        if (pendingCloudCabinetResync) {
+          pendingCloudCabinetResync = false;
+          scheduleCloudCabinetSync(true);
+        }
       }
     }
 
@@ -9342,7 +9358,7 @@
       tbody.innerHTML = activeArmadorCtx.rows.map((r, idx) => `
         <tr>
           <td style="width:54px;">
-            <input type="text" class="armador-input" style="text-align:center; font-weight:800; font-family:monospace;" value="${escapeHtmlAttr(r.num)}" oninput="activeArmadorCtx.rows[${idx}].num = this.value">
+            <input type="text" class="armador-input" id="armadorNum_${idx}" style="text-align:center; font-weight:800; font-family:monospace;" value="${escapeHtmlAttr(r.num)}" oninput="activeArmadorCtx.rows[${idx}].num = this.value">
           </td>
           <td>
             <input type="text" class="armador-input" id="armadorCont_${idx}" style="text-transform:uppercase; font-weight:700;" value="${escapeHtmlAttr(String(r.contenido || '').toUpperCase())}" placeholder="EJ: EXP. TÉCNICO / VALORIZACIONES N° 01 AL 04..." onfocus="activeArmadorCtx.activeRowIdx = ${idx}" oninput="const up = this.value.toUpperCase(); if (this.value !== up) this.value = up; activeArmadorCtx.rows[${idx}].contenido = up;">
@@ -9352,6 +9368,18 @@
           </td>
         </tr>
       `).join('');
+    }
+
+    function syncArmadorRowsFromDom() {
+      if (!activeArmadorCtx || !Array.isArray(activeArmadorCtx.rows)) return;
+      if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+      activeArmadorCtx.rows.forEach((r, idx) => {
+        if (!r) return;
+        const numInp = document.getElementById(`armadorNum_${idx}`);
+        if (numInp && typeof numInp.value === 'string') r.num = numInp.value;
+        const contInp = document.getElementById(`armadorCont_${idx}`);
+        if (contInp && typeof contInp.value === 'string') r.contenido = contInp.value.toUpperCase();
+      });
     }
 
     function addArmadorRow(initialText) {
@@ -9410,7 +9438,9 @@
       const cod = activeArmadorCtx.cod;
       if (!obraId || !cod) return;
 
-      const cleanedRows = activeArmadorCtx.rows
+      syncArmadorRowsFromDom();
+
+      const cleanedRows = (activeArmadorCtx.rows || [])
         .map((r, i) => ({
           num: String(r.num || (i + 1)).trim().padStart(2, '0'),
           contenido: String(r.contenido || '').replace(/^\d{1,2}\)\s*/, '').trim().toUpperCase(),
@@ -9426,34 +9456,77 @@
       const projTitle = (document.getElementById('armadorProyectoTitle')?.value || activeArmadorCtx.projDesc || '').trim();
       const pseudoInp = document.getElementById('armadorPseudonimoInput');
       if (pseudoInp && typeof saveProjectPseudonym === 'function') {
+        const savedPseudo = saveProjectPseudonym(obraId, pseudoInp.value, { skipCloudSync: true });
+        pseudoInp.value = savedPseudo;
+        const qPseudo = document.getElementById('quickInputPseudonimo');
+        if (qPseudo && selectedProjectId === obraId) qPseudo.value = savedPseudo;
+      }
+
+      const resumenInputEl = document.getElementById('armadorResumenCorto');
+      const resumenInputVal = resumenInputEl ? String(resumenInputEl.value || '').trim() : '';
+      const hojas = getHojasRotuloA4Map();
+      const prevHoja = hojas[`${obraId}::${cod}`] || {};
+      const finalShortSummary = (activeArmadorCtx.isCN || activeArmadorCtx.isF2)
+        ? (resumenInputEl ? resumenInputVal : String(activeArmadorCtx.shortSummary || prevHoja.shortSummary || '').trim())
+        : (prevHoja.shortSummary || '');
+      const finalEstante = activeArmadorCtx.estante || prevHoja.estante || '';
+      const finalProcedencia = Array.isArray(activeArmadorCtx.procedencia)
+        ? activeArmadorCtx.procedencia
+        : (Array.isArray(prevHoja.procedencia) ? prevHoja.procedencia : []);
+      const nowIso = new Date().toISOString();
+
+      activeArmadorCtx.projDesc = projTitle;
+      activeArmadorCtx.shortSummary = finalShortSummary;
+
+      const localOk = saveHojaRotuloA4ToLocal(obraId, cod, {
+        projDesc: projTitle,
+        amb: activeArmadorCtx.amb || prevHoja.amb || '',
+        estante: finalEstante,
+        procedencia: finalProcedencia,
+        shortSummary: finalShortSummary,
+        rowFontScale: activeArmadorCtx.rowFontScale || 'auto',
+        rows: cleanedRows,
+        updatedAt: nowIso
+      }, { skipCloudSync: true });
+
+      if (activeArmadorCtx.isF2) {
+        const f2Map = getFase2BoxesMap();
         const entry = f2Map[obraId];
         if (entry && Array.isArray(entry.boxes)) {
           const box = entry.boxes.find(b => b.codigo === cod);
           if (box) {
             box.resumen = finalShortSummary;
-            box.updatedAt = new Date().toISOString();
-            entry.updatedAt = box.updatedAt;
-            saveFase2BoxesMap(f2Map, { immediate: true });
+            box.updatedAt = nowIso;
+            entry.updatedAt = nowIso;
+            saveFase2BoxesMap(f2Map, { skipCloudSync: true });
           }
         }
+      }
+
+      if (typeof markCloudCabinetDirty === 'function') markCloudCabinetDirty();
+      if (typeof scheduleCloudCabinetSync === 'function') scheduleCloudCabinetSync(true);
+
+      if (localOk === false) {
+        showToast("⚠️ Espacio local lleno en el navegador; sincronizando Rótulo directamente con la nube.");
       }
 
       // IMPORTANTE: No tocar f.nota ni contenido_caja en CENSO_CAJAS_FOTOS, para mantener 100%
       // separada la descripción corta en "Ubicación por Ambiente y Contenido" respecto a este Rótulo A4.
       try { renderFase2EnDrawer(obraId); } catch (e) {}
-      renderCajasEnDrawer(obraId);
-      renderCajasNuevasEnDrawer(obraId);
-      reconcileStatusesFromFieldEvidence();
-      filterTable();
-      renderAnalyticsDashboard();
+      try { renderCajasEnDrawer(obraId); } catch (e) {}
+      try { renderCajasNuevasEnDrawer(obraId); } catch (e) {}
+      try { reconcileStatusesFromFieldEvidence(); } catch (e) {}
+      try { filterTable(); } catch (e) {}
+      try { renderAnalyticsDashboard(); } catch (e) {}
 
       const btn = document.getElementById('btnSaveArmadorRotulo');
       if (btn) {
-        const orig = btn.innerText;
+        if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.innerText;
         btn.innerText = '✓ Rótulo A4 Guardado';
-        setTimeout(() => { if (btn) btn.innerText = orig; }, 1600);
+        setTimeout(() => { if (btn && btn.dataset.origLabel) btn.innerText = btn.dataset.origLabel; }, 1600);
       }
-      showToast(`🏷️ Hoja de Rótulo A4 de "${cod}" guardada aparte (resumen corto intacto)`);
+      const hasGas = !!((localStorage.getItem('fdm_gas_url') || '').trim());
+      showToast(`🏷️ Rótulo A4 de "${cod}" guardado (${cleanedRows.length} fila${cleanedRows.length === 1 ? '' : 's'})${hasGas ? ' • Sincronizando Drive...' : ''}`);
     }
 
     function getProjectPhysicalBoxesList(obraId, opts) {
@@ -9788,6 +9861,7 @@
     }
 
     function imprimirHojaRotuloCaja() {
+      syncArmadorRowsFromDom();
       const projTitle = (document.getElementById('armadorProyectoTitle')?.value || activeArmadorCtx.projDesc || '').trim();
       const boxCod = (document.getElementById('armadorCodInput')?.value || activeArmadorCtx.cod || '').trim();
       const obraId = activeArmadorCtx.obraId;
