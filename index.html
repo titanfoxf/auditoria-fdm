@@ -584,8 +584,8 @@
       <p>Sistema Integral de Control Documentario y Trazabilidad Contractual (Auditoría 2022-2025)</p>
     </div>
     <div class="header-actions">
-      <div class="badge-sync delivery-only" title="Archivo Final Consolidado Fase 2 — O/S N° I11-00014">
-        🏛️ Archivo Final Fase 2 • Entregable 2022–2025
+      <div class="badge-sync delivery-only" title="Archivo Documental Consolidado (Fase 2 + Fase 1 Activa) — O/S N° I11-00014">
+        🏛️ Archivo Documental (Fase 2 + Fase 1 Activa) • 2022–2025
       </div>
       <div class="badge-sync editor-only" title="Base de Datos Procesada">
         📗 Tomos 2022-2024 (19 Tomos PMO) + Digital 2025-2026
@@ -637,8 +637,8 @@
     <!-- Controls Bar -->
     <div class="controls-card">
       <div class="scope-bar delivery-only" style="justify-content:space-between;">
-        <span style="font-size:0.8rem; font-weight:800; color:#1E3A8A;">🏛️ Archivo Final Consolidado (Fase 2) — Obras Ejecutadas y Culminadas 2022–2025 (Orden Cronológico del Informe)</span>
-        <span style="font-size:0.74rem; color:#475569; font-weight:700;">Haz clic en cualquier obra para ver su Ficha General, ubicación en el plano y contenido de cajas</span>
+        <span style="font-size:0.8rem; font-weight:800; color:#1E3A8A;">🏛️ Archivo Documental Consolidado (Fase 2 y Fase 1 en Proceso 2025) — Obras 2022–2025 (Orden Cronológico)</span>
+        <span style="font-size:0.74rem; color:#475569; font-weight:700;">Haz clic en cualquier obra para ver su Ficha General, ubicación en plano/oficina y contenido de cajas</span>
       </div>
       <div class="scope-bar editor-only">
         <span style="font-size: 0.76rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-right: 0.25rem;">Vista:</span>
@@ -6499,11 +6499,16 @@
             const hojas = typeof getHojasRotuloA4Map === 'function' ? getHojasRotuloA4Map() : {};
             const fg = typeof getFichaDatosGen === 'function' ? getFichaDatosGen(p.id) : null;
             const fgText = fg ? `${Object.values(fg.obra || {}).join(' ')} ${Object.values(fg.supervision || {}).join(' ')}` : '';
-            const boxText = boxes.map(b => {
-              const hj = hojas[`${p.id}::${b.codigo}`];
-              const rowsTxt = (hj && Array.isArray(hj.rows)) ? hj.rows.map(r => r.contenido || '').join(' ') : '';
-              return `${b.codigo || ''} ${b.amb || ''} ${b.estante || ''} ${b.resumen || ''} ${rowsTxt}`;
-            }).join(' ');
+            const f2BoxText = boxes.map(b => `${b.codigo || ''} ${b.amb || ''} ${b.estante || ''} ${b.resumen || ''}`).join(' ');
+            const prefix = `${p.id}::`;
+            const allHojasTxt = Object.keys(hojas)
+              .filter(k => k.startsWith(prefix))
+              .map(k => {
+                const hj = hojas[k];
+                const rowsTxt = (hj && Array.isArray(hj.rows)) ? hj.rows.map(r => r.contenido || '').join(' ') : '';
+                return `${k.slice(prefix.length)} ${(hj && hj.amb) || ''} ${(hj && hj.shortSummary) || ''} ${rowsTxt}`;
+              }).join(' ');
+            const boxText = `${f2BoxText} ${allHojasTxt}`;
             return `${boxText} ${fgText}`.toLowerCase();
           } catch (e) { return ''; }
         })();
@@ -6675,9 +6680,9 @@
             let f1FootHtml = '';
             if (layer.f1PendingCount > 0 && !layer.closedObra) {
               const previewPend = layer.f1PendingCodes.slice(0, 4).join(', ') + (layer.f1PendingCodes.length > 4 ? '...' : '');
-              f1FootHtml = `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:6px;padding:0.28rem 0.45rem;font-size:0.68rem;color:#92400E;font-weight:700;">⏳ Pendiente Fase 1 (${layer.f1PendingCount}): ${escapeHtmlAttr(previewPend)}</div>`;
+              f1FootHtml = `<div class="editor-only" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:6px;padding:0.28rem 0.45rem;font-size:0.68rem;color:#92400E;font-weight:700;">⏳ Pendiente Fase 1 (${layer.f1PendingCount}): ${escapeHtmlAttr(previewPend)}</div>`;
             } else if (layer.f1TotalCount > 0) {
-              f1FootHtml = `<div style="font-size:0.66rem;color:#047857;font-weight:700;padding:1px 3px;">🕰️ Historial Fase 1 intacto (${layer.f1TotalCount} unid.) • Clic para ver</div>`;
+              f1FootHtml = `<div class="editor-only" style="font-size:0.66rem;color:#047857;font-weight:700;padding:1px 3px;">🕰️ Historial Fase 1 intacto (${layer.f1TotalCount} unid.) • Clic para ver</div>`;
             }
             ubicCellHtml = `<div class="amb-breakdown-list">${f2Cards}${f1FootHtml}${microHtml}</div>`;
           } else if (f1Breakdown.hasCenso) {
@@ -6744,7 +6749,7 @@
         const hasF02Data = !!(fcEntry && (fcEntry.plz || fcEntry.ent || fcEntry.rec || fcEntry.liq || fcEntry.trf || fcEntry.fal || (fcEntry.chk && Object.keys(fcEntry.chk).length > 0)));
         const rowActionsHtml = !isMulti ? `
           <div class="row-quick-actions" onclick="event.stopPropagation()">
-            <button type="button" class="row-qbtn f2 delivery-only" onclick="openDrawer(${p.id});" title="Ver Resumen General, ubicación en plano y contenido completo de cajas Fase 2">📦 Ver Ficha y Cajas (${layer.f2Count || 0})</button>
+            <button type="button" class="row-qbtn f2 delivery-only" onclick="openDrawer(${p.id});" title="Ver Resumen General, ubicación en plano y contenido completo de cajas">${layer.f2Count > 0 ? `📦 Ver Ficha y Cajas (${layer.f2Count})` : (layer.f1TotalCount > 0 ? `🗂️ Ver Ficha y Fase 1 (${layer.f1TotalCount})` : '📦 Ver Ficha')}</button>
             <button type="button" class="row-qbtn f2 editor-only" onclick="openDrawer(${p.id}); switchDrawerTab('FASE2');" title="Abrir pestaña Archivo Final Fase 2">🏛️ Fase 2 (${layer.f2Count || 0})</button>
             <button type="button" class="row-qbtn f02 editor-only" onclick="abrirFichaCampoDeObra(${p.id})" title="Llenar o editar Ficha Campo (F02)">${hasF02Data ? '✅ Ficha F02' : '📝 Campo F02'}</button>
             <button type="button" class="row-qbtn pdf" onclick="imprimirFichaAuditoriaObra(${p.id})" title="Imprimir o guardar PDF de Ficha Auditoría PMO-F02">📄 PMO-F02</button>
@@ -13397,12 +13402,12 @@
       const searchInp = document.getElementById('searchInput');
       if (!editorOn) {
         currentScope = 'TDR_2022_2025';
-        currentLayerView = 'FASE2';
+        currentLayerView = 'SMART';
         currentSort = 'ARCHIVE_BLOCK_ASC';
         currentFilter = 'ALL';
         const sortSel = document.getElementById('sortSelect');
         if (sortSel) sortSel.value = 'ARCHIVE_BLOCK_ASC';
-        if (searchInp) searchInp.placeholder = '🔍 Buscar obra, CUI, contratista, contrato o documento dentro de cualquier caja Fase 2...';
+        if (searchInp) searchInp.placeholder = '🔍 Buscar obra, CUI, contratista, contrato o documento dentro de cualquier caja (Fase 1 y 2)...';
       } else if (opts && !opts.initial) {
         currentScope = 'CIVIL';
         currentLayerView = 'SMART';
@@ -13446,14 +13451,21 @@
 
       const sitInfo = getSituationalInfo(p);
       const fdg = typeof getFichaDatosGen === 'function' ? getFichaDatosGen(p.id) : null;
-      const boxes = (typeof getProjectPhysicalBoxesList === 'function'
+      const f2List = (typeof getProjectPhysicalBoxesList === 'function'
         ? getProjectPhysicalBoxesList(p.id, { includeSueltoFallback: false })
         : []).filter(b => b.isFase2);
+      const isShowingFase1Fallback = f2List.length === 0;
+      const boxes = isShowingFase1Fallback
+        ? (typeof getProjectPhysicalBoxesList === 'function'
+            ? getProjectPhysicalBoxesList(p.id, { forceFase1: true, includeSueltoFallback: true })
+            : [])
+        : f2List;
       const cntEl = document.getElementById('drawerCountEntregaBoxes');
       if (cntEl) cntEl.textContent = String(boxes.length);
 
       const fData = fieldPhotosMap[p.id] || { fotos: [] };
       const f2Fotos = (fData.fotos || []).filter(f => typeof isFase2Photo === 'function' && isFase2Photo(f));
+      const f1Fotos = (fData.fotos || []).filter(f => !(typeof isFase2Photo === 'function' && isFase2Photo(f)));
       const f2RawMap = new Map((typeof getFase2BoxesForObra === 'function' ? getFase2BoxesForObra(p.id) : []).map(x => [String(x.codigo || '').trim(), x]));
 
       const model = typeof buildPlano27ColumnsModel === 'function' ? buildPlano27ColumnsModel() : null;
@@ -13488,13 +13500,22 @@
       const boxesHtml = boxes.length
         ? boxes.map(b => {
             const boxCode = b.cod || b.codigo || '';
+            const isF1Box = !b.isFase2;
             const rows = (b.rows && b.rows.length) ? b.rows : [{ num: '01', contenido: boxCode }];
             const rawBox = f2RawMap.get(boxCode) || {};
-            const mergedRawFotos = [
-              ...f2Fotos.filter(f => String(f.codigo_caja || '').trim() === boxCode),
-              ...(Array.isArray(rawBox.attachedFotos) ? rawBox.attachedFotos : []),
-              ...(Array.isArray(rawBox.copiedExtFotos) ? rawBox.copiedExtFotos : [])
-            ];
+            const matchingF1Fotos = isF1Box
+              ? f1Fotos.filter(f => {
+                  const fc = String(f.codigo_caja || f.nota || 'SIN_CODIGO').trim();
+                  return fc === boxCode || (b.isSuelto && fc === 'SIN_CODIGO');
+                })
+              : [];
+            const mergedRawFotos = isF1Box
+              ? matchingF1Fotos
+              : [
+                  ...f2Fotos.filter(f => String(f.codigo_caja || '').trim() === boxCode),
+                  ...(Array.isArray(rawBox.attachedFotos) ? rawBox.attachedFotos : []),
+                  ...(Array.isArray(rawBox.copiedExtFotos) ? rawBox.copiedExtFotos : [])
+                ];
             const seenFotoKeys = new Set();
             const boxFotosRaw = mergedRawFotos.filter(f => {
               if (!f || typeof f !== 'object') return false;
@@ -13503,7 +13524,7 @@
               seenFotoKeys.add(dk);
               return true;
             });
-            const boxFotos = typeof sortFase2BoxPhotos === 'function' ? sortFase2BoxPhotos(boxFotosRaw) : boxFotosRaw;
+            const boxFotos = !isF1Box && typeof sortFase2BoxPhotos === 'function' ? sortFase2BoxPhotos(boxFotosRaw) : boxFotosRaw;
             const rowHtml = rows.map(r => {
               const hit = globalQ && String(r.contenido || '').toLowerCase().includes(globalQ.toLowerCase());
               return `<tr class="${hit ? 'ent-match-row' : ''}" data-ent-txt="${escapeHtmlAttr((r.contenido || '').toLowerCase())}">
@@ -13517,7 +13538,9 @@
                   const fidOrUrl = f.file_id || f.drive_url || '';
                   const isIt = typeof isFase2ItemPhoto === 'function' && isFase2ItemPhoto(f);
                   const nIt = typeof extractFase2ItemNum === 'function' ? extractFase2ItemNum(f) : 0;
-                  const lbl = isIt ? `IT${nIt > 0 ? String(nIt).padStart(2, '0') : fIdx + 1}` : 'Exterior';
+                  const lbl = !isF1Box
+                    ? (isIt ? `IT${nIt > 0 ? String(nIt).padStart(2, '0') : fIdx + 1}` : 'Exterior')
+                    : (f.tipo_foto ? String(f.tipo_foto).slice(0, 11) : `Foto ${fIdx + 1}`);
                   const drvHref = f.drive_url || (extractDriveFileId(fidOrUrl) ? `https://drive.google.com/file/d/${extractDriveFileId(fidOrUrl)}/view` : '');
                   const drvA = drvHref ? `<a href="${escapeHtmlAttr(drvHref)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir en Drive" style="text-decoration:none;">🔗</a>` : '';
                   return `<div class="ent-thumb-item">
@@ -13527,23 +13550,28 @@
                 }).join('')}</div>`
               : '';
             const searchBlob = `${boxCode} ${b.amb} ${b.estante || ''} ${rows.map(r => r.contenido || '').join(' ')}`.toLowerCase();
+            const cardBorder = isF1Box ? 'border-color:#FCD34D; background:#FFFBEB;' : '';
+            const badgeBg = isF1Box ? '#B45309' : '#065F46';
+            const ambColor = isF1Box ? '#92400E' : '#047857';
+            const layerBadge = isF1Box ? `<span style="margin-left:6px; font-size:0.68rem; background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; padding:1px 6px; border-radius:99px; font-weight:800;">🚧 Fase 1 (En proceso PMO)</span>` : '';
             return `
-              <div class="ent-box-card" data-ent-box-blob="${escapeHtmlAttr(searchBlob)}">
+              <div class="ent-box-card" style="${cardBorder}" data-ent-box-blob="${escapeHtmlAttr(searchBlob)}">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                   <div>
-                    <span style="background:#065F46; color:#FFFFFF; padding:2px 9px; border-radius:6px; font-family:monospace; font-weight:900; font-size:0.82rem;">📦 ${escapeHtmlAttr(boxCode)}</span>
-                    <span style="margin-left:6px; font-size:0.78rem; font-weight:800; color:#047857;">📍 ${escapeHtmlAttr(b.amb || 'ALMACÉN-TECHO')}${b.estante ? ' • ' + escapeHtmlAttr(b.estante) : ''}</span>
+                    <span style="background:${badgeBg}; color:#FFFFFF; padding:2px 9px; border-radius:6px; font-family:monospace; font-weight:900; font-size:0.82rem;">${isF1Box ? '🗂️' : '📦'} ${escapeHtmlAttr(boxCode)}</span>
+                    <span style="margin-left:6px; font-size:0.78rem; font-weight:800; color:${ambColor};">📍 ${escapeHtmlAttr(b.amb || 'OFICINA PMO')}${b.estante ? ' • ' + escapeHtmlAttr(b.estante) : ''}</span>
+                    ${layerBadge}
                   </div>
-                  <span style="font-size:0.73rem; font-weight:800; color:#065F46;">${rows.length} contenido(s) • ${boxFotos.length} foto(s)</span>
+                  <span style="font-size:0.73rem; font-weight:800; color:${badgeBg};">${rows.length} contenido(s) • ${boxFotos.length} foto(s)</span>
                 </div>
                 <table class="ent-rot-tbl">
-                  <thead><tr><th style="width:42px; text-align:center;">N°</th><th>CONTENIDO DOCUMENTAL DEL RÓTULO OFICIAL A4</th></tr></thead>
+                  <thead><tr><th style="width:42px; text-align:center; ${isF1Box ? 'background:#B45309;' : ''}">N°</th><th style="${isF1Box ? 'background:#B45309;' : ''}">${isF1Box ? 'CONTENIDO DOCUMENTAL EN OFICINA / FASE 1' : 'CONTENIDO DOCUMENTAL DEL RÓTULO OFICIAL A4'}</th></tr></thead>
                   <tbody>${rowHtml}</tbody>
                 </table>
                 ${thumbsHtml}
               </div>`;
           }).join('')
-        : `<div style="padding:0.75rem; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; color:#475569; font-size:0.8rem;">Esta obra aún no registra cajas físicas en Fase 2 dentro de Almacén-Techo.</div>`;
+        : `<div style="padding:0.75rem; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; color:#475569; font-size:0.8rem;">Esta obra aún no registra cajas físicas en Fase 2 ni en Fase 1.</div>`;
 
       container.innerHTML = `
         <div class="ent-card">
@@ -13583,7 +13611,7 @@
 
         <div class="ent-card">
           <div class="ent-card-hdr">
-            <h3>📦 Buscador y Contenido de Cajas Consolidadas — Fase 2 (${boxes.length})</h3>
+            <h3>📦 Buscador y Contenido de Cajas (${isShowingFase1Fallback ? `Fase 1 Activa en Proceso • ${boxes.length}` : `Fase 2 Consolidada • ${boxes.length}`})</h3>
             <input type="text" id="drawerEntregaBoxSearch" value="${escapeHtmlAttr(globalQ)}" oninput="filterDrawerEntregaBoxes()" placeholder="🔍 Buscar documento, valorización, informe o caja en esta obra..." style="flex:1 1 260px; max-width:390px; padding:0.38rem 0.65rem; border:1.5px solid #93C5FD; border-radius:8px; font-size:0.78rem;">
           </div>
           <div id="drawerEntregaBoxesList">${boxesHtml}</div>
