@@ -553,7 +553,7 @@
       "fuentes_excel_ing": [
         "100 - ILO F16"
       ],
-      "estado_situacional": "LIQUIDADO",
+      "estado_situacional": "EN LIQUIDACIÓN",
       "fecha_inicio_verificada_ing": true,
       "fecha_termino_verificada_ing": "10/12/2022",
       "fecha_termino_sort": "2022-12-10",
@@ -2208,7 +2208,7 @@
       "acuerdo_fdm": "Sesión ordinaria del 06/06/2022",
       "ampliacion_presupuestal": 369399.76,
       "costo_total": 936584.99,
-      "estado_situacional": "LIQUIDADO",
+      "estado_situacional": "EN LIQUIDACIÓN",
       "fecha_inicio_verificada_ing": true,
       "fecha_termino_verificada_ing": "30/01/2024",
       "fecha_termino_sort": "2024-01-30",
@@ -3159,7 +3159,7 @@
         "100- MN F14"
       ],
       "acuerdo_fdm": "Sesión extraordinaria del 26/03/2021",
-      "estado_situacional": "LIQUIDADO",
+      "estado_situacional": "EN LIQUIDACIÓN",
       "ampliacion_presupuestal": 0.0,
       "costo_total": 1922828.08,
       "fecha_inicio_verificada_ing": true,
@@ -6903,7 +6903,7 @@
       "costo_total": 1457757.16,
       "es_obra_civil": true,
       "tiene_fecha_termino": true,
-      "estado_situacional": "",
+      "estado_situacional": "LIQUIDADO",
       "ficha_datos_generales": {
         "obra": {
           "contratista": "CONSORCIO CHOJATA",
@@ -7358,7 +7358,7 @@
         "100 - SC F21"
       ],
       "acuerdo_fdm": "Sesión extraordinaria del 14/05/2021",
-      "estado_situacional": "LIQUIDADO",
+      "estado_situacional": "CULMINADA (PEND. RECEPCIÓN)",
       "ampliacion_presupuestal": 0.0,
       "costo_total": 1434812.8,
       "fecha_inicio_verificada_ing": true,
@@ -7636,7 +7636,7 @@
       "fecha_termino_prog": "12/03/2025 (Reprog.: 20/05/2025)",
       "fecha_culminacion_real": "20/05/2025",
       "acta_recepcion": "Concluida y recepcionada por la Municipalidad Distrital de La Capilla (INFORME N° 0504-2025-PMO-JELR/FDM)",
-      "resolucion_liquidacion": "",
+      "resolucion_liquidacion": "Liquidación de Contrato de Obra conforme (Inf. N° 267-2026-PMO); recepcionada por MD La Capilla (INFORME N° 0504-2025-PMO-JELR/FDM)",
       "estado_info": "COMPLETA",
       "estado_info_label": "🟢 INFORMACIÓN COMPLETA",
       "estado_info_desc": "Cuenta con documentos probatorios de inicio y culminación/liquidación en Tomos PMO",
@@ -7653,7 +7653,7 @@
         "100 - SC F23"
       ],
       "acuerdo_fdm": "Sesión extraordinaria del 21/10/2019",
-      "estado_situacional": "LIQUIDADO",
+      "estado_situacional": "EN LIQUIDACIÓN",
       "ampliacion_presupuestal": 1056800.4,
       "costo_total": 1823169.71,
       "fecha_inicio_verificada_ing": true,
@@ -9038,7 +9038,7 @@
         "100 - SC F34"
       ],
       "acuerdo_fdm": "Aprobado en Sesion de Consejo Directivo del FDM",
-      "estado_situacional": "LIQUIDADO",
+      "estado_situacional": "EN LIQUIDACIÓN",
       "ampliacion_presupuestal": 0.0,
       "costo_total": 6128448.29,
       "fecha_inicio_verificada_ing": true,
@@ -9561,7 +9561,7 @@
       "fuentes_excel_ing": [
         "100 - SC F36"
       ],
-      "estado_situacional": "LIQUIDADO",
+      "estado_situacional": "EN LIQUIDACIÓN",
       "ampliacion_presupuestal": 0.0,
       "costo_total": 1015901.5,
       "fecha_inicio_verificada_ing": true,
@@ -11296,7 +11296,7 @@
       "costo_total": 114077.55,
       "es_obra_civil": true,
       "tiene_fecha_termino": true,
-      "estado_situacional": "",
+      "estado_situacional": "EN LIQUIDACIÓN",
       "estatus_excel_original": "EN EJECUCION",
       "estatus_motivo_cambio": "Culminada el 15/11/2024 con ejecución al 100% (S/ 114,077.55; saldo S/ 0.00).",
       "ficha_datos_generales": {
@@ -12828,7 +12828,7 @@
       "costo_total": 189775.08,
       "es_obra_civil": true,
       "tiene_fecha_termino": true,
-      "estado_situacional": "",
+      "estado_situacional": "CONCLUIDO CON CONFORMIDAD",
       "ficha_datos_generales": {
         "obra": {
           "contratista": "INGENIERÍA MECÁNICA ELÉCTRICA CIVIL DEL SUR E.I.R.L. (IMECS)",
@@ -13246,7 +13246,7 @@
       "costo_total": 6434125.54,
       "es_obra_civil": true,
       "tiene_fecha_termino": false,
-      "estado_situacional": "",
+      "estado_situacional": "EN EJECUCIÓN",
       "ficha_datos_generales": {
         "obra": {
           "contratista": "CONSORCIO ILO",
@@ -13410,7 +13410,7 @@
       "costo_total": 4131475.03,
       "es_obra_civil": true,
       "tiene_fecha_termino": false,
-      "estado_situacional": "",
+      "estado_situacional": "EN EJECUCIÓN",
       "estatus_excel_original": "POR EJECUTAR",
       "estatus_motivo_cambio": "Inició el 08/09/2025, avance financiero 69.0% (S/ 2,850,956.21) y 17+ cajas en campo con Valorizaciones, Informes Mensuales y Reportes Semanales.",
       "ficha_datos_generales": {
@@ -13458,7 +13458,7 @@
       "desc": "CREACION DE LOS OPERATIVOS O MISIONALES INSTITUCIONALES EN EL ANEXO DE URINAY DISTRITO DE OMATE DE LA PROVINCIA DE GENERAL SANCHEZ CERRO DEL DEPARTAMENTO DE MOQUEGUA",
       "cui": "2668752",
       "tipologia": "OBRAS CIVILES",
-      "estatus": "EJECUTADO",
+      "estatus": "EN EJECUCION",
       "prio": 1634909.68,
       "costo_ejec": 2048634.68,
       "tiene_caja": "NO - ARCHIVADOR",
@@ -13519,7 +13519,7 @@
       "costo_total": 2048634.68,
       "es_obra_civil": true,
       "tiene_fecha_termino": false,
-      "estado_situacional": "EN LIQUIDACION",
+      "estado_situacional": "EN EJECUCIÓN",
       "estatus_excel_original": "POR EJECUTAR",
       "estatus_motivo_cambio": "Inició el 25/08/2025, presupuesto ejecutado al 100% (S/ 2,048,634.68) y en campo constan Liquidación de Obra (OF1-62-SUELTO2) y Cuaderno de Obra + Informe Final de Supervisión (OF1-62-SUELTO3).",
       "ficha_datos_generales": {

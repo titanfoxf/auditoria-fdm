@@ -543,9 +543,38 @@
       .fdg-row { grid-template-columns: 1fr; gap: 2px; margin-bottom: 0.5rem; }
       .fdg-colon { display: none; }
     }
+    /* Modo Entrega (Fase 2 PMO) vs Modo Edición (Consultor oculto en esquina) */
+    body.delivery-mode .editor-only { display: none !important; }
+    body:not(.delivery-mode) .delivery-only { display: none !important; }
+    .mode-lock-btn {
+      position: fixed; bottom: 12px; right: 12px; z-index: 9999;
+      background: #0F172A; color: #FFFFFF; border: 1.5px solid #475569;
+      border-radius: 99px; padding: 0.34rem 0.58rem; font-size: 0.72rem;
+      font-weight: 800; cursor: pointer; opacity: 0.24; transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.22);
+    }
+    .mode-lock-btn:hover { opacity: 1; transform: scale(1.04); }
+    .mode-lock-btn.editing { opacity: 0.92; background: #B45309; border-color: #FCD34D; }
+    .ent-card { background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 0.95rem 1.1rem; margin-bottom: 0.95rem; box-shadow: 0 1px 4px rgba(15,23,42,0.04); }
+    .ent-card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.65rem; border-bottom: 1.5px solid #E2E8F0; padding-bottom: 0.45rem; }
+    .ent-card-hdr h3 { margin: 0; font-size: 0.92rem; font-weight: 900; color: #1E3A8A; }
+    .ent-kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 0.85rem; }
+    .ent-kv-sub { font-size: 0.78rem; font-weight: 900; color: #0F766E; border-bottom: 1px solid #CCFBF1; padding-bottom: 3px; margin-bottom: 0.4rem; }
+    .ent-kv-tbl { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    .ent-kv-tbl td { padding: 3px 4px; border-bottom: 1px solid #F1F5F9; vertical-align: top; }
+    .ent-kv-tbl td.k { width: 42%; font-weight: 700; color: #475569; }
+    .ent-kv-tbl td.v { font-weight: 600; color: #0F172A; }
+    .ent-box-card { border: 1.5px solid #86EFAC; background: #F0FDF4; border-radius: 10px; padding: 0.75rem 0.9rem; margin-bottom: 0.75rem; }
+    .ent-rot-tbl { width: 100%; border-collapse: collapse; margin-top: 0.5rem; background: #FFFFFF; border-radius: 6px; overflow: hidden; font-size: 0.75rem; }
+    .ent-rot-tbl th { background: #065F46; color: #FFFFFF; padding: 4px 7px; text-align: left; font-size: 0.7rem; }
+    .ent-rot-tbl td { padding: 4px 7px; border-bottom: 1px solid #E2E8F0; color: #0F172A; }
+    .ent-rot-tbl tr.ent-match-row { background: #FEF08A; }
+    .ent-hl { background: #FDE047; color: #0F172A; padding: 0 2px; border-radius: 3px; font-weight: 900; }
+    .ent-thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.55rem; }
+    .ent-thumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; border: 1.5px solid #94A3B8; cursor: zoom-in; }
   </style>
 </head>
-<body>
+<body class="delivery-mode">
 
   <header>
     <div class="brand">
@@ -553,17 +582,20 @@
       <p>Sistema Integral de Control Documentario y Trazabilidad Contractual (Auditoría 2022-2025)</p>
     </div>
     <div class="header-actions">
-      <div class="badge-sync" title="Base de Datos Procesada">
+      <div class="badge-sync delivery-only" title="Archivo Final Consolidado Fase 2 — O/S N° I11-00014">
+        🏛️ Archivo Final Fase 2 • Entregable 2022–2025
+      </div>
+      <div class="badge-sync editor-only" title="Base de Datos Procesada">
         📗 Tomos 2022-2024 (19 Tomos PMO) + Digital 2025-2026
       </div>
-      <button class="btn-cloud" onclick="openCloudSyncPrompt()" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.25); padding: 0.65rem 0.9rem; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.2s;">
+      <button class="btn-cloud editor-only" onclick="openCloudSyncPrompt()" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.25); padding: 0.65rem 0.9rem; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.2s;">
         ☁️ Nube Drive
       </button>
-      <button type="button" id="btnSyncCabinetCloud" onclick="syncCabinetCloudManual()" style="background: rgba(16,185,129,0.22); color: #ECFDF5; border: 1px solid rgba(110,231,183,0.45); padding: 0.65rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: background 0.2s;" title="Sincronizar Rótulos A4, Fase 2 y Pseudónimos con Google Drive para todos los dispositivos">🔄 Sync Rótulos</button>
-      <button class="btn-audit-master" onclick="openAuditMasterModal()" style="background: linear-gradient(135deg, #D97706, #B45309); color: white; border: 1px solid #F59E0B; padding: 0.65rem 1rem; border-radius: 8px; font-weight: 800; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 6px rgba(217,119,6,0.35);" title="Abrir Centro de Entregables TDR (Matriz de Trazabilidad, Faltantes, Excel 6 Hojas y Google Sheets)">
+      <button type="button" class="editor-only" id="btnSyncCabinetCloud" onclick="syncCabinetCloudManual()" style="background: rgba(16,185,129,0.22); color: #ECFDF5; border: 1px solid rgba(110,231,183,0.45); padding: 0.65rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: background 0.2s;" title="Sincronizar Rótulos A4, Fase 2 y Pseudónimos con Google Drive para todos los dispositivos">🔄 Sync Rótulos</button>
+      <button class="btn-audit-master editor-only" onclick="openAuditMasterModal()" style="background: linear-gradient(135deg, #D97706, #B45309); color: white; border: 1px solid #F59E0B; padding: 0.65rem 1rem; border-radius: 8px; font-weight: 800; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 6px rgba(217,119,6,0.35);" title="Abrir Centro de Entregables TDR (Matriz de Trazabilidad, Faltantes, Excel 6 Hojas y Google Sheets)">
         📊 Centro Entregables TDR / Sheets
       </button>
-      <a href="campo.html" class="btn-campo" style="background: #2563EB; color: white; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 5px rgba(37,99,235,0.3);">
+      <a href="campo.html" class="btn-campo editor-only" style="background: #2563EB; color: white; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 5px rgba(37,99,235,0.3);">
         📷 Ir a Modo Campo / Censo de Cajas ➔
       </a>
     </div>
@@ -583,12 +615,12 @@
         <div class="value" id="kpi-cajas" style="color: #16A34A;">0</div>
         <div class="desc">Con cajas / ambientes censados</div>
       </div>
-      <div class="metric-card red" onclick="setFilter('PRIO_SIN_CENSAR', document.getElementById('btnTabPrioCensar'))">
+      <div class="metric-card red editor-only" onclick="setFilter('PRIO_SIN_CENSAR', document.getElementById('btnTabPrioCensar'))">
         <div class="title">🚨 Ejecutadas Sin Censar <span>🔍</span></div>
         <div class="value" id="kpi-prio-censar" style="color: #DC2626;">0</div>
         <div class="desc">Prioridad urgente por ubicar en campo</div>
       </div>
-      <div class="metric-card yellow" onclick="setFilter('FALTA_FECHAS', document.getElementById('btnTabFaltaFechas'))">
+      <div class="metric-card yellow editor-only" onclick="setFilter('FALTA_FECHAS', document.getElementById('btnTabFaltaFechas'))">
         <div class="title">📅 Ejecutadas Sin Fechas <span>⏱️</span></div>
         <div class="value" id="kpi-falta-fechas" style="color: #CA8A04;">0</div>
         <div class="desc">Falta fecha inicio y/o término</div>
@@ -602,7 +634,11 @@
 
     <!-- Controls Bar -->
     <div class="controls-card">
-      <div class="scope-bar">
+      <div class="scope-bar delivery-only" style="justify-content:space-between;">
+        <span style="font-size:0.8rem; font-weight:800; color:#1E3A8A;">🏛️ Archivo Final Consolidado (Fase 2) — Obras Ejecutadas y Culminadas 2022–2025 (Orden Cronológico del Informe)</span>
+        <span style="font-size:0.74rem; color:#475569; font-weight:700;">Haz clic en cualquier obra para ver su Ficha General, ubicación en el plano y contenido de cajas</span>
+      </div>
+      <div class="scope-bar editor-only">
         <span style="font-size: 0.76rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-right: 0.25rem;">Vista:</span>
         <button type="button" class="scope-btn scope-btn-tdr" id="btnScopeTdr" onclick="setScope('TDR_2022_2025', this)" title="Obras Civiles Ejecutadas y Culminadas durante el periodo 2022–2025 (O/S N° I11-00014)">
           🎯 Entregable TDR 2022–2025 (<span id="countScopeTdr">0</span>)
@@ -626,18 +662,18 @@
       <div class="year-bar" id="yearFilterBar">
         <span style="font-size: 0.74rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-right: 0.2rem;">Año Inicio:</span>
         <button type="button" class="year-btn active" onclick="setYearFilter('ALL', this)">Todos (<span id="countYearAll">0</span>)</button>
-        <button type="button" class="year-btn" onclick="setYearFilter('2020', this)">2020 (<span id="countYear2020">0</span>)</button>
+        <button type="button" class="year-btn editor-only" onclick="setYearFilter('2020', this)">2020 (<span id="countYear2020">0</span>)</button>
         <button type="button" class="year-btn" onclick="setYearFilter('2021', this)"><span id="labelYear2021">2021</span> (<span id="countYear2021">0</span>)</button>
         <button type="button" class="year-btn" onclick="setYearFilter('2022', this)">2022 (<span id="countYear2022">0</span>)</button>
         <button type="button" class="year-btn" onclick="setYearFilter('2023', this)">2023 (<span id="countYear2023">0</span>)</button>
         <button type="button" class="year-btn" onclick="setYearFilter('2024', this)">2024 (<span id="countYear2024">0</span>)</button>
         <button type="button" class="year-btn" onclick="setYearFilter('2025', this)">2025 (<span id="countYear2025">0</span>)</button>
-        <button type="button" class="year-btn" onclick="setYearFilter('2026', this)">2026 (<span id="countYear2026">0</span>)</button>
-        <button type="button" class="year-btn" onclick="setYearFilter('SIN_ANIO', this)">⏳ Sin Año (<span id="countYearSin">0</span>)</button>
-        <button type="button" class="btn-batch-dates" onclick="openBatchDatesModal()" title="Completar en lote las fechas de inicio y fin de proyectos faltantes (con pistas de PMO y resoluciones)">
+        <button type="button" class="year-btn editor-only" onclick="setYearFilter('2026', this)">2026 (<span id="countYear2026">0</span>)</button>
+        <button type="button" class="year-btn editor-only" onclick="setYearFilter('SIN_ANIO', this)">⏳ Sin Año (<span id="countYearSin">0</span>)</button>
+        <button type="button" class="btn-batch-dates editor-only" onclick="openBatchDatesModal()" title="Completar en lote las fechas de inicio y fin de proyectos faltantes (con pistas de PMO y resoluciones)">
           ⏱️ Completar Fechas Inicio/Fin (<span id="countBtnFaltaFechasBar">0</span>)
         </button>
-        <button type="button" class="btn-archive-plan" onclick="openArchivePlannerModal()" title="Organizar físicamente el archivo por bloques 2021-Culm. → 2025, imprimir carteles y rótulos A4 en lote">
+        <button type="button" class="btn-archive-plan editor-only" onclick="openArchivePlannerModal()" title="Organizar físicamente el archivo por bloques 2021-Culm. → 2025, imprimir carteles y rótulos A4 en lote">
           🗂️ Organizar Archivo por Años (<span id="countArchivePlanProgress">0/0</span>)
         </button>
         <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#0369A1,#0284C7); border-color:#38BDF8;" onclick="openPlanoAlmacenModal()" title="Ver e imprimir el Plano Arquitectónico de Almacén-Techo con columnas cronológicas y Carteles de Años tamaño Hoja Bond A4">
@@ -649,7 +685,7 @@
         <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#0F766E,#0D9488); border-color:#14B8A6;" onclick="imprimirFichasAuditoriaTdrDirecto()" title="Imprimir o guardar en PDF las Fichas PMO-F02 de todas las obras TDR 2022–2025 ordenadas por bloque">
           📄 Fichas PMO-F02 (TDR)
         </button>
-        <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#1E3A8A,#2563EB); border-color:#60A5FA;" onclick="openConformidadModal()" title="Semáforo de cierre y generador en vivo de Carta e Informe de Conformidad O/S I11-00014 (.docx y PDF)">
+        <button type="button" class="btn-archive-plan editor-only" style="background:linear-gradient(135deg,#1E3A8A,#2563EB); border-color:#60A5FA;" onclick="openConformidadModal()" title="Semáforo de cierre y generador en vivo de Carta e Informe de Conformidad O/S I11-00014 (.docx y PDF)">
           📑 Conformidad O/S I11-00014
         </button>
       </div>
@@ -677,15 +713,15 @@
 
       <div class="filter-tabs">
         <button class="tab-btn active" onclick="setFilter('ALL', this)" id="btnTabAll">Todos (72)</button>
-        <button class="tab-btn red" onclick="setFilter('PRIO_SIN_CENSAR', this)" id="btnTabPrioCensar">🚨 Ejecutadas Sin Censar (0)</button>
-        <button class="tab-btn green" onclick="setFilter('CAJAS', this)" id="btnTabCajas">📦 Ubicadas en Campo (0)</button>
-        <button class="tab-btn" onclick="setFilter('SIN_CENSAR', this)" id="btnTabSinCensar">⏳ Todas Sin Censar (0)</button>
-        <button class="tab-btn alert" onclick="setFilter('FALTA_FECHAS', this)" id="btnTabFaltaFechas">📅 Ejecutadas Sin Inicio/Fin (0)</button>
+        <button class="tab-btn red editor-only" onclick="setFilter('PRIO_SIN_CENSAR', this)" id="btnTabPrioCensar">🚨 Ejecutadas Sin Censar (0)</button>
+        <button class="tab-btn green" onclick="setFilter('CAJAS', this)" id="btnTabCajas">📦 Ubicadas en Archivo (0)</button>
+        <button class="tab-btn editor-only" onclick="setFilter('SIN_CENSAR', this)" id="btnTabSinCensar">⏳ Todas Sin Censar (0)</button>
+        <button class="tab-btn alert editor-only" onclick="setFilter('FALTA_FECHAS', this)" id="btnTabFaltaFechas">📅 Ejecutadas Sin Inicio/Fin (0)</button>
         <button class="tab-btn" onclick="setFilter('STATUS_EJECUTADO', this)" id="btnTabEjec" style="color: #166534; border-color: #86EFAC; font-weight: 700;">✅ EJECUTADO (0)</button>
         <button class="tab-btn" onclick="setFilter('LIQUIDADO_ALL', this)" id="btnTabLiq" style="color: #047857; border-color: #6EE7B7; font-weight: 700;">🏆 LIQUIDADO / EN LIQ. (0)</button>
         <button class="tab-btn" onclick="setFilter('STATUS_EN_EJEC', this)" id="btnTabEnEjec" style="color: #B45309; border-color: #FCD34D; font-weight: 700;">🚧 EN EJECUCIÓN (0)</button>
-        <button class="tab-btn" onclick="setFilter('STATUS_POR_EJEC', this)" id="btnTabPorEjec">⚪ POR EJECUTAR (0)</button>
-        <button class="tab-btn" onclick="setFilter('STATUS_OBS_CAMBIO', this)" id="btnTabObs">⚠️ OBS. / CAMBIO (0)</button>
+        <button class="tab-btn editor-only" onclick="setFilter('STATUS_POR_EJEC', this)" id="btnTabPorEjec">⚪ POR EJECUTAR (0)</button>
+        <button class="tab-btn editor-only" onclick="setFilter('STATUS_OBS_CAMBIO', this)" id="btnTabObs">⚠️ OBS. / CAMBIO (0)</button>
         <span style="border-left: 1px solid var(--border); margin: 0 0.35rem;"></span>
         <button class="tab-btn" onclick="setFilter('PROV_ILO', this)" id="btnTabIlo">⚓ Ilo (0)</button>
         <button class="tab-btn" onclick="setFilter('PROV_MN', this)" id="btnTabMN">🏛️ M.N. (0)</button>
@@ -734,7 +770,7 @@
           <div id="drawerContractInfo" style="font-size: 0.78rem; opacity: 0.95; margin-top: 3px; color: #E0E7FF; display: none;"></div>
         </div>
         <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0; flex-wrap:wrap;">
-          <button type="button" onclick="abrirFichaCampoDeObra(selectedProjectId)" style="background:#0F766E; color:#FFFFFF; border:1px solid #5EEAD4; border-radius:8px; padding:0.42rem 0.72rem; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="Abrir el formulario móvil/gabinete solo con los campos de tu O/S para llenar en campo">📝 Llenar Ficha Campo</button>
+          <button type="button" class="editor-only" onclick="abrirFichaCampoDeObra(selectedProjectId)" style="background:#0F766E; color:#FFFFFF; border:1px solid #5EEAD4; border-radius:8px; padding:0.42rem 0.72rem; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="Abrir el formulario móvil/gabinete solo con los campos de tu O/S para llenar en campo">📝 Llenar Ficha Campo</button>
           <button type="button" onclick="imprimirFichaAuditoriaObra(selectedProjectId)" style="background:#F59E0B; color:#0F172A; border:none; border-radius:8px; padding:0.42rem 0.78rem; font-size:0.75rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="Imprimir o guardar en PDF la Ficha Técnica / Hoja de Auditoría PMO-F02 de esta obra">📄 Ficha Auditoría (PMO-F02)</button>
           <button type="button" onclick="openFichaDatosGenModal(selectedProjectId)" style="background:#7C3AED; color:#FFFFFF; border:1px solid #C4B5FD; border-radius:8px; padding:0.42rem 0.78rem; font-size:0.75rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="Ver o editar la Ficha de Datos Generales (Contrato de Obra y Supervisión) de esta obra">📋 Datos Generales</button>
           <button class="close-btn" onclick="closeDrawer()" style="position:static;">&times;</button>
@@ -742,21 +778,24 @@
       </div>
 
       <div class="drawer-nav">
-        <div class="nav-tab" onclick="switchDrawerTab('FASE2')" id="tabNavFase2" style="color:#065F46;">
+        <div class="nav-tab" onclick="switchDrawerTab('ENTREGA')" id="tabNavEntrega" style="color:#1E3A8A;">
+          📦 Ficha General, Plano y Cajas (<span id="drawerCountEntregaBoxes">0</span>)
+        </div>
+        <div class="nav-tab editor-only" onclick="switchDrawerTab('FASE2')" id="tabNavFase2" style="color:#065F46;">
           🏛️ Archivo Final — Fase 2 (<span id="drawerCountFase2">0</span>)
         </div>
-        <div class="nav-tab active" onclick="switchDrawerTab('UBICACION')" id="tabNavUbicacion">
+        <div class="nav-tab active editor-only" onclick="switchDrawerTab('UBICACION')" id="tabNavUbicacion">
           📦 Diagnóstico Fase 1 / Historial (<span id="drawerCountFotosCajas">0</span>)
         </div>
-        <div class="nav-tab" onclick="switchDrawerTab('CAJAS_NUEVAS')" id="tabNavCajasNuevas">
+        <div class="nav-tab editor-only" onclick="switchDrawerTab('CAJAS_NUEVAS')" id="tabNavCajasNuevas">
           🆕 Cajas Nuevas (<span id="drawerCountCajasNuevas">0</span>)
         </div>
         <div class="nav-tab" onclick="switchDrawerTab('HISTORIAL')" id="tabNavHistorial">
-          📑 Historial PMO y Datos (<span id="drawerCountHitos">0</span>)
+          📑 Historial PMO (<span id="drawerCountHitos">0</span>)
         </div>
       </div>
 
-      <div class="drawer-photo-view-bar" id="dashPhotoViewBar">
+      <div class="drawer-photo-view-bar editor-only" id="dashPhotoViewBar">
         <span style="font-size:0.72rem; font-weight:800; color:#475569; text-transform:uppercase;">🖼️ Vista de fotos:</span>
         <div class="dpv-group">
           <button type="button" class="dpv-btn" data-pview="list" onclick="setDashPhotoViewMode('list')">📋 Lista</button>
@@ -767,6 +806,9 @@
       </div>
 
       <div class="drawer-body">
+
+        <!-- Vista Consolidada de Entrega: Ficha Datos Generales + Ubicación en Plano + Buscador de Contenido en Cajas Fase 2 -->
+        <div id="drawerTabContentEntrega" style="display: none;"></div>
         
         <!-- Tab Independiente: Archivo Final Ordenado (Fase 2 Multi-Ambiente) -->
         <div id="drawerTabContentFase2" style="display: none;">
@@ -1935,21 +1977,26 @@
         estLabel = '⚪ POR EJECUTAR';
       }
 
+      const sitNorm = sit.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const estNorm = est.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       let sitHtml = '';
-      if (sit && sit !== est) {
+      if (sit && sitNorm !== estNorm) {
         let sitCls = 'st-enliq';
         let sitLabel = sit;
-        if (sit === 'LIQUIDADO') {
+        if (sitNorm === 'LIQUIDADO') {
           sitCls = 'st-liq';
           sitLabel = '🏆 LIQUIDADO';
-        } else if (sit.includes('EN LIQUIDACION') || sit.includes('EN PROCESO DE LIQUIDACION')) {
+        } else if (sitNorm.includes('LIQUIDACION')) {
           sitCls = 'st-enliq';
-          sitLabel = `⏳ ${sit}`;
-        } else if (sit.includes('FINALIZADO')) {
+          sitLabel = `⚖️ ${sit}`;
+        } else if (sitNorm.includes('CONFORMIDAD')) {
+          sitCls = 'st-liq';
+          sitLabel = `✅ ${sit}`;
+        } else if (sitNorm.includes('CULMINADA') || sitNorm.includes('FINALIZADO')) {
           sitCls = 'st-enliq';
-          sitLabel = '🏁 FINALIZADO (X LIQ.)';
+          sitLabel = `🏁 ${sit}`;
         }
-        sitHtml = `<span class="status-pill ${sitCls}" title="Estado Situacional Excel">${escapeHtmlAttr(sitLabel)}</span>`;
+        sitHtml = `<span class="status-pill ${sitCls}" title="Estado Situacional Oficial PMO">${escapeHtmlAttr(sitLabel)}</span>`;
       }
 
       const mainTitle = wasAdjusted
@@ -1964,22 +2011,27 @@
 
     function getSituationalInfo(p) {
       const sit = (p.estado_situacional || '').toUpperCase().trim();
+      const sitNorm = sit.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       const est = (p.estatus || '').toUpperCase().trim();
-      const combined = `${sit} ${est}`;
+      const estNorm = est.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const combined = `${sitNorm} ${estNorm}`;
 
-      if (sit === 'LIQUIDADO') {
+      if (sitNorm === 'LIQUIDADO') {
         return { label: '🏆 LIQUIDADO', cls: 'sit-liq', group: 'LIQUIDADO' };
       }
-      if (sit.includes('EN LIQUIDACION') || sit.includes('EN PROCESO DE LIQUIDACION')) {
+      if (sitNorm.includes('LIQUIDACION')) {
         return { label: `⚖️ ${sit}`, cls: 'sit-enliq', group: 'EN_LIQ' };
       }
-      if (sit.includes('FINALIZADO') || sit.includes('CORRESPONDE LIQUIDACIÓN')) {
-        return { label: '✅ FINALIZADO / X LIQ.', cls: 'sit-fin', group: 'FINALIZADO' };
+      if (sitNorm.includes('CONFORMIDAD')) {
+        return { label: `✅ ${sit}`, cls: 'sit-liq', group: 'FINALIZADO' };
+      }
+      if (sitNorm.includes('CULMINADA') || sitNorm.includes('FINALIZADO')) {
+        return { label: `🏁 ${sit}`, cls: 'sit-fin', group: 'FINALIZADO' };
       }
       if (combined.includes('OBSERV') || combined.includes('EVALUAR CAMBIO') || combined.includes('FALTA EXPEDIENTE') || combined.includes('EJECUTADO POR')) {
         return { label: est || sit, cls: 'sit-obs', group: 'NO_EJEC' };
       }
-      if (est === 'EN EJECUCION') {
+      if (estNorm === 'EN EJECUCION' || sitNorm.includes('EN EJECUCION')) {
         return { label: '🚧 EN EJECUCIÓN', cls: 'sit-ejec', group: 'EN_EJEC' };
       }
       if (est === 'EJECUTADO') {
@@ -2904,8 +2956,8 @@
       await loadFieldAuditData();
       applySavedChangesFromStorage();
       reconcileStatusesFromFieldEvidence();
-      renderTable();
-      renderAnalyticsDashboard();
+      if (typeof applyDeliveryModeState === 'function') applyDeliveryModeState({ initial: true });
+      else { renderTable(); renderAnalyticsDashboard(); }
     }
 
     function applySavedChangesFromStorage() {
@@ -6259,10 +6311,14 @@
 
       const ejecCount = scoped.filter(p => (p.estatus || '').toUpperCase().trim() === 'EJECUTADO').length;
       const liqAllCount = scoped.filter(p => {
-        const s = (p.estado_situacional || '').toUpperCase();
-        return s.includes('LIQUID') || s.includes('FINALIZAD');
+        const s = (p.estado_situacional || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return s.includes('LIQUID') || s.includes('FINALIZAD') || s.includes('CULMINAD') || s.includes('CONFORMIDAD');
       }).length;
-      const enEjecCount = scoped.filter(p => (p.estatus || '').toUpperCase().includes('EN EJECUCION')).length;
+      const enEjecCount = scoped.filter(p => {
+        const e = (p.estatus || '').toUpperCase();
+        const s = (p.estado_situacional || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return e.includes('EN EJECUCION') || s.includes('EN EJECUCION');
+      }).length;
       const porEjecCount = scoped.filter(p => (p.estatus || '').toUpperCase().trim() === 'POR EJECUTAR').length;
       const obsCambioCount = scoped.filter(p => {
         const e = (p.estatus || '').toUpperCase();
@@ -6306,7 +6362,7 @@
       const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
       setTxt('btnTabAll', `Todos (${total})`);
       setTxt('btnTabPrioCensar', `🚨 Ejecutadas Sin Censar (${prioSinCensar})`);
-      setTxt('btnTabCajas', `📦 Ubicadas en Campo (${conCajas})`);
+      setTxt('btnTabCajas', `📦 Ubicadas en Archivo (${conCajas})`);
       setTxt('btnTabSinCensar', `⏳ Todas Sin Censar (${sinCensarAll})`);
       setTxt('btnTabFaltaFechas', `📅 Ejecutadas Sin Inicio/Fin (${faltaFechas})`);
       setTxt('btnTabEjec', `✅ EJECUTADO (${ejecCount})`);
@@ -6401,14 +6457,14 @@
       const filtered = scoped.filter(p => {
         const isMulti = p.id === 999 || p.es_multiproyecto;
         const est = (p.estatus || '').toUpperCase().trim();
-        const sit = (p.estado_situacional || '').toUpperCase().trim();
+        const sit = (p.estado_situacional || '').toUpperCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         if (currentFilter === 'PRIO_SIN_CENSAR') return isProjectExecutedOrLiquidated(p) && isProjectMissingCensus(p);
         if (currentFilter === 'CAJAS') return !isProjectMissingCensus(p);
         if (currentFilter === 'SIN_CENSAR') return isProjectMissingCensus(p);
         if (currentFilter === 'FALTA_FECHAS') return isProjectExecutedOrLiquidated(p) && (!hasValidStart(p) || !hasValidEnd(p));
         if (currentFilter === 'STATUS_EJECUTADO') return !isMulti && est === 'EJECUTADO';
-        if (currentFilter === 'LIQUIDADO_ALL') return !isMulti && (sit.includes('LIQUID') || sit.includes('FINALIZAD'));
-        if (currentFilter === 'STATUS_EN_EJEC') return !isMulti && est.includes('EN EJECUCION');
+        if (currentFilter === 'LIQUIDADO_ALL') return !isMulti && (sit.includes('LIQUID') || sit.includes('FINALIZAD') || sit.includes('CULMINAD') || sit.includes('CONFORMIDAD'));
+        if (currentFilter === 'STATUS_EN_EJEC') return !isMulti && (est.includes('EN EJECUCION') || sit.includes('EN EJECUCION'));
         if (currentFilter === 'STATUS_POR_EJEC') return !isMulti && est === 'POR EJECUTAR';
         if (currentFilter === 'STATUS_OBS_CAMBIO') return !isMulti && (est.includes('OBSERV') || est.includes('CAMBIO') || est.includes('FALTA') || est.includes('EJECUTADO POR') || est.includes('POR APROBARSE'));
         if (currentFilter === 'PROV_ILO') return (p.provincia || '').toUpperCase().includes('ILO');
@@ -6426,6 +6482,20 @@
         const ubicField = compileUbicacionCajas(p.id) || '';
         const docTags = compileDocumentTagsForProject(p.id);
         const pseudoMatch = (typeof getProjectPseudonym === 'function' ? getProjectPseudonym(p.id).toLowerCase() : '');
+        const f2SearchStr = (() => {
+          try {
+            const boxes = typeof getFase2BoxesForObra === 'function' ? getFase2BoxesForObra(p.id) : [];
+            const hojas = typeof getHojasRotuloA4Map === 'function' ? getHojasRotuloA4Map() : {};
+            const fg = typeof getFichaDatosGen === 'function' ? getFichaDatosGen(p.id) : null;
+            const fgText = fg ? `${Object.values(fg.obra || {}).join(' ')} ${Object.values(fg.supervision || {}).join(' ')}` : '';
+            const boxText = boxes.map(b => {
+              const hj = hojas[`${p.id}::${b.codigo}`];
+              const rowsTxt = (hj && Array.isArray(hj.rows)) ? hj.rows.map(r => r.contenido || '').join(' ') : '';
+              return `${b.codigo || ''} ${b.amb || ''} ${b.estante || ''} ${b.resumen || ''} ${rowsTxt}`;
+            }).join(' ');
+            return `${boxText} ${fgText}`.toLowerCase();
+          } catch (e) { return ''; }
+        })();
         return p.desc.toLowerCase().includes(q) ||
                (pseudoMatch && pseudoMatch.includes(q)) ||
                (p.provincia || '').toLowerCase().includes(q) ||
@@ -6433,6 +6503,7 @@
                (p.cui && p.cui.toLowerCase().includes(q)) ||
                ubicField.toLowerCase().includes(q) ||
                (docTags.boxesSummary || '').toLowerCase().includes(q) ||
+               (f2SearchStr && f2SearchStr.includes(q)) ||
                (p.estado_situacional && p.estado_situacional.toLowerCase().includes(q)) ||
                (p.estatus && p.estatus.toLowerCase().includes(q)) ||
                (p.acuerdo_fdm && p.acuerdo_fdm.toLowerCase().includes(q)) ||
@@ -6662,10 +6733,11 @@
         const hasF02Data = !!(fcEntry && (fcEntry.plz || fcEntry.ent || fcEntry.rec || fcEntry.liq || fcEntry.trf || fcEntry.fal || (fcEntry.chk && Object.keys(fcEntry.chk).length > 0)));
         const rowActionsHtml = !isMulti ? `
           <div class="row-quick-actions" onclick="event.stopPropagation()">
-            <button type="button" class="row-qbtn f2" onclick="openDrawer(${p.id}); switchDrawerTab('FASE2');" title="Abrir pestaña Archivo Final Fase 2">🏛️ Fase 2 (${layer.f2Count || 0})</button>
-            <button type="button" class="row-qbtn f02" onclick="abrirFichaCampoDeObra(${p.id})" title="Llenar o editar Ficha Campo (F02)">${hasF02Data ? '✅ Ficha F02' : '📝 Campo F02'}</button>
+            <button type="button" class="row-qbtn f2 delivery-only" onclick="openDrawer(${p.id});" title="Ver Resumen General, ubicación en plano y contenido completo de cajas Fase 2">📦 Ver Ficha y Cajas (${layer.f2Count || 0})</button>
+            <button type="button" class="row-qbtn f2 editor-only" onclick="openDrawer(${p.id}); switchDrawerTab('FASE2');" title="Abrir pestaña Archivo Final Fase 2">🏛️ Fase 2 (${layer.f2Count || 0})</button>
+            <button type="button" class="row-qbtn f02 editor-only" onclick="abrirFichaCampoDeObra(${p.id})" title="Llenar o editar Ficha Campo (F02)">${hasF02Data ? '✅ Ficha F02' : '📝 Campo F02'}</button>
             <button type="button" class="row-qbtn pdf" onclick="imprimirFichaAuditoriaObra(${p.id})" title="Imprimir o guardar PDF de Ficha Auditoría PMO-F02">📄 PMO-F02</button>
-            <button type="button" class="row-qbtn fdg" onclick="openFichaDatosGenModal(${p.id})" title="Ver, editar o imprimir Ficha de Datos Generales (Contrato de Obra y Supervisión)">📋 Datos</button>
+            <button type="button" class="row-qbtn fdg" onclick="openFichaDatosGenModal(${p.id})" title="Ver, editar o imprimir Ficha de Datos Generales (Contrato de Obra y Supervisión)">📋 Datos Generales</button>
           </div>
         ` : '';
 
@@ -6912,8 +6984,14 @@
         console.warn("Aviso al renderizar cajas nuevas:", errCN);
       }
 
+      try {
+        if (typeof renderDrawerEntregaView === 'function') renderDrawerEntregaView(id);
+      } catch (errEnt) {
+        console.warn("Aviso al renderizar vista entrega:", errEnt);
+      }
       setDashPhotoViewMode(currentDashPhotoView, true);
-      switchDrawerTab(currentLayerView === 'FASE2' ? 'FASE2' : 'UBICACION');
+      const isDeliv = typeof isEditorModeEnabled === 'function' ? !isEditorModeEnabled() : true;
+      switchDrawerTab(isDeliv ? 'ENTREGA' : (currentLayerView === 'FASE2' ? 'FASE2' : 'UBICACION'));
       const mb = document.getElementById('modalBackdrop');
       if (mb) mb.classList.add('open');
     }
@@ -7163,18 +7241,21 @@
     }
 
     function switchDrawerTab(tab) {
+      document.getElementById('tabNavEntrega')?.classList.toggle('active', tab === 'ENTREGA');
       document.getElementById('tabNavFase2')?.classList.toggle('active', tab === 'FASE2');
       document.getElementById('tabNavUbicacion')?.classList.toggle('active', tab === 'UBICACION');
       document.getElementById('tabNavCajasNuevas')?.classList.toggle('active', tab === 'CAJAS_NUEVAS');
       document.getElementById('tabNavHistorial')?.classList.toggle('active', tab === 'HISTORIAL');
 
       const pvBar = document.getElementById('dashPhotoViewBar');
-      if (pvBar) pvBar.style.display = tab === 'HISTORIAL' ? 'none' : 'flex';
+      if (pvBar) pvBar.style.display = (tab === 'HISTORIAL' || tab === 'ENTREGA') ? 'none' : 'flex';
 
+      const elEnt = document.getElementById('drawerTabContentEntrega');
       const elF2 = document.getElementById('drawerTabContentFase2');
       const elUbic = document.getElementById('drawerTabContentUbicacion');
       const elCN = document.getElementById('drawerTabContentCajasNuevas');
       const elHist = document.getElementById('drawerTabContentHistorial');
+      if (elEnt) elEnt.style.display = tab === 'ENTREGA' ? 'block' : 'none';
       if (elF2) elF2.style.display = tab === 'FASE2' ? 'block' : 'none';
       if (elUbic) elUbic.style.display = tab === 'UBICACION' ? 'block' : 'none';
       if (elCN) elCN.style.display = tab === 'CAJAS_NUEVAS' ? 'block' : 'none';
@@ -12280,16 +12361,20 @@
         eastTopToBottom.push(Object.assign({}, c, { x: 974, y: 153 + pos * 40, w: 30, h: 35 }));
       }
 
+      const hlObraId = (opts && opts.highlightObraId !== undefined && opts.highlightObraId !== null) ? Number(opts.highlightObraId) : null;
       function renderColRect(c, isEast) {
         const pal = PLANO_YEAR_PALETTE[c.blkKey] || PLANO_YEAR_PALETTE['2022'];
+        const isHl = hlObraId !== null && Array.isArray(c.works) && c.works.some(w => Number(w.id) === hlObraId);
+        const opacityAttr = (hlObraId !== null && !isHl) ? ' opacity="0.26"' : '';
         const isSel = interactive && selectedPlanoColNum === c.colNum;
         const clickAttr = interactive ? ` class="plano-col-node" onclick="selectPlanoColumn(${c.colNum})"` : '';
-        const strokeW = isSel ? 3.2 : 2.1;
-        const strokeCol = isSel ? '#0F172A' : pal.stroke;
+        const strokeW = isHl ? 3.6 : (isSel ? 3.2 : 2.1);
+        const strokeCol = isHl ? '#DC2626' : (isSel ? '#0F172A' : pal.stroke);
         const cx = c.x + c.w / 2;
+        const hlRing = isHl ? `<rect x="${(c.x - 2.5).toFixed(1)}" y="${(c.y - 2.5).toFixed(1)}" width="${(c.w + 5).toFixed(1)}" height="${(c.h + 5).toFixed(1)}" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.4"/>` : '';
         if (isEast) {
           return `
-            <g${clickAttr}>
+            <g${clickAttr}${opacityAttr}>${hlRing}
               <title>${escapeHtmlAttr(c.colCode + ' [' + c.yearText + '] — ' + c.detailTitle)}</title>
               <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${c.w}" height="${c.h}" rx="3" fill="${pal.fill}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
               <text x="${cx.toFixed(1)}" y="${(c.y + 9).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="900" fill="${pal.dark}" font-family="monospace">${escapeHtmlAttr(c.colCode.replace('-', ''))}</text>
@@ -12299,7 +12384,7 @@
             </g>`;
         }
         return `
-          <g${clickAttr}>
+          <g${clickAttr}${opacityAttr}>${hlRing}
             <title>${escapeHtmlAttr(c.colCode + ' [' + c.yearText + '] — ' + c.detailTitle)}</title>
             <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${c.w}" height="${c.h}" rx="3" fill="${pal.fill}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
             <rect x="${(c.x + 2).toFixed(1)}" y="${(c.y + 2).toFixed(1)}" width="${(c.w - 4).toFixed(1)}" height="9.5" rx="1.5" fill="${pal.badge}"/>
@@ -13274,6 +13359,217 @@
       }
     }
 
+
+    // =========================================================================
+    // MODO ENTREGA (FASE 2 PMO) + MODO EDICIÓN (OCULTO EN ESQUINA) + RESUMEN OBRA
+    // =========================================================================
+    const EDITOR_MODE_SESSION_KEY = 'fdm_editor_mode_v1';
+
+    function isEditorModeEnabled() {
+      try { return sessionStorage.getItem(EDITOR_MODE_SESSION_KEY) === '1'; } catch (e) { return false; }
+    }
+
+    function applyDeliveryModeState(opts) {
+      const editorOn = isEditorModeEnabled();
+      const body = document && document.body;
+      if (body && body.classList) {
+        body.classList.toggle('delivery-mode', !editorOn);
+      }
+      const btn = document.getElementById('btnToggleEditorMode');
+      if (btn) {
+        btn.classList.toggle('editing', editorOn);
+        btn.innerHTML = editorOn ? '✏️ Edición' : '🔒';
+        btn.title = editorOn
+          ? 'Volver a Modo Entrega PMO (solo lectura Fase 2) — Ctrl+Shift+E'
+          : 'Activar Modo Edición (Consultor) — Ctrl+Shift+E';
+      }
+      const searchInp = document.getElementById('searchInput');
+      if (!editorOn) {
+        currentScope = 'TDR_2022_2025';
+        currentLayerView = 'FASE2';
+        currentSort = 'ARCHIVE_BLOCK_ASC';
+        currentFilter = 'ALL';
+        const sortSel = document.getElementById('sortSelect');
+        if (sortSel) sortSel.value = 'ARCHIVE_BLOCK_ASC';
+        if (searchInp) searchInp.placeholder = '🔍 Buscar obra, CUI, contratista, contrato o documento dentro de cualquier caja Fase 2...';
+      } else if (opts && !opts.initial) {
+        currentScope = 'CIVIL';
+        currentLayerView = 'SMART';
+        currentSort = 'PRIORITY_AUDIT';
+        if (searchInp) searchInp.placeholder = 'Buscar obra, pseudónimo, CUI, provincia, status Excel, ambiente, caja...';
+      }
+      if (typeof projectsData !== 'undefined' && Array.isArray(projectsData) && projectsData.length) {
+        filterTable();
+        if (typeof renderAnalyticsDashboard === 'function') renderAnalyticsDashboard();
+      }
+    }
+
+    function toggleEditorMode(forceState) {
+      const next = (typeof forceState === 'boolean') ? forceState : !isEditorModeEnabled();
+      try { sessionStorage.setItem(EDITOR_MODE_SESSION_KEY, next ? '1' : '0'); } catch (e) {}
+      applyDeliveryModeState({ initial: false });
+      showToast(next ? '✏️ Modo Edición activado (controles completos visibles)' : '🔒 Modo Entrega PMO activado (vista limpia Fase 2)');
+    }
+
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && String(e.key || '').toUpperCase() === 'E') {
+          e.preventDefault();
+          toggleEditorMode();
+        }
+      });
+    }
+
+    function escapeAndHighlight(text, q) {
+      const safe = escapeHtmlAttr(String(text || ''));
+      const cleanQ = String(q || '').trim();
+      if (!cleanQ) return safe;
+      const re = new RegExp(`(${cleanQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      return safe.replace(re, '<span class="ent-hl">$1</span>');
+    }
+
+    function renderDrawerEntregaView(obraId) {
+      const container = document.getElementById('drawerTabContentEntrega');
+      const p = (projectsData || []).find(x => Number(x.id) === Number(obraId));
+      if (!container || !p) return;
+
+      const sitInfo = getSituationalInfo(p);
+      const fdg = typeof getFichaDatosGen === 'function' ? getFichaDatosGen(p.id) : null;
+      const boxes = (typeof getProjectPhysicalBoxesList === 'function'
+        ? getProjectPhysicalBoxesList(p.id, { includeSueltoFallback: false })
+        : []).filter(b => b.isFase2);
+      const cntEl = document.getElementById('drawerCountEntregaBoxes');
+      if (cntEl) cntEl.textContent = String(boxes.length);
+
+      const fData = fieldPhotosMap[p.id] || { fotos: [] };
+      const f2Fotos = (fData.fotos || []).filter(f => typeof isFase2Photo === 'function' && isFase2Photo(f));
+
+      const model = typeof buildPlano27ColumnsModel === 'function' ? buildPlano27ColumnsModel() : null;
+      const pl = model && Array.isArray(model.placements)
+        ? model.placements.find(x => Number(x.work && x.work.id) === Number(p.id))
+        : null;
+
+      const ejecFmt = `S/ ${Number(p.costo_ejec || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const iniStr = hasValidStart(p) ? p.fecha_inicio : '—';
+      const finStr = hasValidEnd(p) ? (p.fecha_termino_verificada_ing || p.fecha_culminacion_real) : (sitInfo.group === 'EN_EJEC' ? 'En ejecución' : '—');
+      const sustStr = p.resolucion_liquidacion || (fdg && fdg.obra && fdg.obra.condicion_obra) || p.acta_recepcion || '';
+
+      const renderKvRows = (fields, dataObj) => fields.map(([k, lbl]) => {
+        const val = (dataObj && dataObj[k]) ? String(dataObj[k]).trim() : '';
+        return `<tr><td class="k">${escapeHtmlAttr(lbl)}</td><td class="v">${escapeHtmlAttr(val || '—')}</td></tr>`;
+      }).join('');
+
+      const f2LocationHtml = pl
+        ? `
+          <div style="background:#EFF6FF; border:1px solid #93C5FD; border-radius:8px; padding:0.5rem 0.75rem; font-size:0.8rem; color:#1E3A8A; font-weight:800; margin-bottom:0.6rem;">
+            📍 Ubicación Física en <strong>ALMACÉN-TECHO</strong>: ${escapeHtmlAttr(pl.zoneLabel)} • Columna(s): <span style="font-family:monospace; background:#DBEAFE; padding:1px 6px; border-radius:4px;">${escapeHtmlAttr(pl.colRange)}</span> • Nivel: <strong>${escapeHtmlAttr(pl.level)}</strong>
+          </div>
+          <div style="border:1.5px solid #CBD5E1; border-radius:8px; overflow:hidden; background:#FFFFFF;">
+            ${buildPlanoAlmacenSvgHtml(model, { interactive: false, highlightObraId: p.id })}
+          </div>`
+        : `
+          <div style="background:#FEF2F2; border:1px solid #FECACA; border-radius:8px; padding:0.65rem 0.85rem; font-size:0.8rem; color:#991B1B; font-weight:700;">
+            🚧 Expediente activo en <strong>Oficina PMO</strong> (Obra iniciada en 2025 — zona morada reservada en Almacén-Techo sin encajonado físico aún).
+          </div>`;
+
+      const globalQ = (document.getElementById('searchInput')?.value || '').trim();
+      const boxesHtml = boxes.length
+        ? boxes.map(b => {
+            const boxCode = b.cod || b.codigo || '';
+            const rows = (b.rows && b.rows.length) ? b.rows : [{ num: '01', contenido: boxCode }];
+            const boxFotos = f2Fotos.filter(f => String(f.codigo_caja || '').trim() === boxCode);
+            const rowHtml = rows.map(r => {
+              const hit = globalQ && String(r.contenido || '').toLowerCase().includes(globalQ.toLowerCase());
+              return `<tr class="${hit ? 'ent-match-row' : ''}" data-ent-txt="${escapeHtmlAttr((r.contenido || '').toLowerCase())}">
+                <td style="width:42px; text-align:center; font-family:monospace; font-weight:800;">${escapeHtmlAttr(r.num || '')}</td>
+                <td>${escapeAndHighlight(r.contenido || '', globalQ)}</td>
+              </tr>`;
+            }).join('');
+            const thumbsHtml = boxFotos.length
+              ? `<div class="ent-thumbs">${boxFotos.map(f => {
+                  const rawUrl = f.thumbnail || (typeof getPhotoUrl === 'function' ? getPhotoUrl(f, 400) : f.url) || '';
+                  const fullUrl = (typeof getPhotoUrl === 'function' ? getPhotoUrl(f, 1600) : f.url) || rawUrl;
+                  return `<img src="${escapeHtmlAttr(rawUrl)}" alt="${escapeHtmlAttr(boxCode)}" loading="lazy" onclick="openDashboardLightbox('${escapeHtmlAttr(fullUrl)}')" title="${escapeHtmlAttr(boxCode)}">`;
+                }).join('')}</div>`
+              : '';
+            const searchBlob = `${boxCode} ${b.amb} ${b.estante || ''} ${rows.map(r => r.contenido || '').join(' ')}`.toLowerCase();
+            return `
+              <div class="ent-box-card" data-ent-box-blob="${escapeHtmlAttr(searchBlob)}">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                  <div>
+                    <span style="background:#065F46; color:#FFFFFF; padding:2px 9px; border-radius:6px; font-family:monospace; font-weight:900; font-size:0.82rem;">📦 ${escapeHtmlAttr(boxCode)}</span>
+                    <span style="margin-left:6px; font-size:0.78rem; font-weight:800; color:#047857;">📍 ${escapeHtmlAttr(b.amb || 'ALMACÉN-TECHO')}${b.estante ? ' • ' + escapeHtmlAttr(b.estante) : ''}</span>
+                  </div>
+                  <span style="font-size:0.73rem; font-weight:800; color:#065F46;">${rows.length} contenido(s) • ${boxFotos.length} foto(s)</span>
+                </div>
+                <table class="ent-rot-tbl">
+                  <thead><tr><th style="width:42px; text-align:center;">N°</th><th>CONTENIDO DOCUMENTAL DEL RÓTULO OFICIAL A4</th></tr></thead>
+                  <tbody>${rowHtml}</tbody>
+                </table>
+                ${thumbsHtml}
+              </div>`;
+          }).join('')
+        : `<div style="padding:0.75rem; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; color:#475569; font-size:0.8rem;">Esta obra aún no registra cajas físicas en Fase 2 dentro de Almacén-Techo.</div>`;
+
+      container.innerHTML = `
+        <div class="ent-card">
+          <div class="ent-card-hdr">
+            <h3>📋 Resumen y Ficha de Datos Generales</h3>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button type="button" class="armador-chip" onclick="fichaDatosGenSelectedId=${p.id}; imprimirFichasDatosGen(false);" style="background:#EFF6FF; border-color:#93C5FD; color:#1E3A8A; font-weight:800;">🖨️ Imprimir Ficha A4</button>
+              <button type="button" class="armador-chip" onclick="fichaDatosGenSelectedId=${p.id}; descargarFichasDatosGenDocx(false);" style="background:#CCFBF1; border-color:#5EEAD4; color:#0F766E; font-weight:800;">📘 Word (.docx)</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; margin-bottom:0.75rem; padding:0.55rem 0.75rem; background:#F8FAFC; border-radius:8px; border:1px solid #E2E8F0; font-size:0.78rem;">
+            <span class="sit-badge ${sitInfo.cls}">${escapeHtmlAttr(sitInfo.label)}</span>
+            <span><strong>Inicio:</strong> ${escapeHtmlAttr(iniStr)}</span>
+            <span><strong>Término:</strong> ${escapeHtmlAttr(finStr)}</span>
+            <span><strong>Ejecutado:</strong> ${escapeHtmlAttr(ejecFmt)}</span>
+            ${sustStr ? `<div style="flex-basis:100%; color:#334155; font-size:0.75rem;"><strong>Sustento PMO:</strong> ${escapeHtmlAttr(sustStr)}</div>` : ''}
+          </div>
+          <div class="ent-kv-grid">
+            <div>
+              <div class="ent-kv-sub">I.1 DEL CONTRATO DE OBRA</div>
+              <table class="ent-kv-tbl"><tbody>${renderKvRows(FDG_OBRA_FIELDS, fdg && fdg.obra)}</tbody></table>
+            </div>
+            <div>
+              <div class="ent-kv-sub">I.2 DEL CONTRATO DE SUPERVISIÓN</div>
+              <table class="ent-kv-tbl"><tbody>${renderKvRows(FDG_SUP_FIELDS, fdg && fdg.supervision)}</tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="ent-card">
+          <div class="ent-card-hdr">
+            <h3>🗺️ Ubicación de las Cajas en el Esquema (ALMACÉN-TECHO)</h3>
+            <button type="button" class="armador-chip" onclick="openPlanoAlmacenModal()" style="background:#E0F2FE; border-color:#7DD3FC; color:#0369A1; font-weight:800;">🔍 Ver Plano Completo A4</button>
+          </div>
+          ${f2LocationHtml}
+        </div>
+
+        <div class="ent-card">
+          <div class="ent-card-hdr">
+            <h3>📦 Buscador y Contenido de Cajas Consolidadas — Fase 2 (${boxes.length})</h3>
+            <input type="text" id="drawerEntregaBoxSearch" value="${escapeHtmlAttr(globalQ)}" oninput="filterDrawerEntregaBoxes()" placeholder="🔍 Buscar documento, valorización, informe o caja en esta obra..." style="flex:1 1 260px; max-width:390px; padding:0.38rem 0.65rem; border:1.5px solid #93C5FD; border-radius:8px; font-size:0.78rem;">
+          </div>
+          <div id="drawerEntregaBoxesList">${boxesHtml}</div>
+        </div>
+      `;
+    }
+
+    function filterDrawerEntregaBoxes() {
+      const q = (document.getElementById('drawerEntregaBoxSearch')?.value || '').trim().toLowerCase();
+      document.querySelectorAll('#drawerEntregaBoxesList .ent-box-card').forEach(card => {
+        const blob = card.dataset.entBoxBlob || '';
+        const match = !q || blob.includes(q);
+        card.style.display = match ? 'block' : 'none';
+        card.querySelectorAll('tr[data-ent-txt]').forEach(tr => {
+          const t = tr.dataset.entTxt || '';
+          tr.classList.toggle('ent-match-row', !!(q && t.includes(q)));
+        });
+      });
+    }
+
     // Initialize
     window.addEventListener('DOMContentLoaded', loadProjects);
   </script>
@@ -13764,5 +14060,6 @@
     </div>
     <img id="dashboardLightboxImg" src="" onclick="toggleClickZoomLightbox(event)" title="Clic para acercar/alejar">
   </div>
+  <button type="button" id="btnToggleEditorMode" class="mode-lock-btn" onclick="toggleEditorMode()" title="Activar Modo Edición (Consultor) — Ctrl+Shift+E">🔒</button>
 </body>
 </html>
