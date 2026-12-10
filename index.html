@@ -570,8 +570,10 @@
     .ent-rot-tbl td { padding: 4px 7px; border-bottom: 1px solid #E2E8F0; color: #0F172A; }
     .ent-rot-tbl tr.ent-match-row { background: #FEF08A; }
     .ent-hl { background: #FDE047; color: #0F172A; padding: 0 2px; border-radius: 3px; font-weight: 900; }
-    .ent-thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.55rem; }
-    .ent-thumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; border: 1.5px solid #94A3B8; cursor: zoom-in; }
+    .ent-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.6rem; }
+    .ent-thumb-item { width: 88px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
+    .ent-thumb-item img { width: 100%; height: 74px; object-fit: cover; display: block; cursor: zoom-in; background: #F1F5F9; }
+    .ent-thumb-cap { display: flex; justify-content: space-between; align-items: center; padding: 2px 5px; font-size: 0.63rem; font-weight: 800; color: #334155; background: #F8FAFC; border-top: 1px solid #E2E8F0; gap: 2px; }
   </style>
 </head>
 <body class="delivery-mode">
@@ -1085,30 +1087,39 @@
     // Sincronización con Datos de Campo (IndexedDB y Cache Cloud)
     let fieldPhotosMap = {}; // obra_id -> { fotos: [], ubicacion: '', notas: '' }
 
+    function extractDriveFileId(val) {
+      const str = String(val || '').trim();
+      if (!str) return '';
+      const mD = str.match(/\/d\/([-\w]{25,})/);
+      if (mD) return mD[1];
+      const mQ = str.match(/[?&]id=([-\w]{25,})/);
+      if (mQ) return mQ[1];
+      const mAny = str.match(/([-\w]{25,})/);
+      return mAny ? mAny[1] : '';
+    }
+
     // Conversor inteligente de URLs de Google Drive a imágenes directas para navegador
     function resolveDirectImageUrl(url, fileId) {
       if (!url && !fileId) return '';
       if (url && (url.startsWith('data:image/') || url.startsWith('blob:'))) return url;
-      let id = fileId || '';
-      if (!id && url) {
-        const m = url.match(/[-\w]{25,}/);
-        if (m) id = m[0];
-      }
+      const id = extractDriveFileId(fileId) || extractDriveFileId(url);
       if (!id) return url || '';
       // Retorna endpoint de thumbnail optimizado de Google (alta resolución, CORS habilitado)
       return `https://drive.google.com/thumbnail?id=${id}&sz=w1600`;
     }
 
     function handleDriveImgError(img, idOrUrl) {
-      if (!img || img.dataset.errorHandled) return;
-      let id = idOrUrl;
-      if (!id || id.length < 25) {
-        const m = (img.src || '').match(/id=([-\w]{25,})/);
-        if (m) id = m[1];
-      }
-      if (id && id.length >= 25) {
-        img.dataset.errorHandled = "1";
+      if (!img) return;
+      const id = extractDriveFileId(idOrUrl) || extractDriveFileId(img.src);
+      if (!id) return;
+      const stage = img.dataset.errorStage || (img.dataset.errorHandled ? '1' : '0');
+      if (stage === '0') {
+        img.dataset.errorStage = '1';
+        img.dataset.errorHandled = '1';
         img.src = `https://lh3.googleusercontent.com/d/${id}=w1600`;
+      } else if (stage === '1') {
+        img.dataset.errorStage = '2';
+        img.src = `https://drive.google.com/uc?export=view&id=${id}`;
       }
     }
 
@@ -13443,6 +13454,7 @@
 
       const fData = fieldPhotosMap[p.id] || { fotos: [] };
       const f2Fotos = (fData.fotos || []).filter(f => typeof isFase2Photo === 'function' && isFase2Photo(f));
+      const f2RawMap = new Map((typeof getFase2BoxesForObra === 'function' ? getFase2BoxesForObra(p.id) : []).map(x => [String(x.codigo || '').trim(), x]));
 
       const model = typeof buildPlano27ColumnsModel === 'function' ? buildPlano27ColumnsModel() : null;
       const pl = model && Array.isArray(model.placements)
@@ -13477,7 +13489,21 @@
         ? boxes.map(b => {
             const boxCode = b.cod || b.codigo || '';
             const rows = (b.rows && b.rows.length) ? b.rows : [{ num: '01', contenido: boxCode }];
-            const boxFotos = f2Fotos.filter(f => String(f.codigo_caja || '').trim() === boxCode);
+            const rawBox = f2RawMap.get(boxCode) || {};
+            const mergedRawFotos = [
+              ...f2Fotos.filter(f => String(f.codigo_caja || '').trim() === boxCode),
+              ...(Array.isArray(rawBox.attachedFotos) ? rawBox.attachedFotos : []),
+              ...(Array.isArray(rawBox.copiedExtFotos) ? rawBox.copiedExtFotos : [])
+            ];
+            const seenFotoKeys = new Set();
+            const boxFotosRaw = mergedRawFotos.filter(f => {
+              if (!f || typeof f !== 'object') return false;
+              const dk = extractDriveFileId(f.file_id || f.drive_url) || f.dataUrl || f.url || f.id;
+              if (!dk || seenFotoKeys.has(dk)) return false;
+              seenFotoKeys.add(dk);
+              return true;
+            });
+            const boxFotos = typeof sortFase2BoxPhotos === 'function' ? sortFase2BoxPhotos(boxFotosRaw) : boxFotosRaw;
             const rowHtml = rows.map(r => {
               const hit = globalQ && String(r.contenido || '').toLowerCase().includes(globalQ.toLowerCase());
               return `<tr class="${hit ? 'ent-match-row' : ''}" data-ent-txt="${escapeHtmlAttr((r.contenido || '').toLowerCase())}">
@@ -13486,10 +13512,18 @@
               </tr>`;
             }).join('');
             const thumbsHtml = boxFotos.length
-              ? `<div class="ent-thumbs">${boxFotos.map(f => {
-                  const rawUrl = f.thumbnail || (typeof getPhotoUrl === 'function' ? getPhotoUrl(f, 400) : f.url) || '';
-                  const fullUrl = (typeof getPhotoUrl === 'function' ? getPhotoUrl(f, 1600) : f.url) || rawUrl;
-                  return `<img src="${escapeHtmlAttr(rawUrl)}" alt="${escapeHtmlAttr(boxCode)}" loading="lazy" onclick="openDashboardLightbox('${escapeHtmlAttr(fullUrl)}')" title="${escapeHtmlAttr(boxCode)}">`;
+              ? `<div class="ent-thumbs">${boxFotos.map((f, fIdx) => {
+                  const directUrl = resolveDirectImageUrl(f.dataUrl || f.url || f.thumbnail, f.file_id || f.drive_url);
+                  const fidOrUrl = f.file_id || f.drive_url || '';
+                  const isIt = typeof isFase2ItemPhoto === 'function' && isFase2ItemPhoto(f);
+                  const nIt = typeof extractFase2ItemNum === 'function' ? extractFase2ItemNum(f) : 0;
+                  const lbl = isIt ? `IT${nIt > 0 ? String(nIt).padStart(2, '0') : fIdx + 1}` : 'Exterior';
+                  const drvHref = f.drive_url || (extractDriveFileId(fidOrUrl) ? `https://drive.google.com/file/d/${extractDriveFileId(fidOrUrl)}/view` : '');
+                  const drvA = drvHref ? `<a href="${escapeHtmlAttr(drvHref)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir en Drive" style="text-decoration:none;">🔗</a>` : '';
+                  return `<div class="ent-thumb-item">
+                    <img src="${escapeHtmlAttr(directUrl)}" referrerpolicy="no-referrer" loading="lazy" alt="${escapeHtmlAttr(boxCode + ' ' + lbl)}" onclick="openDashboardLightbox('${escapeHtmlAttr(directUrl)}')" onerror="handleDriveImgError(this, '${escapeHtmlAttr(fidOrUrl)}')" title="${escapeHtmlAttr(boxCode + ' — Clic para ampliar')}">
+                    <div class="ent-thumb-cap"><span>${escapeHtmlAttr(lbl)}</span>${drvA}</div>
+                  </div>`;
                 }).join('')}</div>`
               : '';
             const searchBlob = `${boxCode} ${b.amb} ${b.estante || ''} ${rows.map(r => r.contenido || '').join(' ')}`.toLowerCase();
@@ -14058,7 +14092,7 @@
       <button type="button" class="lightbox-tool-btn" onclick="resetDashboardLightboxZoom()" title="Restaurar tamaño">↺ 100%</button>
       <button type="button" class="lightbox-close-btn" onclick="closeDashboardLightbox()" title="Cerrar">✕</button>
     </div>
-    <img id="dashboardLightboxImg" src="" onclick="toggleClickZoomLightbox(event)" title="Clic para acercar/alejar">
+    <img id="dashboardLightboxImg" src="" referrerpolicy="no-referrer" onclick="toggleClickZoomLightbox(event)" title="Clic para acercar/alejar">
   </div>
   <button type="button" id="btnToggleEditorMode" class="mode-lock-btn" onclick="toggleEditorMode()" title="Activar Modo Edición (Consultor) — Ctrl+Shift+E">🔒</button>
 </body>
