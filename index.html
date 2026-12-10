@@ -160,6 +160,8 @@
     .row-qbtn.f02:hover { background: #CCFBF1; }
     .row-qbtn.pdf { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
     .row-qbtn.pdf:hover { background: #FDE68A; }
+    .row-qbtn.fdg { background: #EDE9FE; border-color: #C4B5FD; color: #5B21B6; }
+    .row-qbtn.fdg:hover { background: #DDD6FE; }
 
     /* Badges */
     .badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
@@ -526,6 +528,21 @@
     .plano-mode-btn { background: #FFFFFF; border: 1.5px solid #CBD5E1; color: #334155; padding: 0.38rem 0.72rem; border-radius: 7px; font-size: 0.74rem; font-weight: 800; cursor: pointer; transition: all 0.14s; }
     .plano-mode-btn:hover { border-color: #2563EB; color: #1D4ED8; }
     .plano-mode-btn.active { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
+    .fdg-sheet { background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 1.1rem 1.35rem; box-shadow: 0 2px 10px rgba(15,23,42,0.05); font-family: Arial, Helvetica, sans-serif; color: #0F172A; }
+    .fdg-bar { font-family: monospace; font-weight: 900; font-size: 0.78rem; color: #0F172A; overflow: hidden; white-space: nowrap; user-select: none; }
+    .fdg-title { font-size: 0.92rem; font-weight: 900; line-height: 1.35; padding: 0.35rem 0; color: #0F172A; text-transform: uppercase; }
+    .fdg-status { font-size: 0.74rem; font-weight: 700; padding: 0.35rem 0.6rem; margin: 0.45rem 0 0.65rem; border-radius: 6px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; }
+    .fdg-h1 { font-size: 0.9rem; font-weight: 900; color: #1E3A8A; margin-top: 0.4rem; letter-spacing: 0.3px; }
+    .fdg-h2 { font-size: 0.84rem; font-weight: 900; color: #0F172A; margin: 0.2rem 0 0.45rem; border-bottom: 1.5px solid #CBD5E1; padding-bottom: 0.2rem; }
+    .fdg-row { display: grid; grid-template-columns: 240px 16px 1fr; align-items: center; gap: 4px; margin-bottom: 0.32rem; }
+    .fdg-row label { font-size: 0.79rem; font-weight: 700; color: #1E293B; }
+    .fdg-colon { font-weight: 900; color: #475569; text-align: center; }
+    .fdg-row input { padding: 0.34rem 0.55rem; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.8rem; color: #0F172A; background: #F8FAFC; font-family: inherit; width: 100%; }
+    .fdg-row input:focus { outline: none; border-color: #7C3AED; background: #FFFFFF; box-shadow: 0 0 0 2px rgba(124,58,237,0.14); }
+    @media (max-width: 640px) {
+      .fdg-row { grid-template-columns: 1fr; gap: 2px; margin-bottom: 0.5rem; }
+      .fdg-colon { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -626,6 +643,9 @@
         <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#0369A1,#0284C7); border-color:#38BDF8;" onclick="openPlanoAlmacenModal()" title="Ver e imprimir el Plano Arquitectónico de Almacén-Techo con columnas cronológicas y Carteles de Años tamaño Hoja Bond A4">
           🗺️ Plano Almacén-Techo + Años A4
         </button>
+        <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#5B21B6,#7C3AED); border-color:#A78BFA;" onclick="openFichaDatosGenModal()" title="Ver, editar, imprimir en A4 o exportar a Word (.docx) las Fichas de Datos Generales (Contrato de Obra y Supervisión)">
+          📋 Fichas Datos Generales
+        </button>
         <button type="button" class="btn-archive-plan" style="background:linear-gradient(135deg,#0F766E,#0D9488); border-color:#14B8A6;" onclick="imprimirFichasAuditoriaTdrDirecto()" title="Imprimir o guardar en PDF las Fichas PMO-F02 de todas las obras TDR 2022–2025 ordenadas por bloque">
           📄 Fichas PMO-F02 (TDR)
         </button>
@@ -716,6 +736,7 @@
         <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0; flex-wrap:wrap;">
           <button type="button" onclick="abrirFichaCampoDeObra(selectedProjectId)" style="background:#0F766E; color:#FFFFFF; border:1px solid #5EEAD4; border-radius:8px; padding:0.42rem 0.72rem; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="Abrir el formulario móvil/gabinete solo con los campos de tu O/S para llenar en campo">📝 Llenar Ficha Campo</button>
           <button type="button" onclick="imprimirFichaAuditoriaObra(selectedProjectId)" style="background:#F59E0B; color:#0F172A; border:none; border-radius:8px; padding:0.42rem 0.78rem; font-size:0.75rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="Imprimir o guardar en PDF la Ficha Técnica / Hoja de Auditoría PMO-F02 de esta obra">📄 Ficha Auditoría (PMO-F02)</button>
+          <button type="button" onclick="openFichaDatosGenModal(selectedProjectId)" style="background:#7C3AED; color:#FFFFFF; border:1px solid #C4B5FD; border-radius:8px; padding:0.42rem 0.78rem; font-size:0.75rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="Ver o editar la Ficha de Datos Generales (Contrato de Obra y Supervisión) de esta obra">📋 Datos Generales</button>
           <button class="close-btn" onclick="closeDrawer()" style="position:static;">&times;</button>
         </div>
       </div>
@@ -3695,7 +3716,8 @@
         f1: getFase1StatusMap(),
         ps: typeof getProjectPseudonymsMap === 'function' ? getProjectPseudonymsMap() : {},
         reloc: typeof getArchiveRelocationMap === 'function' ? getArchiveRelocationMap() : {},
-        plano: typeof getPlanoAlmacenOverridesMap === 'function' ? getPlanoAlmacenOverridesMap() : {}
+        plano: typeof getPlanoAlmacenOverridesMap === 'function' ? getPlanoAlmacenOverridesMap() : {},
+        fdg: typeof getFichasDatosGenMap === 'function' ? getFichasDatosGenMap() : {}
       };
     }
 
@@ -3916,6 +3938,8 @@
       const mergedReloc = mergeSimpleMap(localReloc, cloudState.reloc);
       const localPlano = typeof getPlanoAlmacenOverridesMap === 'function' ? getPlanoAlmacenOverridesMap() : {};
       const mergedPlano = mergeSimpleMap(localPlano, cloudState.plano);
+      const localFdg = typeof getFichasDatosGenMap === 'function' ? getFichasDatosGenMap() : {};
+      const mergedFdg = mergeSimpleMap(localFdg, cloudState.fdg);
 
       if (changedLocal) {
         saveFase2BoxesMap(mergedF2, { skipCloudSync: true });
@@ -3924,6 +3948,7 @@
         if (typeof saveProjectPseudonymsMap === 'function') saveProjectPseudonymsMap(mergedPs, { skipCloudSync: true });
         try { localStorage.setItem('fdm_archive_relocation_v1', JSON.stringify(mergedReloc)); } catch (e) {}
         if (typeof savePlanoAlmacenOverridesMap === 'function') savePlanoAlmacenOverridesMap(mergedPlano, { skipCloudSync: true });
+        if (typeof saveFichasDatosGenMap === 'function') saveFichasDatosGenMap(mergedFdg, { skipCloudSync: true });
       }
 
       if (!needsCloudPush && cloudState.updatedAt) {
@@ -6640,6 +6665,7 @@
             <button type="button" class="row-qbtn f2" onclick="openDrawer(${p.id}); switchDrawerTab('FASE2');" title="Abrir pestaña Archivo Final Fase 2">🏛️ Fase 2 (${layer.f2Count || 0})</button>
             <button type="button" class="row-qbtn f02" onclick="abrirFichaCampoDeObra(${p.id})" title="Llenar o editar Ficha Campo (F02)">${hasF02Data ? '✅ Ficha F02' : '📝 Campo F02'}</button>
             <button type="button" class="row-qbtn pdf" onclick="imprimirFichaAuditoriaObra(${p.id})" title="Imprimir o guardar PDF de Ficha Auditoría PMO-F02">📄 PMO-F02</button>
+            <button type="button" class="row-qbtn fdg" onclick="openFichaDatosGenModal(${p.id})" title="Ver, editar o imprimir Ficha de Datos Generales (Contrato de Obra y Supervisión)">📋 Datos</button>
           </div>
         ` : '';
 
@@ -11566,6 +11592,29 @@
           parts.push(html);
           return b;
         },
+        pageBreak() {
+          parts.push('<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>');
+          return b;
+        },
+        kvTable(rows, widths = [3700, 300, 5638], fontSz = 21) {
+          const tblGridXml = `<w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+          let html = '<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:jc w:val="left"/>'
+            + '<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>'
+            + '<w:tblLayout w:type="fixed"/></w:tblPr>'
+            + tblGridXml;
+          const rPr = `<w:rPr><w:color w:val="000000"/><w:sz w:val="${fontSz}"/><w:szCs w:val="${fontSz}"/></w:rPr>`;
+          rows.forEach(r => {
+            html += '<w:tr><w:trPr><w:cantSplit/></w:trPr>';
+            [r[0], ':', r[1]].forEach((txt, i) => {
+              html += `<w:tc><w:tcPr><w:tcW w:w="${widths[i]}" w:type="dxa"/><w:tcMar><w:top w:w="10" w:type="dxa"/><w:bottom w:w="10" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tcMar><w:vAlign w:val="top"/></w:tcPr>`
+                + `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr>${runsWithLineBreaks(String(txt ?? ''), rPr)}</w:p></w:tc>`;
+            });
+            html += '</w:tr>';
+          });
+          html += '</w:tbl>';
+          parts.push(html);
+          return b;
+        },
         buildDocumentXml() {
           return parts.join('')
             + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
@@ -11915,13 +11964,26 @@
     const PLANO_ALMACEN_PREFS_KEY = 'fdm_plano_almacen_prefs_v1';
     let selectedPlanoColNum = null;
 
+    // Solo los años que FÍSICAMENTE tienen cajas en la azotea (verificado con fotos reales): 2021–2024.
+    // No existe ninguna caja 2025 en ALMACÉN-TECHO todavía.
+    const PLANO_ROOF_YEARS = ['2021_CULM', '2022', '2023', '2024'];
     const PLANO_YEAR_PALETTE = {
-      '2021_CULM': { yearText: '2021', subText: 'INICIO 2021 • CULM. 2022–2023', codePrefix: 'F21 / A21', stroke: '#6D28D9', fill: '#EDE9FE', dark: '#4C1D95', badge: '#7C3AED' },
+      '2021_CULM': { yearText: '2021', subText: 'OBRAS INICIADAS EN EL AÑO 2021', codePrefix: 'F21 / A21', stroke: '#6D28D9', fill: '#EDE9FE', dark: '#4C1D95', badge: '#7C3AED' },
       '2022':      { yearText: '2022', subText: 'OBRAS INICIADAS EN EL AÑO 2022', codePrefix: 'F22 / A22', stroke: '#1D4ED8', fill: '#DBEAFE', dark: '#1E3A8A', badge: '#2563EB' },
       '2023':      { yearText: '2023', subText: 'OBRAS INICIADAS EN EL AÑO 2023', codePrefix: 'F23 / A23', stroke: '#0F766E', fill: '#CCFBF1', dark: '#134E4A', badge: '#0D9488' },
-      '2024':      { yearText: '2024', subText: 'OBRAS INICIADAS EN EL AÑO 2024', codePrefix: 'F24 / A24', stroke: '#B45309', fill: '#FEF3C7', dark: '#78350F', badge: '#D97706' },
-      '2025':      { yearText: '2025', subText: 'OBRAS INICIADAS EN EL AÑO 2025', codePrefix: 'F25 / A25', stroke: '#B91C1C', fill: '#FEE2E2', dark: '#7F1D1D', badge: '#DC2626' }
+      '2024':      { yearText: '2024', subText: 'OBRAS INICIADAS EN EL AÑO 2024', codePrefix: 'F24 / A24', stroke: '#B45309', fill: '#FEF3C7', dark: '#78350F', badge: '#D97706' }
     };
+
+    // Distribución física REAL de la azotea (bosquejo + fotos): estantería de doble nivel
+    // (cajas ABAJO sobre parihuela + cajas ENCIMA sobre riel metálico). Cada obra tiene UNA ubicación fija.
+    const PLANO_ROOF_ZONES = [
+      { key: 'Z1', blkKey: '2021_CULM', tramo: 'SUR',   cols: [1, 2, 3],                label: 'Isla Central — Frente Sur (Derecha)',            flow: '⬅ SENTIDO CRONOLÓGICO (DERECHA A IZQUIERDA)', ids: [23, 24, 25, 28, 6, 15, 14, 17, 16, 29] },
+      { key: 'Z2', blkKey: '2022',      tramo: 'SUR',   cols: [4, 5, 6, 7, 8],          label: 'Isla Central — Frente Sur (Centro)',             flow: '⬅ SENTIDO CRONOLÓGICO (DERECHA A IZQUIERDA)', ids: [48, 52, 19, 9] },
+      { key: 'Z3', blkKey: '2023',      tramo: 'SUR',   cols: [9, 10, 11, 12],          label: 'Isla Central — Frente Sur (Izquierda)',          flow: '⬅ SENTIDO CRONOLÓGICO (DERECHA A IZQUIERDA)', ids: [8, 64, 12] },
+      { key: 'Z4', blkKey: '2023',      tramo: 'NORTE', cols: [13, 14, 15, 16, 17, 18], label: 'Isla Central — Frente Norte (Izquierda)',        flow: 'SENTIDO CRONOLÓGICO (IZQUIERDA A DERECHA) ➡', ids: [45, 46, 44, 30, 22, 42, 53] },
+      { key: 'Z5', blkKey: '2024',      tramo: 'NORTE', cols: [19, 20, 21, 22, 23, 24], label: 'Isla Central — Frente Norte (Derecha)',          flow: 'SENTIDO CRONOLÓGICO (IZQUIERDA A DERECHA) ➡', ids: [156, 13, 49, 21] },
+      { key: 'Z6', blkKey: '2024',      tramo: 'ESTE',  cols: [25, 26, 27],             label: 'Módulo Vertical Este — Frente a Tanques Rotoplas', flow: '⬇ CONTINUACIÓN CRONOLÓGICA (FRENTE A TANQUES)', ids: [32] }
+    ];
 
     function getPlanoAlmacenOverridesMap() {
       try {
@@ -11941,7 +12003,7 @@
     }
 
     function getPlanoAlmacenPrefs() {
-      const def = { mode: 'CRONO_27', signOrient: 'landscape', signClean: false, boxesPerCol: 0 };
+      const def = { signOrient: 'landscape', signClean: false };
       try {
         const parsed = JSON.parse(localStorage.getItem(PLANO_ALMACEN_PREFS_KEY) || '{}');
         return Object.assign(def, (parsed && typeof parsed === 'object') ? parsed : {});
@@ -11961,9 +12023,6 @@
         const s = String(p.fecha_inicio || '');
         const mNum = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
         if (mNum) return `${mNum[3]}-${mNum[2].padStart(2, '0')}-${mNum[1].padStart(2, '0')}`;
-        const months = { enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06', julio: '07', agosto: '08', setiembre: '09', septiembre: '09', octubre: '10', noviembre: '11', diciembre: '12' };
-        const mTxt = s.toLowerCase().match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+(?:de|del)\s+(20\d{2})/);
-        if (mTxt && months[mTxt[2]]) return `${mTxt[3]}-${months[mTxt[2]]}-${mTxt[1].padStart(2, '0')}`;
         return '';
       })();
       if (!iso) return '';
@@ -11972,148 +12031,188 @@
       return `${parts[2]}/${parts[1]}/${parts[0].slice(2)}`;
     }
 
-    function getChronologicalTdrWorksForPlano() {
-      const tdr = (projectsData || []).filter(p => isProjectInTdr2022_2025(p)).sort(compareProjectsArchiveOrder);
-      return tdr.map((p, idx) => {
-        const blkKey = getProjectArchiveBlockKey(p) || '2022';
-        const boxes = typeof getProjectPhysicalBoxesList === 'function'
-          ? getProjectPhysicalBoxesList(p.id, { includeSueltoFallback: false })
-          : [];
-        const pseudo = (typeof getProjectPseudonym === 'function' ? getProjectPseudonym(p.id) : '')
-          || (typeof suggestProjectPseudonym === 'function' ? suggestProjectPseudonym(p.desc) : '')
-          || String(p.desc || '').slice(0, 34).toUpperCase();
-        return {
-          seq: idx + 1,
-          id: p.id,
-          project: p,
-          blkKey,
-          yearText: (PLANO_YEAR_PALETTE[blkKey] || PLANO_YEAR_PALETTE['2022']).yearText,
-          iniShort: formatShortMonthYear(p),
-          iniFull: hasValidStart(p) ? formatCompactDate(p.fecha_inicio) : '—',
-          pseudo,
-          boxCount: boxes.length,
-          boxCodes: boxes.map(b => b.cod)
-        };
-      });
+    function getPlanoRoofYearKeyForProject(p) {
+      const y = String((p && p.fecha_inicio_sort) || '').slice(0, 4);
+      if (y === '2021') return '2021_CULM';
+      if (y === '2022' || y === '2023' || y === '2024') return y;
+      return null;
     }
 
-    function buildPlano27ColumnsModel(modeOverride) {
-      const prefs = getPlanoAlmacenPrefs();
-      const mode = modeOverride || prefs.mode || 'CRONO_27';
-      const works = getChronologicalTdrWorksForPlano();
+    function buildPlanoWorkInfo(p) {
+      const blkKey = getPlanoRoofYearKeyForProject(p) || '2022';
+      let boxes = [];
+      try {
+        boxes = typeof getProjectPhysicalBoxesList === 'function'
+          ? getProjectPhysicalBoxesList(p.id, { includeSueltoFallback: false })
+          : [];
+      } catch (e) { boxes = []; }
+      const roofBoxes = boxes.filter(b => String(b.amb || '').toUpperCase().indexOf('ALMACEN-TECHO') === 0);
+      const useBoxes = roofBoxes.length ? roofBoxes : boxes;
+      const pseudo = (typeof getProjectPseudonym === 'function' ? getProjectPseudonym(p.id) : '')
+        || (typeof suggestProjectPseudonym === 'function' ? suggestProjectPseudonym(p.desc) : '')
+        || String(p.desc || '').slice(0, 34).toUpperCase();
+      return {
+        id: p.id,
+        project: p,
+        blkKey,
+        yearText: PLANO_YEAR_PALETTE[blkKey].yearText,
+        iniShort: formatShortMonthYear(p),
+        iniFull: (typeof hasValidStart === 'function' && hasValidStart(p) && typeof formatCompactDate === 'function') ? formatCompactDate(p.fecha_inicio) : (formatShortMonthYear(p) || '—'),
+        pseudo,
+        boxCount: useBoxes.length,
+        boxCodes: useBoxes.map(b => b.cod)
+      };
+    }
+
+    function getChronologicalTdrWorksForPlano() {
+      return buildPlano27ColumnsModel().works;
+    }
+
+    function planoCompactIds(list) {
+      if (!list || !list.length) return '';
+      if (list.length === 1) return `#${list[0].id}`;
+      return list.map(w => String(w.id)).join('·');
+    }
+
+    // Modelo ÚNICO y REAL de la azotea (sin modos alternativos)
+    function buildPlano27ColumnsModel() {
       const overrides = getPlanoAlmacenOverridesMap();
-      const cols = [];
-
-      function getTramoMeta(colNum) {
-        if (colNum <= 12) return { tramo: 'SUR', tramoLabel: 'Isla Central — Hilera Sur (Der ➔ Izq)', flowArrow: '⬅' };
-        if (colNum <= 24) return { tramo: 'NORTE', tramoLabel: 'Isla Central — Hilera Norte (Izq ➔ Der)', flowArrow: '➡' };
-        return { tramo: 'ESTE', tramoLabel: 'Módulo Vertical Este (Frente a Tanques)', flowArrow: '⬇' };
-      }
-
-      if (mode === 'BOSQUEJO_ZONA') {
-        // Proporción exacta del bosquejo físico:
-        // Sur (12 col, Der->Izq): C01..C03 = 2021 (3), C04..C08 = 2022 (5), C09..C12 = 2023 (4)
-        // Norte (12 col, Izq->Der): C13..C18 = 2023 (6), C19..C24 = 2024 (6)
-        // Este Vertical (3 col): C25..C26 = 2024 (2), C27 = 2025 (1)
-        const zoneSlots = [
-          '2021_CULM', '2021_CULM', '2021_CULM',
-          '2022', '2022', '2022', '2022', '2022',
-          '2023', '2023', '2023', '2023',
-          '2023', '2023', '2023', '2023', '2023', '2023',
-          '2024', '2024', '2024', '2024', '2024', '2024',
-          '2024', '2024', '2025'
-        ];
-        const byBlk = {};
-        ARCHIVE_BLOCK_ORDER.forEach(k => { byBlk[k] = works.filter(w => w.blkKey === k); });
-        const slotIndicesByBlk = {};
-        zoneSlots.forEach((bk, idx) => {
-          if (!slotIndicesByBlk[bk]) slotIndicesByBlk[bk] = [];
-          slotIndicesByBlk[bk].push(idx);
+      const byId = new Map((projectsData || []).map(p => [Number(p.id), p]));
+      const used = new Set();
+      const zoneWorks = PLANO_ROOF_ZONES.map(z => {
+        const list = [];
+        z.ids.forEach(id => {
+          const p = byId.get(Number(id));
+          if (p && !used.has(Number(id))) { used.add(Number(id)); list.push(buildPlanoWorkInfo(p)); }
         });
-        const assignedWorks = Array.from({ length: 27 }, () => []);
-        ARCHIVE_BLOCK_ORDER.forEach(bk => {
-          const wList = byBlk[bk] || [];
-          const sIdxs = slotIndicesByBlk[bk] || [];
-          if (!sIdxs.length) return;
-          wList.forEach((w, wi) => {
-            const targetPos = Math.min(sIdxs.length - 1, Math.floor((wi * sIdxs.length) / Math.max(1, wList.length)));
-            assignedWorks[sIdxs[targetPos]].push(w);
+        return list;
+      });
+
+      // Obras 2021–2024 que tengan cajas Fase 2 registradas en ALMACEN-TECHO y no estén aún en el plano: se agregan a su año.
+      try {
+        const f2Map = typeof getFase2BoxesMap === 'function' ? getFase2BoxesMap() : {};
+        Object.keys(f2Map || {}).forEach(oid => {
+          const idNum = Number(oid);
+          if (used.has(idNum)) return;
+          const ent = f2Map[oid];
+          const boxes = (ent && Array.isArray(ent.boxes)) ? ent.boxes : [];
+          if (!boxes.some(b => String((b && b.amb) || '').toUpperCase().indexOf('ALMACEN-TECHO') === 0)) return;
+          const p = byId.get(idNum);
+          const yk = getPlanoRoofYearKeyForProject(p);
+          if (!p || !yk) return;
+          let zIdx = -1;
+          PLANO_ROOF_ZONES.forEach((z, i) => { if (z.blkKey === yk && z.tramo !== 'ESTE') zIdx = i; });
+          if (zIdx < 0) return;
+          used.add(idNum);
+          zoneWorks[zIdx].push(buildPlanoWorkInfo(p));
+        });
+      } catch (e) {}
+
+      const sortChrono = (a, b) => String(a.project.fecha_inicio_sort || '9999').localeCompare(String(b.project.fecha_inicio_sort || '9999')) || (Number(a.id) - Number(b.id));
+      const colsMap = {};
+      const placements = [];
+
+      PLANO_ROOF_ZONES.forEach((z, zi) => {
+        const works = zoneWorks[zi].sort(sortChrono);
+        const nCols = z.cols.length;
+        const weights = works.map(w => Math.max(1, w.boxCount || 3));
+        const colAssign = z.cols.map(() => ({ abajo: [], encima: [] }));
+        const workCols = works.map(() => []);
+        const workLevel = works.map(() => 'ABAJO + ENCIMA');
+
+        if (works.length && works.length <= nCols) {
+          // Cada obra ocupa 1 o más columnas contiguas completas (abajo + encima), proporcional a sus cajas
+          const spans = works.map(() => 1);
+          let extra = nCols - works.length;
+          while (extra > 0) {
+            let best = 0, bestScore = -1;
+            spans.forEach((s, i) => { const sc = weights[i] / (s + 1); if (sc > bestScore) { bestScore = sc; best = i; } });
+            spans[best]++; extra--;
+          }
+          let cIdx = 0;
+          works.forEach((w, i) => {
+            for (let k = 0; k < spans[i]; k++) {
+              colAssign[cIdx].abajo.push(w); colAssign[cIdx].encima.push(w);
+              workCols[i].push(z.cols[cIdx]);
+              cIdx++;
+            }
+          });
+        } else if (works.length) {
+          // Más obras que columnas: varias obras comparten columna (unas ABAJO en parihuela, otras ENCIMA en riel)
+          const total = weights.reduce((s, v) => s + v, 0);
+          let acc = 0;
+          const colOf = works.map((w, i) => {
+            const mid = (acc + weights[i] / 2) / total;
+            acc += weights[i];
+            return Math.min(nCols - 1, Math.floor(mid * nCols));
+          });
+          for (let c = 0; c < nCols; c++) {
+            const idxs = colOf.map((cc, i) => cc === c ? i : -1).filter(i => i >= 0);
+            if (idxs.length === 1) {
+              const i = idxs[0];
+              colAssign[c].abajo.push(works[i]); colAssign[c].encima.push(works[i]);
+            } else {
+              const nAbajo = Math.ceil(idxs.length / 2);
+              idxs.forEach((i, k) => {
+                if (k < nAbajo) { colAssign[c].abajo.push(works[i]); workLevel[i] = 'ABAJO (PARIHUELA)'; }
+                else { colAssign[c].encima.push(works[i]); workLevel[i] = 'ENCIMA (RIEL)'; }
+              });
+            }
+            idxs.forEach(i => workCols[i].push(z.cols[c]));
+          }
+        }
+
+        z.cols.forEach((colNum, ci) => {
+          const pal = PLANO_YEAR_PALETTE[z.blkKey];
+          const a = colAssign[ci];
+          const uniq = [];
+          a.abajo.concat(a.encima).forEach(w => { if (!uniq.includes(w)) uniq.push(w); });
+          const boxesSum = uniq.reduce((s, w) => {
+            const span = workCols[works.indexOf(w)].length || 1;
+            return s + Math.round((w.boxCount || 0) / span);
+          }, 0);
+          colsMap[colNum] = {
+            colNum,
+            colCode: `C-${String(colNum).padStart(2, '0')}`,
+            blkKey: z.blkKey,
+            yearText: pal.yearText,
+            zoneKey: z.key,
+            tramo: z.tramo,
+            tramoLabel: z.label,
+            flowArrow: z.tramo === 'SUR' ? '⬅' : (z.tramo === 'NORTE' ? '➡' : '⬇'),
+            encimaLine: planoCompactIds(a.encima) || 'LIBRE',
+            abajoLine: planoCompactIds(a.abajo) || 'LIBRE',
+            topLine: uniq.length ? uniq.map(w => `#${w.id}`).join(',') : 'LIBRE',
+            subLine: boxesSum > 0 ? `${boxesSum} cj` : pal.yearText,
+            detailTitle: uniq.length
+              ? `ENCIMA: ${a.encima.map(w => `#${w.id} ${w.pseudo}`).join(' / ') || '—'} | ABAJO: ${a.abajo.map(w => `#${w.id} ${w.pseudo}`).join(' / ') || '—'}`
+              : `Columna libre (zona ${pal.yearText})`,
+            works: uniq,
+            boxCount: boxesSum
+          };
+        });
+
+        works.forEach((w, i) => {
+          const cs = workCols[i];
+          const c1 = `C-${String(cs[0]).padStart(2, '0')}`;
+          const c2 = `C-${String(cs[cs.length - 1]).padStart(2, '0')}`;
+          placements.push({
+            work: w,
+            blkKey: z.blkKey,
+            yearText: PLANO_YEAR_PALETTE[z.blkKey].yearText,
+            zoneKey: z.key,
+            zoneLabel: z.label,
+            colNums: cs.slice(),
+            colRange: cs.length > 1 ? `${c1} a ${c2}` : c1,
+            level: workLevel[i]
           });
         });
-        for (let i = 0; i < 27; i++) {
-          const colNum = i + 1;
-          const bk = zoneSlots[i];
-          const wArr = assignedWorks[i];
-          const pal = PLANO_YEAR_PALETTE[bk] || PLANO_YEAR_PALETTE['2022'];
-          const idsTxt = wArr.length ? wArr.map(w => `#${w.id}`).join(',') : pal.yearText;
-          const boxesSum = wArr.reduce((s, w) => s + (w.boxCount || 0), 0);
-          cols.push(Object.assign({
-            colNum,
-            colCode: `C-${String(colNum).padStart(2, '0')}`,
-            blkKey: bk,
-            yearText: pal.yearText,
-            topLine: idsTxt,
-            subLine: wArr.length === 1 ? (wArr[0].iniShort || pal.yearText) : (wArr.length > 1 ? `${wArr.length} obras` : `Zona ${pal.yearText}`),
-            detailTitle: wArr.length ? wArr.map(w => `Obra #${w.id} (${w.iniFull}): ${w.pseudo}`).join(' | ') : `Columna reservada Bloque ${pal.yearText}`,
-            works: wArr,
-            boxCount: boxesSum
-          }, getTramoMeta(colNum)));
-        }
-      } else if (mode === 'CAJAS_APILADAS') {
-        // Agrupa las cajas físicas reales en orden cronológico estricto a lo largo de las 27 columnas
-        const units = [];
-        works.forEach(w => {
-          if (w.boxCodes && w.boxCodes.length > 0) {
-            w.boxCodes.forEach(bc => units.push({ work: w, boxCode: bc, isRealBox: true }));
-          } else {
-            units.push({ work: w, boxCode: `OBRA-${w.id}`, isRealBox: false });
-          }
-        });
-        const perCol = prefs.boxesPerCol > 0 ? prefs.boxesPerCol : Math.max(1, Math.ceil(units.length / 27));
-        for (let i = 0; i < 27; i++) {
-          const colNum = i + 1;
-          const slice = units.slice(i * perCol, (i + 1) * perCol);
-          const firstW = slice[0] ? slice[0].work : works[Math.min(works.length - 1, i)];
-          const bk = firstW ? firstW.blkKey : '2025';
-          const pal = PLANO_YEAR_PALETTE[bk] || PLANO_YEAR_PALETTE['2022'];
-          const uniqIds = Array.from(new Set(slice.map(u => u.work.id)));
-          const realBoxes = slice.filter(u => u.isRealBox).length;
-          cols.push(Object.assign({
-            colNum,
-            colCode: `C-${String(colNum).padStart(2, '0')}`,
-            blkKey: bk,
-            yearText: pal.yearText,
-            topLine: uniqIds.length ? uniqIds.map(id => `#${id}`).join(',') : '—',
-            subLine: realBoxes > 0 ? `${realBoxes} cj.` : (slice.length ? `${slice.length} ob.` : 'Libre'),
-            detailTitle: slice.length
-              ? slice.map(u => `${u.boxCode} (#${u.work.id} • ${u.work.iniFull})`).join(' | ')
-              : 'Columna disponible para expansión',
-            works: uniqIds.map(id => works.find(w => w.id === id)).filter(Boolean),
-            boxCount: realBoxes
-          }, getTramoMeta(colNum)));
-        }
-      } else {
-        // Modo por defecto CRONO_27: 27 Obras TDR ordenadas cronológicamente por Año y Fecha de Inicio = 27 Columnas C-01..C-27
-        for (let i = 0; i < 27; i++) {
-          const colNum = i + 1;
-          const w = works[i] || null;
-          const bk = w ? w.blkKey : '2025';
-          const pal = PLANO_YEAR_PALETTE[bk] || PLANO_YEAR_PALETTE['2022'];
-          cols.push(Object.assign({
-            colNum,
-            colCode: `C-${String(colNum).padStart(2, '0')}`,
-            blkKey: bk,
-            yearText: pal.yearText,
-            topLine: w ? `#${w.id}` : '—',
-            subLine: w ? (w.boxCount > 0 ? `${w.boxCount} cj` : (w.iniShort ? w.iniShort.slice(3) : pal.yearText)) : '—',
-            detailTitle: w ? `Obra #${w.id} (${w.iniFull}) • ${w.pseudo}${w.boxCount ? ' • ' + w.boxCount + ' caja(s)' : ''}` : 'Disponible',
-            works: w ? [w] : [],
-            boxCount: w ? w.boxCount : 0
-          }, getTramoMeta(colNum)));
-        }
-      }
+      });
 
-      // Aplicar ajustes manuales por columna si el usuario personalizó alguna
+      const cols = [];
+      for (let n = 1; n <= 27; n++) cols.push(colsMap[n]);
+
+      // Ajustes manuales por columna (persisten en Web + Drive)
       cols.forEach(c => {
         const ov = overrides[String(c.colNum)];
         if (ov && typeof ov === 'object') {
@@ -12121,15 +12220,19 @@
             c.blkKey = ov.blkKey;
             c.yearText = PLANO_YEAR_PALETTE[ov.blkKey].yearText;
           }
-          if (ov.topLine) c.topLine = String(ov.topLine).trim();
-          if (ov.subLine) c.subLine = String(ov.subLine).trim();
+          if (ov.encimaLine) c.encimaLine = String(ov.encimaLine).trim();
+          if (ov.abajoLine) c.abajoLine = String(ov.abajoLine).trim();
+          else if (ov.topLine) c.abajoLine = String(ov.topLine).trim();
           if (ov.note) c.detailTitle = String(ov.note).trim();
           if (ov.boxCount !== undefined && ov.boxCount !== '') c.boxCount = Number(ov.boxCount) || 0;
+          c.topLine = c.encimaLine === c.abajoLine ? c.abajoLine : `${c.encimaLine} / ${c.abajoLine}`;
           c.hasOverride = true;
         }
       });
 
-      return { mode, cols, works };
+      placements.forEach((pl, i) => { pl.seq = i + 1; });
+      const works = placements.map(pl => pl.work);
+      return { mode: 'REAL', cols, works, placements };
     }
 
     function computeContiguousYearRuns(items) {
@@ -12188,9 +12291,10 @@
             <g${clickAttr}>
               <title>${escapeHtmlAttr(c.colCode + ' [' + c.yearText + '] — ' + c.detailTitle)}</title>
               <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${c.w}" height="${c.h}" rx="3" fill="${pal.fill}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
-              <text x="${cx.toFixed(1)}" y="${(c.y + 11.5).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="900" fill="${pal.dark}" font-family="monospace">${escapeHtmlAttr(c.colCode.replace('-', ''))}</text>
-              <text x="${cx.toFixed(1)}" y="${(c.y + 22.5).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="900" fill="#0F172A" font-family="Arial,sans-serif">${escapeHtmlAttr(c.topLine.slice(0, 6))}</text>
-              <text x="${cx.toFixed(1)}" y="${(c.y + 31.5).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" fill="${pal.stroke}" font-family="Arial,sans-serif">${escapeHtmlAttr(c.yearText)}</text>
+              <text x="${cx.toFixed(1)}" y="${(c.y + 9).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="900" fill="${pal.dark}" font-family="monospace">${escapeHtmlAttr(c.colCode.replace('-', ''))}</text>
+              <text x="${cx.toFixed(1)}" y="${(c.y + 18.6).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="900" fill="#0F172A" font-family="Arial,sans-serif">${escapeHtmlAttr(String(c.encimaLine || '').slice(0, 6))}</text>
+              <line x1="${(c.x + 2).toFixed(1)}" y1="${(c.y + 21.5).toFixed(1)}" x2="${(c.x + c.w - 2).toFixed(1)}" y2="${(c.y + 21.5).toFixed(1)}" stroke="${pal.stroke}" stroke-width="1" stroke-dasharray="2,1.5"/>
+              <text x="${cx.toFixed(1)}" y="${(c.y + 30.5).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="900" fill="#0F172A" font-family="Arial,sans-serif">${escapeHtmlAttr(String(c.abajoLine || '').slice(0, 6))}</text>
             </g>`;
         }
         return `
@@ -12199,8 +12303,9 @@
             <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${c.w}" height="${c.h}" rx="3" fill="${pal.fill}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
             <rect x="${(c.x + 2).toFixed(1)}" y="${(c.y + 2).toFixed(1)}" width="${(c.w - 4).toFixed(1)}" height="9.5" rx="1.5" fill="${pal.badge}"/>
             <text x="${cx.toFixed(1)}" y="${(c.y + 9.3).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="900" fill="#FFFFFF" font-family="monospace">${escapeHtmlAttr(c.colCode)}</text>
-            <text x="${cx.toFixed(1)}" y="${(c.y + 21.5).toFixed(1)}" text-anchor="middle" font-size="8.6" font-weight="900" fill="#0F172A" font-family="Arial,sans-serif">${escapeHtmlAttr(c.topLine.slice(0, 7))}</text>
-            <text x="${cx.toFixed(1)}" y="${(c.y + 31.2).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" fill="${pal.dark}" font-family="Arial,sans-serif">${escapeHtmlAttr(c.subLine.slice(0, 8))}</text>
+            <text x="${cx.toFixed(1)}" y="${(c.y + 19.2).toFixed(1)}" text-anchor="middle" font-size="${String(c.encimaLine || '').length > 6 ? 6.4 : 7.8}" font-weight="900" fill="#0F172A" font-family="Arial,sans-serif">${escapeHtmlAttr(String(c.encimaLine || '').slice(0, 9))}</text>
+            <line x1="${(c.x + 2).toFixed(1)}" y1="${(c.y + 22.6).toFixed(1)}" x2="${(c.x + c.w - 2).toFixed(1)}" y2="${(c.y + 22.6).toFixed(1)}" stroke="${pal.stroke}" stroke-width="1" stroke-dasharray="2.5,1.8"/>
+            <text x="${cx.toFixed(1)}" y="${(c.y + 31.4).toFixed(1)}" text-anchor="middle" font-size="${String(c.abajoLine || '').length > 6 ? 6.4 : 7.8}" font-weight="900" fill="#0F172A" font-family="Arial,sans-serif">${escapeHtmlAttr(String(c.abajoLine || '').slice(0, 9))}</text>
           </g>`;
       }
 
@@ -12336,7 +12441,7 @@
             <text x="675" y="92" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="800" fill="#1E293B" letter-spacing="0.8">ZONA SUPERIOR ADOSADA / ALMACENAJE AUXILIAR</text>
 
             <rect x="404" y="138" width="542" height="24" fill="#FAF5FF" stroke="#9333EA" stroke-width="2.8"/>
-            <text x="675" y="153.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.2" font-weight="900" fill="#6B21A8" letter-spacing="0.5">ESTANTERÍA / REPISA LINEAL NORTE</text>
+            <text x="675" y="153.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.2" font-weight="900" fill="#6B21A8" letter-spacing="0.5">ESPACIO LIBRE RESERVADO — PROYECCIÓN FUTURA (SIN CAJAS AÚN)</text>
 
             <rect x="404" y="424" width="542" height="22" fill="#94A3B8" fill-opacity="0.85" stroke="#64748B" stroke-width="1.8"/>
             <text x="675" y="438.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="800" fill="#1E293B" letter-spacing="0.5">MÓDULO / ZÓCALO LINEAL SUR</text>
@@ -12413,11 +12518,17 @@
           <!-- Leyenda Compacta Integrada dentro del Plano (Abajo-Centro/Derecha) -->
           <g transform="translate(340, 464)">
             <rect x="0" y="0" width="784" height="42" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-            <text x="12" y="15" font-family="Arial,sans-serif" font-size="8.2" font-weight="900" fill="#0F172A">LEYENDA CRONOLÓGICA POR AÑO DE INICIO (COLUMNAS DE CAJAS C-01 A C-27):</text>
-            ${ARCHIVE_BLOCK_ORDER.map((bk, idx) => {
+            <text x="12" y="14" font-family="Arial,sans-serif" font-size="7.6" font-weight="900" fill="#0F172A">ESTANTERÍA DE DOBLE NIVEL • UBICACIÓN FIJA ÚNICA POR OBRA • ORDEN POR AÑO Y FECHA DE INICIO (SOLO 2021–2024 EN AZOTEA):</text>
+            <g transform="translate(640, 18)">
+              <rect x="0" y="0" width="30" height="21" rx="2" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+              <line x1="2" y1="10.5" x2="28" y2="10.5" stroke="#334155" stroke-width="1" stroke-dasharray="2,1.5"/>
+              <text x="36" y="8.5" font-family="Arial,sans-serif" font-size="7.2" font-weight="900" fill="#0F172A">Fila sup. = ENCIMA (riel)</text>
+              <text x="36" y="19" font-family="Arial,sans-serif" font-size="7.2" font-weight="900" fill="#0F172A">Fila inf. = ABAJO (parihuela)</text>
+            </g>
+            ${PLANO_ROOF_YEARS.map((bk, idx) => {
               const pal = PLANO_YEAR_PALETTE[bk];
               const cntCols = cols.filter(c => c.blkKey === bk).length;
-              const lx = 12 + idx * 154;
+              const lx = 12 + idx * 150;
               return `
                 <g transform="translate(${lx}, 21)">
                   <rect x="0" y="0" width="18" height="14" rx="3" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="2"/>
@@ -12441,8 +12552,8 @@
       if (modal) modal.classList.remove('open');
     }
 
-    function setPlanoAlmacenMode(mode) {
-      savePlanoAlmacenPrefs({ mode });
+    function setPlanoAlmacenMode() {
+      // Se mantiene por compatibilidad: ahora existe una sola visualización real de la azotea
       renderPlanoAlmacenModal();
     }
 
@@ -12461,11 +12572,11 @@
     function saveSelectedPlanoColumnOverride() {
       if (!selectedPlanoColNum) return;
       const bk = document.getElementById('planoEditBlk')?.value || '2022';
-      const topLine = (document.getElementById('planoEditTop')?.value || '').trim();
-      const subLine = (document.getElementById('planoEditSub')?.value || '').trim();
+      const encimaLine = (document.getElementById('planoEditEnc')?.value || '').trim();
+      const abajoLine = (document.getElementById('planoEditAbj')?.value || '').trim();
       const note = (document.getElementById('planoEditNote')?.value || '').trim();
       const map = getPlanoAlmacenOverridesMap();
-      map[String(selectedPlanoColNum)] = { blkKey: bk, topLine, subLine, note, updatedAt: new Date().toISOString() };
+      map[String(selectedPlanoColNum)] = { blkKey: bk, encimaLine, abajoLine, note, updatedAt: new Date().toISOString() };
       savePlanoAlmacenOverridesMap(map, { immediate: true });
       renderPlanoAlmacenModal();
       showToast(`✅ Columna C-${String(selectedPlanoColNum).padStart(2, '0')} actualizada en el plano`);
@@ -12495,11 +12606,7 @@
 
     function renderPlanoAlmacenModal() {
       const prefs = getPlanoAlmacenPrefs();
-      const model = buildPlano27ColumnsModel(prefs.mode);
-
-      document.querySelectorAll('.plano-mode-btn[data-plano-mode]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.planoMode === model.mode);
-      });
+      const model = buildPlano27ColumnsModel();
       const selOrient = document.getElementById('planoSignOrientSelect');
       if (selOrient) selOrient.value = prefs.signOrient || 'landscape';
       const chkClean = document.getElementById('planoSignCleanCheck');
@@ -12525,16 +12632,16 @@
                 <div class="conf-field">
                   <label>Año / Bloque</label>
                   <select id="planoEditBlk" style="padding:0.42rem; border:1.5px solid #CBD5E1; border-radius:7px; font-weight:800;">
-                    ${ARCHIVE_BLOCK_ORDER.map(bk => `<option value="${bk}" ${c.blkKey === bk ? 'selected' : ''}>${PLANO_YEAR_PALETTE[bk].yearText} (${ARCHIVE_BLOCKS[bk].short})</option>`).join('')}
+                    ${PLANO_ROOF_YEARS.map(bk => `<option value="${bk}" ${c.blkKey === bk ? 'selected' : ''}>${PLANO_YEAR_PALETTE[bk].yearText}</option>`).join('')}
                   </select>
                 </div>
                 <div class="conf-field">
-                  <label>Código / Obra en Columna</label>
-                  <input type="text" id="planoEditTop" value="${escapeHtmlAttr(c.topLine)}" placeholder="Ej: #52 o #48,#52">
+                  <label>⬆️ Cajas ENCIMA (riel)</label>
+                  <input type="text" id="planoEditEnc" value="${escapeHtmlAttr(c.encimaLine)}" placeholder="Ej: #16">
                 </div>
                 <div class="conf-field">
-                  <label>Subtítulo (Cajas o Fecha)</label>
-                  <input type="text" id="planoEditSub" value="${escapeHtmlAttr(c.subLine)}" placeholder="Ej: 5 cajas o 04/22">
+                  <label>⬇️ Cajas ABAJO (parihuela)</label>
+                  <input type="text" id="planoEditAbj" value="${escapeHtmlAttr(c.abajoLine)}" placeholder="Ej: #24">
                 </div>
                 <div class="conf-field">
                   <label>Nota / Rango de Cajas</label>
@@ -12552,21 +12659,22 @@
         }
       }
 
-      // Tabla cronológica de las 27 columnas debajo del plano
+      // Inventario: 1 fila por obra con su ÚNICA ubicación fija en la azotea
       const tbody = document.getElementById('planoColumnsTbody');
       if (tbody) {
-        tbody.innerHTML = model.cols.map(c => {
-          const pal = PLANO_YEAR_PALETTE[c.blkKey] || PLANO_YEAR_PALETTE['2022'];
-          const firstW = c.works && c.works[0];
+        tbody.innerHTML = model.placements.map(pl => {
+          const pal = PLANO_YEAR_PALETTE[pl.blkKey] || PLANO_YEAR_PALETTE['2022'];
+          const w = pl.work;
+          const isSel = selectedPlanoColNum && pl.colNums.includes(selectedPlanoColNum);
           return `
-            <tr onclick="selectPlanoColumn(${c.colNum})" style="cursor:pointer; ${selectedPlanoColNum === c.colNum ? 'background:#E0F2FE;' : ''}">
-              <td style="text-align:center; font-family:monospace; font-weight:900; color:#0F172A;">${escapeHtmlAttr(c.colCode)}</td>
+            <tr onclick="selectPlanoColumn(${pl.colNums[0]})" style="cursor:pointer; ${isSel ? 'background:#E0F2FE;' : ''}">
+              <td style="text-align:center; font-weight:900; color:#0F172A;">${pl.seq}</td>
               <td style="text-align:center;"><span style="background:${pal.fill}; color:${pal.dark}; border:1.5px solid ${pal.stroke}; padding:2px 8px; border-radius:99px; font-weight:900; font-size:0.74rem;">${escapeHtmlAttr(pal.yearText)}</span></td>
-              <td style="font-size:0.74rem; font-weight:700; color:#334155;">${escapeHtmlAttr(c.tramoLabel)}</td>
-              <td style="text-align:center; font-weight:900; color:#1E3A8A;">${escapeHtmlAttr(c.topLine)}</td>
-              <td style="text-align:center; font-family:monospace; font-size:0.75rem;">${escapeHtmlAttr(firstW ? firstW.iniFull : c.subLine)}</td>
-              <td style="font-size:0.75rem; color:#0F172A; font-weight:600;">${escapeHtmlAttr(c.detailTitle)}</td>
-              <td style="text-align:center; font-weight:800;">${c.boxCount > 0 ? `${c.boxCount} cj.` : escapeHtmlAttr(c.subLine)}</td>
+              <td style="font-size:0.75rem; color:#0F172A; font-weight:700;"><strong style="color:#1E3A8A;">#${w.id}</strong> ${escapeHtmlAttr(w.pseudo)}</td>
+              <td style="text-align:center; font-family:monospace; font-size:0.75rem;">${escapeHtmlAttr(w.iniFull)}</td>
+              <td style="font-size:0.74rem; font-weight:700; color:#334155;">${escapeHtmlAttr(pl.zoneLabel)} • <strong style="font-family:monospace; color:#0F172A;">${escapeHtmlAttr(pl.colRange)}</strong> • ${escapeHtmlAttr(pl.level)}</td>
+              <td style="text-align:center; font-weight:800;">${w.boxCount > 0 ? `${w.boxCount} cj.` : '—'}</td>
+              <td style="text-align:center;"><button type="button" class="armador-chip" onclick="event.stopPropagation(); openFichaDatosGenModal(${w.id});" title="Ficha de Datos Generales">📋 Datos</button></td>
             </tr>
           `;
         }).join('');
@@ -12575,26 +12683,24 @@
 
     function imprimirPlanoAlmacenA4(includeInventorySheet) {
       const prefs = getPlanoAlmacenPrefs();
-      const model = buildPlano27ColumnsModel(prefs.mode);
+      const model = buildPlano27ColumnsModel();
       const svgHtml = buildPlanoAlmacenSvgHtml(model, { interactive: false });
       const fechaHoy = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      const modeTitle = model.mode === 'BOSQUEJO_ZONA'
-        ? 'ZONIFICACIÓN FÍSICA POR TRAMOS DE ESTANTERÍA (2021 ➔ 2025)'
-        : (model.mode === 'CAJAS_APILADAS'
-          ? 'DISTRIBUCIÓN POR CAJAS FÍSICAS APILADAS EN ORDEN CRONOLÓGICO'
-          : 'ORDEN CRONOLÓGICO POR AÑO Y FECHA DE INICIO (27 COLUMNAS C-01 A C-27)');
+      const modeTitle = 'DOBLE NIVEL (ABAJO PARIHUELA + ENCIMA RIEL) • UBICACIÓN FIJA ÚNICA POR OBRA • 2021 ➔ 2024';
 
-      const tableRowsHtml = model.cols.map(c => {
-        const pal = PLANO_YEAR_PALETTE[c.blkKey] || PLANO_YEAR_PALETTE['2022'];
-        const firstW = c.works && c.works[0];
+      const tableRowsHtml = model.placements.map(pl => {
+        const pal = PLANO_YEAR_PALETTE[pl.blkKey] || PLANO_YEAR_PALETTE['2022'];
+        const w = pl.work;
         return `
           <tr>
-            <td style="text-align:center;font-weight:900;font-family:monospace;">${escapeHtmlAttr(c.colCode)}</td>
+            <td style="text-align:center;font-weight:900;">${pl.seq}</td>
             <td style="text-align:center;font-weight:900;background:${pal.fill};color:${pal.dark};">${escapeHtmlAttr(pal.yearText)}</td>
-            <td>${escapeHtmlAttr(c.tramoLabel)}</td>
-            <td style="text-align:center;font-weight:900;">${escapeHtmlAttr(c.topLine)}</td>
-            <td style="text-align:center;white-space:nowrap;">${escapeHtmlAttr(firstW ? firstW.iniFull : '—')}</td>
-            <td>${escapeHtmlAttr(c.detailTitle)}</td>
+            <td><strong>#${w.id}</strong> ${escapeHtmlAttr(w.pseudo)}</td>
+            <td style="text-align:center;white-space:nowrap;">${escapeHtmlAttr(w.iniFull)}</td>
+            <td>${escapeHtmlAttr(pl.zoneLabel)}</td>
+            <td style="text-align:center;font-weight:900;font-family:monospace;white-space:nowrap;">${escapeHtmlAttr(pl.colRange)}</td>
+            <td style="text-align:center;white-space:nowrap;">${escapeHtmlAttr(pl.level)}</td>
+            <td style="text-align:center;font-weight:800;">${w.boxCount > 0 ? w.boxCount : '—'}</td>
           </tr>`;
       }).join('');
 
@@ -12603,19 +12709,21 @@
           <div style="border:2.5px solid #0F172A; padding:6px 12px; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; background:#F8FAFC;">
             <div>
               <div style="font-size:8pt; font-weight:900; color:#0369A1;">FONDO DE DESARROLLO DE MOQUEGUA (FDM) • O/S N° I11-00014</div>
-              <div style="font-size:12pt; font-weight:900; color:#0F172A;">ÍNDICE CRONOLÓGICO DE COLUMNAS DE CAJAS EN ALMACÉN-TECHO (C-01 A C-27)</div>
+              <div style="font-size:12pt; font-weight:900; color:#0F172A;">ÍNDICE DE UBICACIÓN FIJA POR OBRA EN ALMACÉN-TECHO (${model.placements.length} OBRAS • 2021–2024)</div>
             </div>
             <div style="text-align:right; font-size:8pt; font-weight:800; color:#334155;">LÁMINA A-02<br>FORMATO A4 BOND</div>
           </div>
           <table class="idx-tbl">
             <thead>
               <tr>
-                <th style="width:52px;">COL.</th>
-                <th style="width:52px;">AÑO</th>
-                <th style="width:185px;">SECTOR / FRENTE EN PLANO</th>
-                <th style="width:62px;">OBRA(S)</th>
-                <th style="width:76px;">F. INICIO</th>
-                <th>DENOMINACIÓN / PSEUDÓNIMO Y CONTENIDO DE LA COLUMNA</th>
+                <th style="width:30px;">N°</th>
+                <th style="width:42px;">AÑO</th>
+                <th>OBRA / PSEUDÓNIMO</th>
+                <th style="width:70px;">F. INICIO</th>
+                <th style="width:200px;">SECTOR / FRENTE</th>
+                <th style="width:78px;">COLUMNA(S)</th>
+                <th style="width:100px;">NIVEL</th>
+                <th style="width:42px;">CAJAS</th>
               </tr>
             </thead>
             <tbody>${tableRowsHtml}</tbody>
@@ -12659,13 +12767,13 @@
             </div>
             <div class="tb-cell">
               <div class="tb-k">Plano de Distribución y Trazabilidad Física (Fase 2)</div>
-              <div class="tb-v">ESQUEMA GENERAL DE COLUMNAS DE CAJAS POR AÑO Y FECHA DE INICIO</div>
+              <div class="tb-v">PLANO DE UBICACIÓN FÍSICA REAL DE CAJAS POR AÑO Y FECHA DE INICIO</div>
               <div style="font-size:6.9pt; font-weight:700; color:#334155;">${escapeHtmlAttr(modeTitle)}</div>
             </div>
             <div class="tb-cell">
               <div class="tb-k">Servicio / Consultoría</div>
               <div class="tb-v">O/S N° I11-00014 (TDR 2022–2025)</div>
-              <div style="font-size:7pt; font-weight:700; color:#475569;">Fecha: ${escapeHtmlAttr(fechaHoy)} • 27 Columnas</div>
+              <div style="font-size:7pt; font-weight:700; color:#475569;">Fecha: ${escapeHtmlAttr(fechaHoy)} • ${model.placements.length} obras / 27 col.</div>
             </div>
             <div class="tb-cell">
               <div class="tb-k">Lámina</div>
@@ -12681,72 +12789,29 @@
     }
 
     function buildYearSignsPagesData(setMode) {
-      const prefs = getPlanoAlmacenPrefs();
-      const model = buildPlano27ColumnsModel(prefs.mode);
-      const works = model.works;
-
+      const model = buildPlano27ColumnsModel();
       if (setMode === 'ZONAS') {
-        // Genera 1 cartel Hoja Bond A4 por cada zona de año en cada tramo del plano (Sur, Norte, Este),
-        // exactamente para pegar en cada sector marcado con años en el bosquejo
-        const southCols = [];
-        for (let pos = 0; pos < 12; pos++) southCols.push(model.cols[11 - pos]); // izq->der en plano
-        const northCols = model.cols.slice(12, 24);
-        const eastCols = model.cols.slice(24, 27);
-
-        const zones = [];
-        function extractRunWorks(run) {
-          const map = new Map();
-          (run.items || []).forEach(it => {
-            (it.works || []).forEach(w => { if (w && !map.has(w.id)) map.set(w.id, w); });
-          });
-          const arr = Array.from(map.values());
-          return arr.length ? arr : works.filter(w => w.blkKey === run.blkKey);
-        }
-        // Orden cronológico de pegado: Sur (Der->Izq), luego Norte (Izq->Der), luego Este
-        computeContiguousYearRuns(model.cols.slice(0, 12)).forEach(r => {
-          const firstC = r.items[0].colCode;
-          const lastC = r.items[r.items.length - 1].colCode;
-          zones.push({
-            blkKey: r.blkKey,
-            zoneTitle: `ISLA CENTRAL — FRENTE SUR (${firstC === lastC ? firstC : firstC + ' A ' + lastC})`,
-            flowLabel: '⬅ SENTIDO CRONOLÓGICO (DERECHA A IZQUIERDA)',
-            works: extractRunWorks(r)
-          });
+        // 1 cartel Hoja Bond A4 por cada zona REAL de año marcada en el bosquejo (6 hojas: 2021, 2022, 2023, 2023, 2024, 2024)
+        return PLANO_ROOF_ZONES.map(z => {
+          const c1 = `C-${String(z.cols[0]).padStart(2, '0')}`;
+          const c2 = `C-${String(z.cols[z.cols.length - 1]).padStart(2, '0')}`;
+          return {
+            blkKey: z.blkKey,
+            zoneTitle: `${z.label.toUpperCase()} (${c1} A ${c2})`,
+            flowLabel: z.flow,
+            works: model.placements.filter(pl => pl.zoneKey === z.key).map(pl => pl.work)
+          };
         });
-        computeContiguousYearRuns(northCols).forEach(r => {
-          const firstC = r.items[0].colCode;
-          const lastC = r.items[r.items.length - 1].colCode;
-          zones.push({
-            blkKey: r.blkKey,
-            zoneTitle: `ISLA CENTRAL — FRENTE NORTE (${firstC === lastC ? firstC : firstC + ' A ' + lastC})`,
-            flowLabel: 'SENTIDO CRONOLÓGICO (IZQUIERDA A DERECHA) ➡',
-            works: extractRunWorks(r)
-          });
-        });
-        computeContiguousYearRuns(eastCols).forEach(r => {
-          const firstC = r.items[0].colCode;
-          const lastC = r.items[r.items.length - 1].colCode;
-          zones.push({
-            blkKey: r.blkKey,
-            zoneTitle: `MÓDULO VERTICAL ESTE — JUNTO A TANQUES (${firstC === lastC ? firstC : firstC + ' A ' + lastC})`,
-            flowLabel: '⬇ CONTINUACIÓN CRONOLÓGICA EN MÓDULO VERTICAL',
-            works: extractRunWorks(r)
-          });
-        });
-        return zones;
       }
-
-      // Modo ANIOS_5: 1 Hoja Bond A4 por cada año (2021, 2022, 2023, 2024, 2025)
-      return ARCHIVE_BLOCK_ORDER.map(bk => {
+      // ANIOS_4: 1 Hoja Bond A4 por cada año con cajas en la azotea (2021, 2022, 2023, 2024)
+      return PLANO_ROOF_YEARS.map(bk => {
         const matchCols = model.cols.filter(c => c.blkKey === bk);
-        const colRange = matchCols.length
-          ? `${matchCols[0].colCode} A ${matchCols[matchCols.length - 1].colCode}`
-          : ARCHIVE_BLOCKS[bk].defaultAmb;
+        const colRange = matchCols.length ? `${matchCols[0].colCode} A ${matchCols[matchCols.length - 1].colCode}` : '';
         return {
           blkKey: bk,
           zoneTitle: `ZONA DE ARCHIVO ALMACÉN-TECHO • COLUMNAS ${colRange}`,
           flowLabel: 'ORDENADO CRONOLÓGICAMENTE POR FECHA DE INICIO',
-          works: works.filter(w => w.blkKey === bk)
+          works: model.placements.filter(pl => pl.blkKey === bk).map(pl => pl.work)
         };
       });
     }
@@ -12890,6 +12955,310 @@
       </body></html>`);
       win.document.close();
       setTimeout(() => win.print(), 350);
+    }
+
+    // =========================================================================
+    // FICHA DE DATOS GENERALES (CONTRATO DE OBRA + CONTRATO DE SUPERVISIÓN)
+    // =========================================================================
+    const FICHAS_DATOS_GEN_KEY = 'fdm_fichas_datos_gen_v1';
+    const FDG_OBRA_FIELDS = [
+      ['contratista', 'Contratista'],
+      ['representante_legal', 'Representante legal'],
+      ['residente', 'Residente de obra'],
+      ['modalidad_concurso', 'Modalidad de Concurso'],
+      ['contrato', 'Contrato'],
+      ['fecha_contrato', 'Fecha de contrato'],
+      ['modalidad_ejecucion', 'Modalidad de Ejecución'],
+      ['monto_referencial', 'Monto Referencial'],
+      ['monto_contratado', 'Monto Contratado'],
+      ['adicionales', 'Adicionales de obra'],
+      ['deductivos', 'Deductivos vinculantes'],
+      ['plazo_ejecucion', 'Plazo de ejecución'],
+      ['ampliaciones_plazo', 'Ampliaciones de plazo'],
+      ['suspension_plazo', 'Suspensión de plazo'],
+      ['entrega_terreno', 'Entrega de Terreno'],
+      ['fecha_inicio', 'Fecha de inicio'],
+      ['fecha_termino', 'Fecha de término'],
+      ['fecha_termino_reprog', 'Fecha de término reprog.'],
+      ['fecha_termino_real', 'Fecha de término real'],
+      ['condicion_obra', 'Condición de la obra']
+    ];
+    const FDG_SUP_FIELDS = [
+      ['consultor', 'Consultor'],
+      ['jefe_supervision', 'Jefe de supervisión'],
+      ['tipo_adjudicacion', 'Tipo de adjudicación'],
+      ['contrato', 'Contrato'],
+      ['fecha_contrato', 'Fecha de contrato'],
+      ['monto_referencial', 'Monto Referencial'],
+      ['monto_contratado', 'Monto Contratado'],
+      ['prestaciones_adicionales', 'Prestaciones adicionales'],
+      ['plazo_ejecucion', 'Plazo de ejecución'],
+      ['ampliacion_contrato', 'Ampliación de contrato'],
+      ['fecha_inicio', 'Fecha de inicio']
+    ];
+    let fichaDatosGenSelectedId = null;
+
+    function getFichasDatosGenMap() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(FICHAS_DATOS_GEN_KEY) || '{}');
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveFichasDatosGenMap(map, opts) {
+      try { localStorage.setItem(FICHAS_DATOS_GEN_KEY, JSON.stringify(map || {})); } catch (e) {}
+      if (!(opts && opts.skipCloudSync)) {
+        if (typeof markCloudCabinetDirty === 'function') markCloudCabinetDirty();
+        if (typeof scheduleCloudCabinetSync === 'function') scheduleCloudCabinetSync(!!(opts && opts.immediate));
+      }
+    }
+
+    function getFichaDatosGenBase(p) {
+      const base = (p && p.ficha_datos_generales && typeof p.ficha_datos_generales === 'object') ? p.ficha_datos_generales : null;
+      const obra = Object.assign({}, (base && base.obra) || {});
+      const sup = Object.assign({}, (base && base.supervision) || {});
+      if (!base && p) {
+        // Respaldo automático con los datos ya registrados en la plataforma
+        const pick = v => (v === null || v === undefined) ? '' : String(v).trim();
+        obra.contratista = pick(p.contratista);
+        obra.contrato = pick(p.contrato);
+        obra.monto_contratado = pick(p.monto_contratado);
+        obra.plazo_ejecucion = pick(p.plazo);
+        obra.entrega_terreno = pick(p.entrega_terreno);
+        obra.fecha_inicio = pick(p.fecha_inicio);
+        obra.fecha_termino = pick(p.fecha_termino_prog);
+        obra.fecha_termino_real = pick(p.fecha_culminacion_real);
+      }
+      return { obra, supervision: sup, hasOfficial: !!base };
+    }
+
+    function getFichaDatosGen(obraId) {
+      const p = (projectsData || []).find(x => Number(x.id) === Number(obraId));
+      if (!p) return null;
+      const base = getFichaDatosGenBase(p);
+      const ov = getFichasDatosGenMap()[String(p.id)];
+      const obra = Object.assign({}, base.obra, (ov && ov.obra) || {});
+      const supervision = Object.assign({}, base.supervision, (ov && ov.supervision) || {});
+      const hasAny = FDG_OBRA_FIELDS.some(([k]) => String(obra[k] || '').trim()) || FDG_SUP_FIELDS.some(([k]) => String(supervision[k] || '').trim());
+      return { project: p, obra, supervision, hasOfficial: base.hasOfficial, edited: !!ov, hasAny, updatedAt: ov ? ov.updatedAt : '' };
+    }
+
+    function getFichaDatosGenProjectsList() {
+      const ovMap = getFichasDatosGenMap();
+      return (projectsData || [])
+        .filter(p => (p.ficha_datos_generales && typeof p.ficha_datos_generales === 'object') || ovMap[String(p.id)] || p.es_auditoria_2022_2025 || (typeof isProjectInTdr2022_2025 === 'function' && isProjectInTdr2022_2025(p)))
+        .slice()
+        .sort((a, b) => String(a.fecha_inicio_sort || '9999').localeCompare(String(b.fecha_inicio_sort || '9999')) || (Number(a.id) - Number(b.id)));
+    }
+
+    function getFichaDatosGenPrintableList() {
+      return getFichaDatosGenProjectsList().map(p => getFichaDatosGen(p.id)).filter(f => f && f.hasAny);
+    }
+
+    function getFichaDatosGenTitle(p) {
+      const desc = String((p && p.desc) || '').replace(/[“”"]/g, '').trim().toUpperCase();
+      const cui = String((p && p.cui) || '').trim();
+      return `OBRA: “${desc}”${cui && cui !== 'S/N' ? `, con CUI ${cui}` : ''}`;
+    }
+
+    function openFichaDatosGenModal(obraId) {
+      const modal = document.getElementById('fichaDatosGenModal');
+      if (!modal) return;
+      const list = getFichaDatosGenProjectsList();
+      let target = obraId !== undefined && obraId !== null ? Number(obraId) : (fichaDatosGenSelectedId || (selectedProjectId ? Number(selectedProjectId) : null));
+      if (!target || !list.some(p => Number(p.id) === target)) {
+        const withData = list.find(p => p.ficha_datos_generales);
+        target = withData ? Number(withData.id) : (list[0] ? Number(list[0].id) : null);
+        if (obraId && (projectsData || []).some(p => Number(p.id) === Number(obraId))) target = Number(obraId);
+      }
+      fichaDatosGenSelectedId = target;
+      modal.classList.add('open');
+      renderFichaDatosGenModal();
+    }
+
+    function closeFichaDatosGenModal() {
+      const modal = document.getElementById('fichaDatosGenModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function selectFichaDatosGenProject(id) {
+      fichaDatosGenSelectedId = Number(id);
+      renderFichaDatosGenModal();
+    }
+
+    function renderFichaDatosGenModal() {
+      const list = getFichaDatosGenProjectsList();
+      const sel = document.getElementById('fdgProjectSelect');
+      if (sel) {
+        const ids = new Set(list.map(p => Number(p.id)));
+        const extra = (fichaDatosGenSelectedId && !ids.has(fichaDatosGenSelectedId))
+          ? (projectsData || []).filter(p => Number(p.id) === fichaDatosGenSelectedId) : [];
+        sel.innerHTML = list.concat(extra).map(p => {
+          const f = getFichaDatosGen(p.id);
+          const mark = f && f.hasOfficial ? '✅' : (f && f.edited ? '✏️' : '⬜');
+          const yr = String(p.fecha_inicio_sort || '').slice(0, 4) || 's/f';
+          const ps = (typeof getProjectPseudonym === 'function' ? getProjectPseudonym(p.id) : '') || String(p.desc || '').slice(0, 70);
+          return `<option value="${p.id}" ${Number(p.id) === fichaDatosGenSelectedId ? 'selected' : ''}>${mark} #${p.id} • ${yr} • ${escapeHtmlAttr(ps)}</option>`;
+        }).join('');
+      }
+      const cnt = document.getElementById('fdgCountInfo');
+      if (cnt) {
+        const printable = getFichaDatosGenPrintableList().length;
+        const official = list.filter(p => p.ficha_datos_generales).length;
+        cnt.textContent = `${official} fichas con datos oficiales • ${printable} imprimibles en lote`;
+      }
+      const f = getFichaDatosGen(fichaDatosGenSelectedId);
+      const body = document.getElementById('fdgFormBody');
+      if (!body) return;
+      if (!f) { body.innerHTML = '<div style="padding:1rem; color:#64748B;">Selecciona una obra.</div>'; return; }
+      const inputRow = (sec, k, label, val) => `
+        <div class="fdg-row">
+          <label for="fdg_${sec}_${k}">${escapeHtmlAttr(label)}</label>
+          <span class="fdg-colon">:</span>
+          <input type="text" id="fdg_${sec}_${k}" data-fdg-sec="${sec}" data-fdg-key="${k}" value="${escapeHtmlAttr(val || '')}" placeholder="—">
+        </div>`;
+      body.innerHTML = `
+        <div class="fdg-sheet">
+          <div class="fdg-bar">==========================================================================</div>
+          <div class="fdg-title">${escapeHtmlAttr(getFichaDatosGenTitle(f.project))}</div>
+          <div class="fdg-bar">==========================================================================</div>
+          <div class="fdg-status">${f.hasOfficial ? '✅ Datos verificados de informes PMO / estado situacional' : '⚠️ Sin ficha oficial: datos de respaldo de la plataforma, complétalos y guarda'}${f.edited ? ` • ✏️ Editado ${escapeHtmlAttr(String(f.updatedAt || '').slice(0, 16).replace('T', ' '))}` : ''}</div>
+          <div class="fdg-h1">I. DATOS GENERALES</div>
+          <div class="fdg-h2">DEL CONTRATO DE OBRA</div>
+          ${FDG_OBRA_FIELDS.map(([k, l]) => inputRow('obra', k, l, f.obra[k])).join('')}
+          <div class="fdg-h2" style="margin-top:0.8rem;">DEL CONTRATO DE SUPERVISIÓN</div>
+          ${FDG_SUP_FIELDS.map(([k, l]) => inputRow('supervision', k, l, f.supervision[k])).join('')}
+        </div>`;
+    }
+
+    function guardarFichaDatosGen() {
+      const f = getFichaDatosGen(fichaDatosGenSelectedId);
+      if (!f) return;
+      const base = getFichaDatosGenBase(f.project);
+      const ov = { obra: {}, supervision: {} };
+      document.querySelectorAll('#fdgFormBody input[data-fdg-sec]').forEach(inp => {
+        const sec = inp.dataset.fdgSec;
+        const k = inp.dataset.fdgKey;
+        const v = String(inp.value || '').trim();
+        const baseVal = String((base[sec] && base[sec][k]) || '').trim();
+        if (v !== baseVal) ov[sec][k] = v;
+      });
+      const map = getFichasDatosGenMap();
+      if (!Object.keys(ov.obra).length && !Object.keys(ov.supervision).length) {
+        delete map[String(f.project.id)];
+      } else {
+        map[String(f.project.id)] = Object.assign(ov, { updatedAt: new Date().toISOString() });
+      }
+      saveFichasDatosGenMap(map, { immediate: true });
+      renderFichaDatosGenModal();
+      showToast(`✅ Ficha de Datos Generales de la obra #${f.project.id} guardada (Web + Drive)`);
+    }
+
+    function restaurarFichaDatosGen() {
+      const id = fichaDatosGenSelectedId;
+      const map = getFichasDatosGenMap();
+      if (!map[String(id)]) { showToast('Esta ficha no tiene cambios manuales.'); return; }
+      if (!confirm('¿Descartar tus cambios y volver a los datos oficiales de esta ficha?')) return;
+      delete map[String(id)];
+      saveFichasDatosGenMap(map, { immediate: true });
+      renderFichaDatosGenModal();
+      showToast(`↩️ Ficha #${id} restaurada a los datos oficiales`);
+    }
+
+    function buildFichaDatosGenSheetHtml(f, num) {
+      const row = (l, v) => `<tr><td class="k">${escapeHtmlAttr(l)}</td><td class="c">:</td><td class="v">${escapeHtmlAttr(v || '—')}</td></tr>`;
+      return `
+        <div class="fdg-page">
+          <div class="bar"></div>
+          <div class="ttl"><span class="n">${num})</span><span>${escapeHtmlAttr(getFichaDatosGenTitle(f.project))}</span></div>
+          <div class="bar"></div>
+          <div class="h1">I.&nbsp; DATOS GENERALES</div>
+          <div class="h2">DEL CONTRATO DE OBRA</div>
+          <table>${FDG_OBRA_FIELDS.map(([k, l]) => row(l, f.obra[k])).join('')}</table>
+          <div class="h2" style="margin-top:12px;">DEL CONTRATO DE SUPERVISION</div>
+          <table>${FDG_SUP_FIELDS.map(([k, l]) => row(l, f.supervision[k])).join('')}</table>
+        </div>`;
+    }
+
+    function imprimirFichasDatosGen(batch) {
+      const all = getFichaDatosGenPrintableList();
+      let items;
+      if (batch) {
+        items = all.map((f, i) => ({ f, num: i + 1 }));
+      } else {
+        const f = getFichaDatosGen(fichaDatosGenSelectedId);
+        if (!f) return;
+        const pos = all.findIndex(x => Number(x.project.id) === Number(f.project.id));
+        items = [{ f, num: pos >= 0 ? pos + 1 : 1 }];
+      }
+      if (!items.length) { alert('No hay fichas con datos para imprimir.'); return; }
+      const win = window.open('', '_blank', 'width=900,height=1100');
+      if (!win) { alert('Permite ventanas emergentes para imprimir las Fichas de Datos Generales.'); return; }
+      win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+        <title>Fichas de Datos Generales (${items.length})</title>
+        <style>
+          @page { size: A4 portrait; margin: 18mm 18mm 16mm 22mm; }
+          * { box-sizing: border-box; }
+          body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000; font-size: 11pt; }
+          .fdg-page { page-break-after: always; break-after: page; }
+          .fdg-page:last-child { page-break-after: auto; break-after: auto; }
+          .bar { border-top: 3px double #000; border-bottom: 3px double #000; height: 6px; margin: 4px 0; }
+          .ttl { display: flex; gap: 8px; font-weight: 900; font-size: 11.5pt; line-height: 1.25; text-align: justify; padding: 4px 0 4px 14px; }
+          .ttl .n { flex: 0 0 auto; }
+          .h1 { font-weight: 900; font-size: 11.5pt; margin-top: 22px; }
+          .h2 { font-weight: 900; font-size: 11.5pt; margin-top: 2px; }
+          table { border-collapse: collapse; width: 100%; }
+          td { padding: 1.2px 0; vertical-align: top; font-size: 11pt; }
+          td.k { width: 41%; }
+          td.c { width: 2%; }
+          td.v { width: 57%; }
+          @media print { .no-print { display: none !important; } }
+        </style></head><body>
+        <div class="no-print" style="padding:10px 14px; background:#0F172A; color:#FFF; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong>📋 Fichas de Datos Generales — ${items.length} ficha(s) • Hoja Bond A4</strong>
+          <button onclick="window.print()" style="background:#0284C7; color:#FFF; border:none; padding:8px 16px; border-radius:6px; font-weight:900; cursor:pointer;">🖨️ Imprimir / Guardar PDF</button>
+        </div>
+        ${items.map(it => buildFichaDatosGenSheetHtml(it.f, it.num)).join('')}
+      </body></html>`);
+      win.document.close();
+      setTimeout(() => win.print(), 350);
+    }
+
+    async function descargarFichasDatosGenDocx(batch) {
+      try {
+        const all = getFichaDatosGenPrintableList();
+        let items;
+        if (batch) {
+          items = all.map((f, i) => ({ f, num: i + 1 }));
+        } else {
+          const f = getFichaDatosGen(fichaDatosGenSelectedId);
+          if (!f) return;
+          const pos = all.findIndex(x => Number(x.project.id) === Number(f.project.id));
+          items = [{ f, num: pos >= 0 ? pos + 1 : 1 }];
+        }
+        if (!items.length) { alert('No hay fichas con datos para exportar.'); return; }
+        const doc = createDocxClientBuilder();
+        items.forEach((it, idx) => {
+          if (idx > 0) doc.pageBreak();
+          doc.p('==========================================================================', { bold: true, spaceBefore: 0, spaceAfter: 0, align: 'left', size: 20, color: '000000' });
+          doc.p(`${it.num})  ${getFichaDatosGenTitle(it.f.project)}`, { bold: true, spaceBefore: 0, spaceAfter: 0, size: 21, color: '000000' });
+          doc.p('==========================================================================', { bold: true, spaceBefore: 0, spaceAfter: 200, align: 'left', size: 20, color: '000000' });
+          doc.p('I.  DATOS GENERALES', { bold: true, spaceBefore: 120, spaceAfter: 0, align: 'left', size: 21, color: '000000' });
+          doc.p('DEL CONTRATO DE OBRA', { bold: true, spaceBefore: 0, spaceAfter: 20, align: 'left', size: 21, color: '000000' });
+          doc.kvTable(FDG_OBRA_FIELDS.map(([k, l]) => [l, it.f.obra[k] || '—']));
+          doc.p('DEL CONTRATO DE SUPERVISION', { bold: true, spaceBefore: 160, spaceAfter: 20, align: 'left', size: 21, color: '000000' });
+          doc.kvTable(FDG_SUP_FIELDS.map(([k, l]) => [l, it.f.supervision[k] || '—']));
+        });
+        const blob = await doc.buildZipBlob();
+        const stamp = new Date().toISOString().slice(0, 10);
+        const name = batch
+          ? `07_FICHAS_DATOS_GENERALES_PROYECTOS_FDM_${stamp}.docx`
+          : `FICHA_DATOS_GENERALES_OBRA_${items[0].f.project.id}_${stamp}.docx`;
+        triggerBlobDownload(blob, name);
+        showToast(`✅ ${items.length} ficha(s) de Datos Generales exportada(s) a Word`);
+      } catch (e) {
+        alert('Error generando Word de Fichas: ' + (e.message || e));
+      }
     }
 
     // Initialize
@@ -13272,6 +13641,7 @@
             <button type="button" class="armador-chip" onclick="imprimirFichasAuditoriaTdrDirecto()" style="padding:0.44rem 0.85rem; background:#CCFBF1; border-color:#5EEAD4; color:#0F766E; font-weight:800;">📄 Anexo 02: 27 Fichas PMO-F02 (PDF)</button>
             <button type="button" class="armador-chip" onclick="closeConformidadModal(); openArchivePlannerModal();" style="padding:0.44rem 0.85rem; background:#EDE9FE; border-color:#C4B5FD; color:#5B21B6; font-weight:800;">🏷️ Anexo 03: Rótulos A4 y Carteles por Bloques</button>
             <button type="button" class="armador-chip" onclick="closeConformidadModal(); openPlanoAlmacenModal();" style="padding:0.44rem 0.85rem; background:#E0F2FE; border-color:#7DD3FC; color:#0369A1; font-weight:800;">🗺️ Anexo 04: Plano Almacén-Techo + Años A4</button>
+            <button type="button" class="armador-chip" onclick="closeConformidadModal(); openFichaDatosGenModal();" style="padding:0.44rem 0.85rem; background:#EDE9FE; border-color:#C4B5FD; color:#5B21B6; font-weight:800;">📋 Anexo 05: Fichas Datos Generales (Obra/Sup.)</button>
           </div>
         </div>
       </div>
@@ -13284,23 +13654,20 @@
       <div class="armador-modal-header" style="background: linear-gradient(135deg, #0F172A, #0369A1); flex-wrap:wrap;">
         <div>
           <h2 style="font-size:1.12rem; font-weight:800; margin:0;">🗺️ Plano Arquitectónico de Almacén-Techo — Columnas Cronológicas y Carteles A4 Bond</h2>
-          <div style="font-size:0.77rem; color:#BAE6FD; margin-top:2px;">Recorrido cronológico por Año y Fecha de Inicio: Hilera Sur (Der ➔ Izq: 2021 ➔ 2023) • Giro Izq. • Hilera Norte (Izq ➔ Der: 2023 ➔ 2024) • Módulo Este (2024 / 2025). Haz clic en cualquier columna para editarla.</div>
+          <div style="font-size:0.77rem; color:#BAE6FD; margin-top:2px;">Distribución REAL de la azotea (solo cajas 2021–2024): estantería de doble nivel (ABAJO en parihuela + ENCIMA en riel), una ubicación fija por obra. Frente Sur (Der ➔ Izq: 2021 ➔ 2022 ➔ 2023) • Frente Norte (Izq ➔ Der: 2023 ➔ 2024) • Módulo Este frente a tanques (2024). El espacio morado queda libre como reserva futura. Haz clic en una columna para editarla.</div>
         </div>
         <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
           <button type="button" class="btn" onclick="imprimirPlanoAlmacenA4(false)" style="background:#0284C7; color:#FFFFFF; font-size:0.77rem; padding:0.48rem 0.85rem; font-weight:800; border:1px solid #7DD3FC;">🖨️ Imprimir Plano (1 Hoja Bond A4)</button>
-          <button type="button" class="btn" onclick="imprimirPlanoAlmacenA4(true)" style="background:#0F766E; color:#FFFFFF; font-size:0.77rem; padding:0.48rem 0.85rem; font-weight:800;">📋 Plano + Índice de Columnas (2 A4)</button>
-          <button type="button" class="btn" onclick="imprimirCartelesAniosHojaBond('ZONAS')" style="background:#F59E0B; color:#0F172A; font-size:0.78rem; padding:0.48rem 0.9rem; font-weight:900;">🪧 Carteles Años por Zona (Hoja Bond)</button>
-          <button type="button" class="btn" onclick="imprimirCartelesAniosHojaBond('ANIOS_5')" style="background:#16A34A; color:#FFFFFF; font-size:0.77rem; padding:0.48rem 0.85rem; font-weight:800;">🪧 5 Años (2021–2025 Bond)</button>
+          <button type="button" class="btn" onclick="imprimirPlanoAlmacenA4(true)" style="background:#0F766E; color:#FFFFFF; font-size:0.77rem; padding:0.48rem 0.85rem; font-weight:800;">📋 Plano + Índice por Obra (2 A4)</button>
+          <button type="button" class="btn" onclick="imprimirCartelesAniosHojaBond('ZONAS')" style="background:#F59E0B; color:#0F172A; font-size:0.78rem; padding:0.48rem 0.9rem; font-weight:900;">🪧 Carteles Años por Zona (6 Hojas Bond)</button>
+          <button type="button" class="btn" onclick="imprimirCartelesAniosHojaBond('ANIOS_4')" style="background:#16A34A; color:#FFFFFF; font-size:0.77rem; padding:0.48rem 0.85rem; font-weight:800;">🪧 4 Años (2021–2024 Bond)</button>
           <button type="button" class="close-btn" onclick="closePlanoAlmacenModal()" style="position:static;">&times;</button>
         </div>
       </div>
 
       <div class="audit-modal-controls" style="justify-content:space-between; gap:0.65rem;">
         <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
-          <span style="font-size:0.73rem; font-weight:800; color:#334155;">Distribución de las 27 Columnas:</span>
-          <button type="button" class="plano-mode-btn active" data-plano-mode="CRONO_27" onclick="setPlanoAlmacenMode('CRONO_27')" title="1 Columna por cada una de las 27 Obras TDR en orden estricto de año y fecha de inicio">🏗️ 27 Obras Cronológicas (1 por Col.)</button>
-          <button type="button" class="plano-mode-btn" data-plano-mode="BOSQUEJO_ZONA" onclick="setPlanoAlmacenMode('BOSQUEJO_ZONA')" title="Agrupa las obras según los tramos exactos del bosquejo físico (Sur: 2021-2023, Norte: 2023-2024, Este: 2024/2025)">📐 Tramos del Bosquejo Físico</button>
-          <button type="button" class="plano-mode-btn" data-plano-mode="CAJAS_APILADAS" onclick="setPlanoAlmacenMode('CAJAS_APILADAS')" title="Reparte automáticamente todas las cajas físicas reales registradas (Fase 2 / Censo) en las 27 columnas">📦 Por Cajas Físicas Apiladas</button>
+          <span style="font-size:0.73rem; font-weight:800; color:#334155;">📍 Vista única real: 27 posiciones (C-01 a C-27) • Fila superior de cada columna = cajas ENCIMA • Fila inferior = cajas ABAJO</span>
           <button type="button" class="armador-chip" onclick="resetAllPlanoOverrides()" title="Restaurar columnas personalizadas al cálculo automático">↩️ Reset Manual</button>
         </div>
         <div style="display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap;">
@@ -13324,23 +13691,53 @@
         <div id="planoColEditorBox" class="conf-card" style="display:none; margin-top:0.75rem; background:#F0F9FF; border-color:#7DD3FC;"></div>
 
         <div style="margin-top:0.85rem;">
-          <div style="font-size:0.8rem; font-weight:900; color:#0F172A; margin-bottom:0.4rem;">📋 Detalle Cronológico de Columnas en Almacén-Techo (Haz clic en una fila o en el plano para personalizar una columna):</div>
+          <div style="font-size:0.8rem; font-weight:900; color:#0F172A; margin-bottom:0.4rem;">📋 Ubicación fija de cada obra en Almacén-Techo (clic en una fila para resaltar/editar su columna):</div>
           <table class="batch-dates-table">
             <thead>
               <tr>
-                <th style="width:72px; text-align:center;">COLUMNA</th>
-                <th style="width:78px; text-align:center;">AÑO</th>
-                <th style="width:235px;">UBICACIÓN EN PLANO</th>
-                <th style="width:88px; text-align:center;">OBRA(S)</th>
+                <th style="width:48px; text-align:center;">N°</th>
+                <th style="width:72px; text-align:center;">AÑO</th>
+                <th>OBRA / PSEUDÓNIMO</th>
                 <th style="width:98px; text-align:center;">FECHA INICIO</th>
-                <th>PROYECTO / PSEUDÓNIMO / CONTENIDO</th>
-                <th style="width:80px; text-align:center;">CAJAS</th>
+                <th style="width:340px;">UBICACIÓN FIJA EN AZOTEA (FRENTE • COLUMNA • NIVEL)</th>
+                <th style="width:70px; text-align:center;">CAJAS</th>
+                <th style="width:80px; text-align:center;">FICHA</th>
               </tr>
             </thead>
             <tbody id="planoColumnsTbody"></tbody>
           </table>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Ficha de Datos Generales (Contrato de Obra y Supervisión) -->
+  <div class="armador-modal-backdrop" id="fichaDatosGenModal" onclick="if(event.target.id==='fichaDatosGenModal') closeFichaDatosGenModal()">
+    <div class="armador-modal" style="max-width:980px;">
+      <div class="armador-modal-header" style="background: linear-gradient(135deg, #4C1D95, #7C3AED); flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:1.1rem; font-weight:800; margin:0;">📋 Ficha de Datos Generales — Contrato de Obra y Supervisión</h2>
+          <div style="font-size:0.76rem; color:#EDE9FE; margin-top:2px;"><span id="fdgCountInfo">Cargando fichas...</span></div>
+        </div>
+        <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn" onclick="guardarFichaDatosGen()" style="background:#16A34A; color:#FFFFFF; font-size:0.75rem; padding:0.45rem 0.8rem; font-weight:800;">💾 Guardar (Web + Drive)</button>
+          <button type="button" class="btn" onclick="imprimirFichasDatosGen(false)" style="background:#0284C7; color:#FFFFFF; font-size:0.75rem; padding:0.45rem 0.8rem; font-weight:800;">🖨️ Imprimir Esta Ficha (A4)</button>
+          <button type="button" class="btn" onclick="imprimirFichasDatosGen(true)" style="background:#F59E0B; color:#0F172A; font-size:0.75rem; padding:0.45rem 0.8rem; font-weight:900;">🖨️ Imprimir Lote (A4 PDF)</button>
+          <button type="button" class="btn" onclick="descargarFichasDatosGenDocx(false)" style="background:#1E3A8A; color:#FFFFFF; font-size:0.75rem; padding:0.45rem 0.8rem; font-weight:800;">📘 Word (.docx) Esta</button>
+          <button type="button" class="btn" onclick="descargarFichasDatosGenDocx(true)" style="background:#0F766E; color:#FFFFFF; font-size:0.75rem; padding:0.45rem 0.8rem; font-weight:800;">📘 Word (.docx) Lote</button>
+          <button type="button" class="close-btn" onclick="closeFichaDatosGenModal()" style="position:static;">&times;</button>
+        </div>
+      </div>
+
+      <div class="audit-modal-controls" style="justify-content:space-between; gap:0.65rem;">
+        <div style="display:flex; gap:0.5rem; align-items:center; flex:1 1 auto; min-width:260px;">
+          <label for="fdgProjectSelect" style="font-size:0.75rem; font-weight:800; color:#334155; white-space:nowrap;">Obra:</label>
+          <select id="fdgProjectSelect" onchange="selectFichaDatosGenProject(this.value)" style="flex:1 1 auto; max-width:660px; padding:0.38rem 0.55rem; border:1.5px solid #CBD5E1; border-radius:7px; font-size:0.78rem; font-weight:700; color:#0F172A;"></select>
+        </div>
+        <button type="button" class="armador-chip" onclick="restaurarFichaDatosGen()" title="Descartar ediciones manuales y restaurar los datos oficiales">↩️ Restaurar Oficial</button>
+      </div>
+
+      <div class="audit-modal-body" id="fdgFormBody" style="padding:0.9rem 1.2rem;"></div>
     </div>
   </div>
 

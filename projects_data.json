@@ -558,7 +558,44 @@
       "fecha_termino_verificada_ing": "10/12/2022",
       "fecha_termino_sort": "2022-12-10",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "FONDO DE DESARROLLO DE MOQUEGUA (Administración Directa)",
+          "representante_legal": "Dirección Ejecutiva FDM",
+          "residente": "Arq. Henry Pacheco Chirinos",
+          "modalidad_concurso": "Ejecución Presupuestaria Directa",
+          "contrato": "Administración Directa FDM",
+          "fecha_contrato": "Mayo del 2021 (Aprobación Expediente Técnico)",
+          "modalidad_ejecucion": "Administración Directa",
+          "monto_referencial": "S/ 917,281.80 (Presupuesto Base Inicial)",
+          "monto_contratado": "S/ 1,493,648.42 (Presupuesto Reformulado)",
+          "adicionales": "Modificaciones presupuestales aprobadas (Presup. reformulado S/ 1,493,648.42)",
+          "deductivos": "Deductivos vinculantes acumulados: 14.04%",
+          "plazo_ejecucion": "90 días calendario",
+          "ampliaciones_plazo": "AP N° 01 (22 d.c.) + AP N° 02 (98 d.c.) + AP N° 03 (365 d.c.) = 483 d.c. (Total: 573 d.c.)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "Mayo del 2021",
+          "fecha_inicio": "17 de mayo del 2021",
+          "fecha_termino": "14 de agosto del 2021",
+          "fecha_termino_reprog": "10 de diciembre del 2022",
+          "fecha_termino_real": "10 de diciembre del 2022",
+          "condicion_obra": "Concluida y Recepcionada por MD El Algarrobal (Pendiente liquidación final)"
+        },
+        "supervision": {
+          "consultor": "Supervisión / Inspección FDM",
+          "jefe_supervision": "Arq. Gina Valdivia Velez",
+          "tipo_adjudicacion": "Designación Directa / Locación FDM",
+          "contrato": "Inspección / Supervisión Administración Directa",
+          "fecha_contrato": "Mayo del 2021",
+          "monto_referencial": "Incluido en presupuesto analítico del proyecto",
+          "monto_contratado": "Incluido en presupuesto analítico del proyecto",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "573 días calendario (reformulado)",
+          "ampliacion_contrato": "Conforme a ampliaciones de obra",
+          "fecha_inicio": "17 de mayo del 2021"
+        }
+      }
     },
     {
       "id": 7,
@@ -1050,7 +1087,44 @@
       "fecha_termino_verificada_ing": "12/07/2023",
       "fecha_termino_sort": "2023-07-12",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO LAS GLORIETAS",
+          "representante_legal": "Antonio Renaud Chavez Mancilla",
+          "residente": "Ing. Ronald Roy Chuquimia Ayma",
+          "modalidad_concurso": "Proceso Mayor N° 002-2023-FDM",
+          "contrato": "N° 0004-2023-FDM",
+          "fecha_contrato": "16 de marzo del 2023",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 588,806.14 (incluido IGV)",
+          "monto_contratado": "S/. 588,806.14 (incluido IGV — Liquidado en S/ 586,962.39)",
+          "adicionales": "No registra",
+          "deductivos": "S/ 1,843.75 (ajuste en liquidación de obra)",
+          "plazo_ejecucion": "90 días calendario",
+          "ampliaciones_plazo": "Sin ampliaciones de plazo",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "20 de febrero del 2023",
+          "fecha_inicio": "14 de abril del 2023",
+          "fecha_termino": "12 de julio del 2023",
+          "fecha_termino_reprog": "12 de julio del 2023",
+          "fecha_termino_real": "12 de julio del 2023",
+          "condicion_obra": "Concluida, Recepcionada y Liquidada (Resolución N° 002-2025-PCD-FDM por S/ 643,684.31)"
+        },
+        "supervision": {
+          "consultor": "ALFA-GIP E.I.R.L. (Rep. Legal: Sayandro Paredes Vargas)",
+          "jefe_supervision": "Arq. Shiori Maria Kamohara Herrera",
+          "tipo_adjudicacion": "Adjudicación Simple FDM 2023",
+          "contrato": "N° 0009-2023-FDM",
+          "fecha_contrato": "12 de abril del 2023",
+          "monto_referencial": "S/. 56,721.92 (inc. IGV)",
+          "monto_contratado": "S/. 56,721.92 (inc. IGV — Liquidado)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "105 días calendario",
+          "ampliacion_contrato": "No registra",
+          "fecha_inicio": "14 de abril del 2023"
+        }
+      }
     },
     {
       "id": 9,
@@ -1354,7 +1428,44 @@
       "fecha_termino_verificada_ing": "23/02/2023",
       "fecha_termino_sort": "2023-02-23",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "EDIMARZA CONSTRUCTORA E INMOBILIARIA S.R.L.",
+          "representante_legal": "Arq. Edwin Caso Arapa",
+          "residente": "Ing. Jaime Carlo Herrera Berolatti",
+          "modalidad_concurso": "Proceso de Selección Mayor N° 008-2022-FDM",
+          "contrato": "N° 0013-2022-FDM",
+          "fecha_contrato": "16 de noviembre del 2022",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 549,905.89 (incluido IGV)",
+          "monto_contratado": "S/. 540,771.34 (incluido IGV)",
+          "adicionales": "No registra",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "85 días calendario",
+          "ampliaciones_plazo": "14 días calendario",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "16 de noviembre del 2022",
+          "fecha_inicio": "17 de noviembre del 2022",
+          "fecha_termino": "09 de febrero del 2023",
+          "fecha_termino_reprog": "23 de febrero del 2023",
+          "fecha_termino_real": "23 de febrero del 2023",
+          "condicion_obra": "Concluida y Liquidada (Resolución N° 009-2024-PCD-FDM por S/ 601,590.14)"
+        },
+        "supervision": {
+          "consultor": "Edwin Yuri Vargas Tapia",
+          "jefe_supervision": "Ing. Edwin Yuri Vargas Tapia",
+          "tipo_adjudicacion": "Adjudicación Simple FDM 2022",
+          "contrato": "Contrato de Supervisión — Comedor Popular Villa El Edén",
+          "fecha_contrato": "Noviembre del 2022",
+          "monto_referencial": "S/. 60,818.80 (ref. liquidación)",
+          "monto_contratado": "Incluido en liquidación integral (S/ 601,590.14)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "100 días calendario",
+          "ampliacion_contrato": "No registra",
+          "fecha_inicio": "17 de noviembre del 2022"
+        }
+      }
     },
     {
       "id": 10,
@@ -2102,7 +2213,44 @@
       "fecha_termino_verificada_ing": "30/01/2024",
       "fecha_termino_sort": "2024-01-30",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO SALUD ILO",
+          "representante_legal": "Christian Llallico Oscco",
+          "residente": "Ing. Hector Ocharan Ponce",
+          "modalidad_concurso": "Proceso Mayor N° 008-2023-FDM",
+          "contrato": "N° 016-2023-FDM",
+          "fecha_contrato": "08 de mayo del 2023",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 709,078.06 (incluido IGV)",
+          "monto_contratado": "S/. 709,708.06 (incluido IGV — Liquidado en S/ 791,143.56)",
+          "adicionales": "Adic. N° 01: S/ 16,804.89 + Adic. N° 02: S/ 7,771.03 + Adic. N° 03: S/ 83,171.62",
+          "deductivos": "Deduct. N° 01: -S/ 9,224.35 + Deduct. N° 03: -S/ 5,646.98",
+          "plazo_ejecucion": "60 días calendario",
+          "ampliaciones_plazo": "Plazos adicionales por Adic. 01 (6 d.c.), Adic. 02 (3 d.c.), Adic. 03 (15 d.c.)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "15 de mayo del 2023",
+          "fecha_inicio": "16 de mayo del 2023",
+          "fecha_termino": "14 de julio del 2023",
+          "fecha_termino_reprog": "30 de enero del 2024 (actividades complementarias)",
+          "fecha_termino_real": "30 de enero del 2024",
+          "condicion_obra": "Concluida, Recepcionada por Sub Región Ilo / RIS Ilo; Contratos Obra y Sup. Liquidados"
+        },
+        "supervision": {
+          "consultor": "Ing. Rene Flores Mamani",
+          "jefe_supervision": "Ing. Rene Flores Mamani",
+          "tipo_adjudicacion": "Adjudicación Simple",
+          "contrato": "N° 014-2023-FDM",
+          "fecha_contrato": "04 de mayo del 2023",
+          "monto_referencial": "S/. 35,453.90 (inc. IGV)",
+          "monto_contratado": "S/. 34,900.00 (inc. IGV — Liquidado en S/ 76,281.43)",
+          "prestaciones_adicionales": "S/. 41,381.43 (mayores prestaciones de supervisión)",
+          "plazo_ejecucion": "70 días calendarios",
+          "ampliacion_contrato": "Extensión hasta culminación y recepción",
+          "fecha_inicio": "16 de mayo del 2023"
+        }
+      }
     },
     {
       "id": 13,
@@ -2185,7 +2333,44 @@
       "tiene_fecha_termino": true,
       "estado_situacional": "EN LIQUIDACION",
       "fecha_termino_verificada_ing": "29/09/2024",
-      "fecha_termino_sort": "2024-09-29"
+      "fecha_termino_sort": "2024-09-29",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSTRUCTORA Y CONSULTORA SIN MUROS SRL",
+          "representante_legal": "Raul Arturo Velazco Benavente",
+          "residente": "Raul Arturo Velazco Benavente",
+          "modalidad_concurso": "Proceso Mayor N°011-2023-FDM",
+          "contrato": "N°002-2024-FDM",
+          "fecha_contrato": "04 de marzo del 2024",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 2'876,735.72 (incluido IGV)",
+          "monto_contratado": "S/. 2'589,062.15 (incluido IGV)",
+          "adicionales": "S/ 1,309,381.54 (incluido IGV)",
+          "deductivos": "S/ 827,853.97 soles (incluido IGV)",
+          "plazo_ejecucion": "120 días calendario",
+          "ampliaciones_plazo": "46 días calendario",
+          "suspension_plazo": "29 días calendario (26.08 al 23.09 del 2024)",
+          "entrega_terreno": "04 de marzo del 2024",
+          "fecha_inicio": "19 de marzo del 2024",
+          "fecha_termino": "16 de julio del 2024",
+          "fecha_termino_reprog": "29 de setiembre del 2024",
+          "fecha_termino_real": "29 de setiembre del 2024",
+          "condicion_obra": "Concluida"
+        },
+        "supervision": {
+          "consultor": "Nelson Franco Ramírez Pilco",
+          "jefe_supervision": "Ing. Nelson Franco Ramírez Pilco",
+          "tipo_adjudicacion": "Adjudicación simple",
+          "contrato": "N°003-2024-FDM",
+          "fecha_contrato": "18 de marzo del 2024",
+          "monto_referencial": "S/. 100,685.75 (inc. IGV)",
+          "monto_contratado": "S/. 96,052.00 (inc. IGV)",
+          "prestaciones_adicionales": "S/. 32,296.60 (inc. IGV)",
+          "plazo_ejecucion": "135 días calendarios",
+          "ampliacion_contrato": "46 días calendarios",
+          "fecha_inicio": "19 de marzo del 2024"
+        }
+      }
     },
     {
       "id": 14,
@@ -2284,7 +2469,44 @@
       "estado_situacional": "LIQUIDADO",
       "fecha_termino_verificada_ing": "09/12/2021",
       "fecha_termino_sort": "2021-12-09",
-      "monto_contratado": "S/ 1,009,610.93 (Sup.: S/ 58,650.00)"
+      "monto_contratado": "S/ 1,009,610.93 (Sup.: S/ 58,650.00)",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "Contratista Ejecutor financiado por FDM (San Antonio - Moquegua)",
+          "representante_legal": "Registrado en expediente contractual",
+          "residente": "Registrado en Cuaderno de Obra",
+          "modalidad_concurso": "Proceso de Selección FDM 2021",
+          "contrato": "Contrato de Ejecución de Obra 2021 — Agua Potable Ciudad Nueva San Antonio",
+          "fecha_contrato": "Mayo del 2021",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 1,009,610.93 (incluido IGV)",
+          "monto_contratado": "S/ 1,009,610.93 (Liquidación final: S/ 1,237,068.62)",
+          "adicionales": "Incluidos en liquidación final aprobada",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "90 días calendario",
+          "ampliaciones_plazo": "53 d.c. aprobados (Plazo modif.: 143 d.c.; + 28 d.c. para culminación)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "Mayo del 2021",
+          "fecha_inicio": "22 de mayo del 2021",
+          "fecha_termino": "19 de agosto del 2021",
+          "fecha_termino_reprog": "09 de diciembre del 2021",
+          "fecha_termino_real": "09 de diciembre del 2021",
+          "condicion_obra": "Concluida, Liquidada (Res. N° 004-2022-PCD-FDM por S/ 1,237,068.62) y remitida a MPMN"
+        },
+        "supervision": {
+          "consultor": "Consultor de Supervisión contratado por FDM",
+          "jefe_supervision": "Supervisor de Obra",
+          "tipo_adjudicacion": "Adjudicación Simple FDM",
+          "contrato": "Contrato de Supervisión 2021 — Ciudad Nueva San Antonio",
+          "fecha_contrato": "Mayo del 2021",
+          "monto_referencial": "S/ 58,650.00 (inc. IGV)",
+          "monto_contratado": "S/ 58,650.00 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "90 días calendario (Modif.: 143 d.c.)",
+          "ampliacion_contrato": "53 días calendario",
+          "fecha_inicio": "22 de mayo del 2021"
+        }
+      }
     },
     {
       "id": 15,
@@ -2372,7 +2594,44 @@
       "estado_situacional": "LIQUIDADO",
       "fecha_termino_verificada_ing": "31/10/2021",
       "fecha_termino_sort": "2021-10-31",
-      "monto_contratado": "S/ 950,478.07 (Sup.: S/ 49,000.00)"
+      "monto_contratado": "S/ 950,478.07 (Sup.: S/ 49,000.00)",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "Contratista Ejecutor financiado por FDM (Distrito de Carumas)",
+          "representante_legal": "Registrado en expediente contractual",
+          "residente": "Registrado en Cuaderno de Obra",
+          "modalidad_concurso": "Proceso de Selección FDM 2021",
+          "contrato": "Contrato de Ejecución de Obra 2021 — Línea de Conducción Ataspaya",
+          "fecha_contrato": "Mayo del 2021",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 950,478.07 (incluido IGV)",
+          "monto_contratado": "S/ 950,478.07 (Liquidación final: S/ 1,000,693.64)",
+          "adicionales": "Incluidos en liquidación final aprobada",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "90 días calendario",
+          "ampliaciones_plazo": "56 d.c. aprobados (Plazo modif.: 146 d.c.; + 58 d.c. para culminación)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "Mayo del 2021",
+          "fecha_inicio": "19 de mayo del 2021",
+          "fecha_termino": "16 de agosto del 2021",
+          "fecha_termino_reprog": "31 de octubre del 2021",
+          "fecha_termino_real": "31 de octubre del 2021",
+          "condicion_obra": "Concluida y Liquidada (Resolución N° 005-2022-PCD-FDM por S/ 1,000,693.64)"
+        },
+        "supervision": {
+          "consultor": "Consultor de Supervisión contratado por FDM",
+          "jefe_supervision": "Supervisor de Obra",
+          "tipo_adjudicacion": "Adjudicación Simple FDM",
+          "contrato": "Contrato de Supervisión 2021 — Ataspaya Carumas",
+          "fecha_contrato": "Mayo del 2021",
+          "monto_referencial": "S/ 49,000.00 (inc. IGV)",
+          "monto_contratado": "S/ 49,000.00 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "90 días calendario (Modif.: 146 d.c.)",
+          "ampliacion_contrato": "56 días calendario",
+          "fecha_inicio": "19 de mayo del 2021"
+        }
+      }
     },
     {
       "id": 16,
@@ -2907,7 +3166,44 @@
       "fecha_termino_verificada_ing": "16/02/2023",
       "fecha_termino_sort": "2023-02-16",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO HUACANANE",
+          "representante_legal": "Ing. Arla Nohelia Flor Cruz",
+          "residente": "Ing. Angel Cahuide Velapatiño Olarte",
+          "modalidad_concurso": "Proceso de Selección Mayor N° 004-2021-FDM",
+          "contrato": "N° 004-2021-FDM",
+          "fecha_contrato": "13 de agosto del 2021",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 1'755,169.05 (incluido IGV)",
+          "monto_contratado": "S/. 1'755,169.05 (incluido IGV — Liquidado en S/ 1'793,932.33)",
+          "adicionales": "Reajustes / modificaciones en liquidación por S/ 38,763.28",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "150 días calendario",
+          "ampliaciones_plazo": "Ampliación de Plazo N° 01: 70 días calendario",
+          "suspension_plazo": "329 días calendario (Paralización: 05/01/2022 al 01/12/2022)",
+          "entrega_terreno": "16 de agosto del 2021",
+          "fecha_inicio": "17 de agosto del 2021",
+          "fecha_termino": "13 de enero del 2022",
+          "fecha_termino_reprog": "16 de febrero del 2023",
+          "fecha_termino_real": "16 de febrero del 2023",
+          "condicion_obra": "Concluida; Contrato de Obra y Supervisión Liquidados (Pendiente recepción MD Torata)"
+        },
+        "supervision": {
+          "consultor": "Ing. Roicy Dávila Anco (2da etapa) / Ing. Dick Villalobos (1ra etapa)",
+          "jefe_supervision": "Ing. Roicy Dávila Anco",
+          "tipo_adjudicacion": "Adjudicación Simple FDM",
+          "contrato": "Contrato de Supervisión Puente Benito Huacanane",
+          "fecha_contrato": "Agosto del 2021 / Diciembre del 2022",
+          "monto_referencial": "S/. 59,700.00 (inc. IGV)",
+          "monto_contratado": "S/. 59,700.00 (inc. IGV — Liquidado)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "150 días calendario (+ ampliación 70 d.c.)",
+          "ampliacion_contrato": "70 días calendario",
+          "fecha_inicio": "17 de agosto del 2021"
+        }
+      }
     },
     {
       "id": 17,
@@ -3323,7 +3619,44 @@
       "fecha_termino_sort": "2021-12-05",
       "comentario_ing": "Culminación real Asiento N° 355: 24/02/2022 | Recepción: 16/08/2023 | Liq.: 21/12/2023 (Prog. inicial: 05/12/2021)",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO SUR PERÚ",
+          "representante_legal": "Representante Legal Común Consorcio Sur Perú",
+          "residente": "Ing. José Augusto Bellido Fuentes (CIP N° 103505)",
+          "modalidad_concurso": "Proceso Mayor N° 002-2021-FDM (Segunda Convocatoria)",
+          "contrato": "N° 003-2021-FDM",
+          "fecha_contrato": "02 de julio del 2021",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 1'264,291.45 (incluido IGV)",
+          "monto_contratado": "S/. 1'263,353.89 (incluido IGV)",
+          "adicionales": "Adicional N° 01: S/ 84,502.04 (Monto total aprobado: S/ 1'347,855.93)",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "120 días calendario",
+          "ampliaciones_plazo": "Ampliación N° 01: 30 días calendario (+ plazo adicional total 81 d.c.)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "08 de julio del 2021",
+          "fecha_inicio": "09 de julio del 2021",
+          "fecha_termino": "05 de noviembre del 2021",
+          "fecha_termino_reprog": "05 de diciembre del 2021",
+          "fecha_termino_real": "24 de febrero del 2022 (Asiento N° 355)",
+          "condicion_obra": "Concluida y Liquidada (Resolución N° 001-2024-PCD-FDM por S/ 1,395,583.99)"
+        },
+        "supervision": {
+          "consultor": "Ing. Miguel Arcángel Guzmán Ramos",
+          "jefe_supervision": "Ing. Miguel Arcángel Guzmán Ramos (CIP N° 126098)",
+          "tipo_adjudicacion": "Adjudicación Simple / Proceso Menor FDM 2021",
+          "contrato": "N° 004-2021-FDM",
+          "fecha_contrato": "Julio del 2021",
+          "monto_referencial": "Según bases de supervisión 2021",
+          "monto_contratado": "Incluido en liquidación integral (S/ 1,395,583.99)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "120 días calendario",
+          "ampliacion_contrato": "30 días calendario",
+          "fecha_inicio": "09 de julio del 2021"
+        }
+      }
     },
     {
       "id": 18,
@@ -4805,7 +5138,44 @@
       "fecha_termino_verificada_ing": "15/06/2023",
       "fecha_termino_sort": "2023-06-15",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO SANTA FORTUNATA",
+          "representante_legal": "Milder Baltazara Quintanilla Cuadros",
+          "residente": "Ing. Cesar Pedro Cairo Cam / Ing. Jorge Sandro Valdivia Concha",
+          "modalidad_concurso": "Proceso Mayor N° 006-2022-FDM",
+          "contrato": "N° 009-2022-FDM",
+          "fecha_contrato": "15 de setiembre del 2022",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 2'233,268.30 (incluido IGV)",
+          "monto_contratado": "S/. 2'120,850.00 (incluido IGV)",
+          "adicionales": "Incluidos en liquidación final",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "110 días calendario",
+          "ampliaciones_plazo": "Ampliación de Plazo N° 01 (+ 15 d.c. adicionales reportados)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "16 de setiembre del 2022",
+          "fecha_inicio": "17 de setiembre del 2022",
+          "fecha_termino": "05 de enero del 2023",
+          "fecha_termino_reprog": "15 de junio del 2023",
+          "fecha_termino_real": "15 de junio del 2023",
+          "condicion_obra": "Concluida, Recepcionada por MPMN y Liquidada (Res. N° 005-2024-PCD-FDM por S/ 2,232,983.53)"
+        },
+        "supervision": {
+          "consultor": "CONSORCIO SR. DE LOCUMBA - ORSACA (1ra etapa) / CORENBU S.R.L. (2da etapa)",
+          "jefe_supervision": "Ing. Renan Leandro Ortega Bedregal",
+          "tipo_adjudicacion": "Proceso de Selección Menor N° 001-2022-FDM",
+          "contrato": "N° 008-2022-FDM",
+          "fecha_contrato": "23 de agosto del 2022",
+          "monto_referencial": "S/. 95,711.49 (inc. IGV)",
+          "monto_contratado": "S/. 95,711.49 (inc. IGV — Etapa I: S/ 90,197.31 + Etapa II: S/ 5,514.18)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "135 días calendario (120 d.c. ejecución + 15 d.c. liquidación)",
+          "ampliacion_contrato": "Conforme a ampliación de obra",
+          "fecha_inicio": "17 de setiembre del 2022"
+        }
+      }
     },
     {
       "id": 20,
@@ -5036,7 +5406,44 @@
       "es_obra_civil": true,
       "tiene_fecha_termino": true,
       "estatus_excel_original": "EN EJECUCION",
-      "estatus_motivo_cambio": "Culminada el 18/07/2025 y en estado situacional EN LIQUIDACION."
+      "estatus_motivo_cambio": "Culminada el 18/07/2025 y en estado situacional EN LIQUIDACION.",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "EDIMARZA CONSTRUCTORA E INMOBILIARIA SRL",
+          "representante_legal": "Arq. Edwin Caso Arapa",
+          "residente": "Ing. Hector Martin Coaquira Postigo",
+          "modalidad_concurso": "Proceso Mayor N° 06-2023-FDM",
+          "contrato": "N° 008-2023-FDM",
+          "fecha_contrato": "05 de abril del 2023",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 1,376,655.93 (incluido IGV)",
+          "monto_contratado": "S/ 1,350,074.82 (incluido IGV)",
+          "adicionales": "S/ 522,897.62 (4 adicionales aprobados)",
+          "deductivos": "S/ 63,427.70 soles",
+          "plazo_ejecucion": "119 días calendarios",
+          "ampliaciones_plazo": "225 días calendarios (5 ampliaciones de plazo)",
+          "suspension_plazo": "Actos previos entre entrega de terreno (28/03/2023) e inicio (08/11/2024)",
+          "entrega_terreno": "28 de marzo del 2023",
+          "fecha_inicio": "08 de noviembre del 2024",
+          "fecha_termino": "06 de marzo del 2025",
+          "fecha_termino_reprog": "20 de junio del 2025",
+          "fecha_termino_real": "18 de julio del 2025",
+          "condicion_obra": "Concluida físicamente (Pendiente instalación horno cremador, recepción y liquidación)"
+        },
+        "supervision": {
+          "consultor": "Edwin Yuri Vargas Tapia",
+          "jefe_supervision": "Ing. Edwin Yuri Vargas Tapia",
+          "tipo_adjudicacion": "Adjudicación simple",
+          "contrato": "N° 012-2024-FDM",
+          "fecha_contrato": "18 de octubre del 2024",
+          "monto_referencial": "S/. 68,832.80 (inc. IGV)",
+          "monto_contratado": "S/. 66,000.00 (inc. IGV)",
+          "prestaciones_adicionales": "En evaluación por ampliaciones de obra",
+          "plazo_ejecucion": "135 días calendarios",
+          "ampliacion_contrato": "Conforme a ampliaciones de plazo de obra",
+          "fecha_inicio": "08 de noviembre del 2024"
+        }
+      }
     },
     {
       "id": 22,
@@ -5462,7 +5869,44 @@
       "fecha_termino_verificada_ing": "23/09/2023",
       "fecha_termino_sort": "2023-09-23",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO INGENIERÍA Y CONSTRUCCIÓN M & J",
+          "representante_legal": "Carlos Alberto Gavidia Cordova",
+          "residente": "Ing. Marco Antonio Rodriguez Vera",
+          "modalidad_concurso": "Proceso de Selección Mayor N° 005-2023-FDM",
+          "contrato": "N° 0007-2023-FDM",
+          "fecha_contrato": "11 de abril del 2023",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 908,658.27 (incluido IGV)",
+          "monto_contratado": "S/ 907,118.17 (incluido IGV)",
+          "adicionales": "Incluidos en liquidación final",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "74 días calendario",
+          "ampliaciones_plazo": "8 a 10 días calendario",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "03 de julio del 2023",
+          "fecha_inicio": "04 de julio del 2023",
+          "fecha_termino": "15 de setiembre del 2023",
+          "fecha_termino_reprog": "23 de setiembre del 2023",
+          "fecha_termino_real": "23 de setiembre del 2023",
+          "condicion_obra": "Concluida, Recepcionada por MPMN y Liquidada (Res. N° 006-2024-PCD-FDM por S/ 980,867.73)"
+        },
+        "supervision": {
+          "consultor": "SMV WELDING SOLUTIONS E.I.R.L. (Rep.: C.P.C. Karina Hinojosa Mamani)",
+          "jefe_supervision": "Ing. Liliana Lizeth Guillén Alvarado",
+          "tipo_adjudicacion": "Adjudicación Simple FDM 2023",
+          "contrato": "N° 005-2023-FDM",
+          "fecha_contrato": "Junio del 2023",
+          "monto_referencial": "S/. 73,749.56 (ref. liquidación)",
+          "monto_contratado": "Incluido en liquidación integral (S/ 980,867.73)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "89 días calendario",
+          "ampliacion_contrato": "No registra",
+          "fecha_inicio": "04 de julio del 2023"
+        }
+      }
     },
     {
       "id": 23,
@@ -5623,7 +6067,44 @@
       "tiene_fecha_termino": true,
       "fecha_termino_verificada_ing": "15/11/2021",
       "fecha_termino_sort": "2021-11-15",
-      "monto_contratado": "S/ 457,822.06 (Sup.: S/ 38,565.12)"
+      "monto_contratado": "S/ 457,822.06 (Sup.: S/ 38,565.12)",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "Ejecución / Contrata financiada por FDM (Convenio MPGSC)",
+          "representante_legal": "Por verificar en carpeta física",
+          "residente": "Registrado en Cuaderno de Obra (Modif. Presup.: Arq. Carlo Noé Llosa Ponce)",
+          "modalidad_concurso": "Proceso de Selección FDM 2021",
+          "contrato": "Contrato de Ejecución de Obra 2021 — Anexo Querala",
+          "fecha_contrato": "Marzo del 2021",
+          "modalidad_ejecucion": "Ejecución Presupuestaria / Contrata FDM",
+          "monto_referencial": "S/ 457,822.06 (incluido IGV)",
+          "monto_contratado": "S/ 457,822.06 (Liquidación final total: S/ 496,388.18)",
+          "adicionales": "Modificación Presupuestal N° 01 (Inf. N° 049 y 155-2022-PMO-FDM)",
+          "deductivos": "Incluidos en Modificación Presupuestal N° 01",
+          "plazo_ejecucion": "75 días calendario",
+          "ampliaciones_plazo": "33 días calendario (Plazo modificado: 108 días calendario)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "Marzo del 2021",
+          "fecha_inicio": "22 de marzo del 2021",
+          "fecha_termino": "04 de junio del 2021",
+          "fecha_termino_reprog": "15 de noviembre del 2021",
+          "fecha_termino_real": "15 de noviembre del 2021",
+          "condicion_obra": "Concluida y Liquidada (Resolución N° 002-2024-PCD-FDM por S/ 496,388.18)"
+        },
+        "supervision": {
+          "consultor": "Supervisión Externa contratada por FDM",
+          "jefe_supervision": "Supervisor de Obra acreditado en expediente",
+          "tipo_adjudicacion": "Adjudicación Simple FDM",
+          "contrato": "Contrato de Supervisión 2021 — Local Comunal Querala",
+          "fecha_contrato": "Marzo del 2021",
+          "monto_referencial": "S/ 38,565.12 (inc. IGV)",
+          "monto_contratado": "S/ 38,565.12 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "75 días calendario (Modif.: 108 d.c.)",
+          "ampliacion_contrato": "33 días calendario",
+          "fecha_inicio": "22 de marzo del 2021"
+        }
+      }
     },
     {
       "id": 24,
@@ -5785,7 +6266,44 @@
       "tiene_fecha_termino": true,
       "fecha_termino_verificada_ing": "18/11/2021",
       "fecha_termino_sort": "2021-11-18",
-      "monto_contratado": "S/ 460,919.86 (Sup.: S/ 27,883.54)"
+      "monto_contratado": "S/ 460,919.86 (Sup.: S/ 27,883.54)",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "Ejecución / Contrata financiada por FDM (Convenio MPGSC)",
+          "representante_legal": "Por verificar en carpeta física",
+          "residente": "Registrado en Cuaderno de Obra (Modif. Presup.: Arq. Carlo Noé Llosa Ponce)",
+          "modalidad_concurso": "Proceso de Selección FDM 2021",
+          "contrato": "Contrato de Ejecución de Obra 2021 — Anexo Pillone",
+          "fecha_contrato": "Marzo del 2021",
+          "modalidad_ejecucion": "Ejecución Presupuestaria / Contrata FDM",
+          "monto_referencial": "S/ 460,919.86 (incluido IGV)",
+          "monto_contratado": "S/ 460,919.86 (Liquidación final total: S/ 488,803.40)",
+          "adicionales": "Modificación Presupuestal N° 01 (Inf. N° 051 y 153-2022-PMO-FDM)",
+          "deductivos": "Incluidos en Modificación Presupuestal N° 01",
+          "plazo_ejecucion": "75 días calendario",
+          "ampliaciones_plazo": "35 días calendario (Plazo modificado: 110 días calendario)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "Marzo del 2021",
+          "fecha_inicio": "22 de marzo del 2021",
+          "fecha_termino": "04 de junio del 2021",
+          "fecha_termino_reprog": "18 de noviembre del 2021",
+          "fecha_termino_real": "18 de noviembre del 2021",
+          "condicion_obra": "Concluida y Liquidada (Resolución N° 003-2024-PCD-FDM por S/ 488,803.40)"
+        },
+        "supervision": {
+          "consultor": "Supervisión Externa contratada por FDM",
+          "jefe_supervision": "Supervisor de Obra acreditado en expediente",
+          "tipo_adjudicacion": "Adjudicación Simple FDM",
+          "contrato": "Contrato de Supervisión 2021 — Local Comunal Pillone",
+          "fecha_contrato": "Marzo del 2021",
+          "monto_referencial": "S/ 27,883.54 (inc. IGV)",
+          "monto_contratado": "S/ 27,883.54 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "75 días calendario (Modif.: 110 d.c.)",
+          "ampliacion_contrato": "35 días calendario",
+          "fecha_inicio": "22 de marzo del 2021"
+        }
+      }
     },
     {
       "id": 25,
@@ -5946,7 +6464,44 @@
       "tiene_fecha_termino": true,
       "fecha_termino_verificada_ing": "18/11/2021",
       "fecha_termino_sort": "2021-11-18",
-      "monto_contratado": "S/ 451,894.49 (Sup.: S/ 26,366.12)"
+      "monto_contratado": "S/ 451,894.49 (Sup.: S/ 26,366.12)",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "Ejecución / Contrata financiada por FDM (Convenio MPGSC)",
+          "representante_legal": "Por verificar en carpeta física",
+          "residente": "Registrado en Cuaderno de Obra (Modif. Presup.: Arq. Carlo Noé Llosa Ponce)",
+          "modalidad_concurso": "Proceso de Selección FDM 2021",
+          "contrato": "Contrato de Ejecución de Obra 2021 — Anexo Matazo",
+          "fecha_contrato": "Marzo del 2021",
+          "modalidad_ejecucion": "Ejecución Presupuestaria / Contrata FDM",
+          "monto_referencial": "S/ 451,894.49 (incluido IGV)",
+          "monto_contratado": "S/ 451,894.49 (Liquidación final total: S/ 478,260.61)",
+          "adicionales": "Modificación Presupuestal N° 01 (Inf. N° 050 y 154-2022-PMO-FDM)",
+          "deductivos": "Incluidos en Modificación Presupuestal N° 01",
+          "plazo_ejecucion": "75 días calendario",
+          "ampliaciones_plazo": "35 días calendario (Plazo modificado: 110 días calendario)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "Marzo del 2021",
+          "fecha_inicio": "22 de marzo del 2021",
+          "fecha_termino": "04 de junio del 2021",
+          "fecha_termino_reprog": "18 de noviembre del 2021",
+          "fecha_termino_real": "18 de noviembre del 2021",
+          "condicion_obra": "Concluida y Liquidada (Resolución N° 004-2024-PCD-FDM por S/ 478,260.61)"
+        },
+        "supervision": {
+          "consultor": "Supervisión Externa contratada por FDM",
+          "jefe_supervision": "Supervisor de Obra acreditado en expediente",
+          "tipo_adjudicacion": "Adjudicación Simple FDM",
+          "contrato": "Contrato de Supervisión 2021 — Local Comunal Matazo",
+          "fecha_contrato": "Marzo del 2021",
+          "monto_referencial": "S/ 26,366.12 (inc. IGV)",
+          "monto_contratado": "S/ 26,366.12 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "75 días calendario (Modif.: 110 d.c.)",
+          "ampliacion_contrato": "35 días calendario",
+          "fecha_inicio": "22 de marzo del 2021"
+        }
+      }
     },
     {
       "id": 26,
@@ -6186,7 +6741,44 @@
       "tiene_fecha_termino": true,
       "fecha_termino_verificada_ing": "27/10/2022",
       "fecha_termino_sort": "2022-10-27",
-      "monto_contratado": "S/ 1,587,589.54 (Sup.: S/ 102,876.91)"
+      "monto_contratado": "S/ 1,587,589.54 (Sup.: S/ 102,876.91)",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "Ejecución FDM / Servicio Cobertura Metálica: TRACTOKAR S.A.C.",
+          "representante_legal": "Representante Legal TRACTOKAR S.A.C.",
+          "residente": "Registrado en expediente (Revisión Liquidación: Ing. Paul Quispe Saira)",
+          "modalidad_concurso": "Proceso de Selección FDM 2021",
+          "contrato": "Contrato de Obra 2021 / O/S Cobertura I.E. San Pedro Coalaque",
+          "fecha_contrato": "Abril del 2021",
+          "modalidad_ejecucion": "Ejecución FDM / Contrata de Componentes",
+          "monto_referencial": "S/ 1,587,589.54 (incluido IGV)",
+          "monto_contratado": "S/ 1,587,589.54 (Liquidación final: S/ 1,645,479.90)",
+          "adicionales": "Modificación de cobertura metálica aprobada (Inf. N° 013-2022-PMO-FDM)",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "90 días calendario",
+          "ampliaciones_plazo": "180 días calendario (Plazo modificado total: 270 días calendario)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "Abril del 2021",
+          "fecha_inicio": "06 de abril del 2021",
+          "fecha_termino": "04 de julio del 2021",
+          "fecha_termino_reprog": "27 de octubre del 2022",
+          "fecha_termino_real": "27 de octubre del 2022",
+          "condicion_obra": "Concluida y Liquidada (Resolución N° 003-2025-PCD-FDM por S/ 1,645,479.90)"
+        },
+        "supervision": {
+          "consultor": "Supervisión Externa contratada por FDM",
+          "jefe_supervision": "Supervisor de Obra / Evaluador Liquidación: Ing. Paul Quispe Saira",
+          "tipo_adjudicacion": "Adjudicación Simple / O/S N° I05-00033",
+          "contrato": "Contrato de Supervisión 2021 — I.E. San Pedro Coalaque",
+          "fecha_contrato": "Abril del 2021",
+          "monto_referencial": "S/ 102,876.91 (inc. IGV)",
+          "monto_contratado": "S/ 102,876.91 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "90 días calendario (Modif.: 270 d.c.)",
+          "ampliacion_contrato": "180 días calendario",
+          "fecha_inicio": "06 de abril del 2021"
+        }
+      }
     },
     {
       "id": 29,
@@ -6311,7 +6903,44 @@
       "costo_total": 1457757.16,
       "es_obra_civil": true,
       "tiene_fecha_termino": true,
-      "estado_situacional": ""
+      "estado_situacional": "",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO CHOJATA",
+          "representante_legal": "Representante Legal Común Consorcio Chojata",
+          "residente": "Residente de Obra acreditado (Asientos N° 01 al 190)",
+          "modalidad_concurso": "Proceso Mayor FDM 2021",
+          "contrato": "N° 0005-2021-FDM",
+          "fecha_contrato": "23 de setiembre del 2021",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 1'384,205.16 (incluido IGV)",
+          "monto_contratado": "S/. 1'384,205.16 (incluido IGV)",
+          "adicionales": "No registra",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "120 días calendario",
+          "ampliaciones_plazo": "Sin ampliaciones de plazo",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "10 de octubre del 2021",
+          "fecha_inicio": "11 de octubre del 2021",
+          "fecha_termino": "08 de febrero del 2022",
+          "fecha_termino_reprog": "08 de febrero del 2022",
+          "fecha_termino_real": "07 de febrero del 2022 (Asiento N° 190)",
+          "condicion_obra": "Concluida y Liquidada (Resolución N° 006-2022-PCD-FDM por S/ 1,457,757.16)"
+        },
+        "supervision": {
+          "consultor": "CONSORCIO TENERÍA (Rep. Legal: Ing. José Luis Unda Barriales)",
+          "jefe_supervision": "Ing. Freddy Barahona Llamoca",
+          "tipo_adjudicacion": "Adjudicación Simple / Proceso Menor FDM 2021",
+          "contrato": "Contrato de Supervisión Consorcio Tenería — C.P. Coroise",
+          "fecha_contrato": "Octubre del 2021",
+          "monto_referencial": "S/. 73,552.00 (ref. liquidación)",
+          "monto_contratado": "S/. 73,552.00 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "120 días calendario",
+          "ampliacion_contrato": "No registra",
+          "fecha_inicio": "11 de octubre del 2021"
+        }
+      }
     },
     {
       "id": 30,
@@ -6738,7 +7367,44 @@
       "es_obra_civil": true,
       "tiene_fecha_termino": true,
       "estatus_excel_original": "EN EJECUCION",
-      "estatus_motivo_cambio": "Culminada el 13/01/2024 y en estado situacional LIQUIDADO."
+      "estatus_motivo_cambio": "Culminada el 13/01/2024 y en estado situacional LIQUIDADO.",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSTRUCTORES Y MINERÍA DEL SUR S.C.R.L.",
+          "representante_legal": "Alberto Machaca Ramos",
+          "residente": "Ing. Enrique Condori Huancapaza",
+          "modalidad_concurso": "Proceso Mayor N° 009-2022-FDM",
+          "contrato": "N° 017-2022-FDM",
+          "fecha_contrato": "30 de diciembre del 2022",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 796,234.84 (incluido IGV)",
+          "monto_contratado": "S/. 765,528.31 (incluido IGV)",
+          "adicionales": "Adicional N° 01 (reposición de 2 tramos por huayco) en levantamiento de observaciones",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "120 días calendario",
+          "ampliaciones_plazo": "No presenta ampliaciones aprobadas (solicitud 30 d.c. denegada)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "23 de junio del 2023",
+          "fecha_inicio": "01 de julio del 2023",
+          "fecha_termino": "28 de octubre del 2023",
+          "fecha_termino_reprog": "28 de octubre del 2023",
+          "fecha_termino_real": "13 de enero del 2024",
+          "condicion_obra": "Concluida (100% ejecutado); pendiente reposición de tramos afectados por huayco para recepción"
+        },
+        "supervision": {
+          "consultor": "Ing. José Luis Unda Barriales (Representante Contratista)",
+          "jefe_supervision": "Ing. Cesar Santos Quispe Yugra",
+          "tipo_adjudicacion": "Proceso Menor N° 06-2021-FDM",
+          "contrato": "N° 017-2023-FDM",
+          "fecha_contrato": "19 de junio del 2023",
+          "monto_referencial": "S/. 78,234.00 (inc. IGV)",
+          "monto_contratado": "S/. 71,000.00 (inc. IGV)",
+          "prestaciones_adicionales": "Adenda 01: S/ 17,355.56 + Adenda 02: S/ 23,140.74",
+          "plazo_ejecucion": "135 días calendarios",
+          "ampliacion_contrato": "Adendas 01 y 02 de supervisión",
+          "fecha_inicio": "01 de julio del 2023"
+        }
+      }
     },
     {
       "id": 31,
@@ -6996,7 +7662,44 @@
       "es_obra_civil": true,
       "tiene_fecha_termino": true,
       "estatus_excel_original": "EN EJECUCION",
-      "estatus_motivo_cambio": "Culminada el 20/05/2025 y en estado situacional LIQUIDADO."
+      "estatus_motivo_cambio": "Culminada el 20/05/2025 y en estado situacional LIQUIDADO.",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO SAHUANAY",
+          "representante_legal": "Sra. Linaria Yaneth Vilca Aguilar",
+          "residente": "Ing. Juan de la Cruz Casilla Mamani",
+          "modalidad_concurso": "Proceso Mayor N° 01-2024-FDM",
+          "contrato": "N° 005-2024-FDM",
+          "fecha_contrato": "08 de julio del 2024",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 1,475,172.27 (incluido IGV)",
+          "monto_contratado": "S/ 1,475,172.27 (incluido IGV — Presup. ejecutado final: S/ 1,768,561.58)",
+          "adicionales": "Adicionales aprobados hasta S/ 1,768,561.58 (muros >50% derivados a MPGSC)",
+          "deductivos": "Según liquidación de contrato de obra",
+          "plazo_ejecucion": "120 días calendarios",
+          "ampliaciones_plazo": "69 días calendarios (4 ampliaciones de plazo)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "06 de noviembre del 2024",
+          "fecha_inicio": "13 de noviembre del 2024",
+          "fecha_termino": "12 de marzo del 2025",
+          "fecha_termino_reprog": "20 de mayo del 2025",
+          "fecha_termino_real": "20 de mayo del 2025",
+          "condicion_obra": "Concluida y Recepcionada por MD La Capilla; Liquidación de Obra conforme (Inf. N° 267-2026-PMO)"
+        },
+        "supervision": {
+          "consultor": "Pedro Julián Galarza Coaquera",
+          "jefe_supervision": "Ing. Pedro Julián Galarza Coaquera",
+          "tipo_adjudicacion": "Adjudicación simple",
+          "contrato": "N° 009-2024-FDM",
+          "fecha_contrato": "30 de setiembre del 2024",
+          "monto_referencial": "S/. 81,628.13 (inc. IGV)",
+          "monto_contratado": "S/. 73,974.90 (inc. IGV)",
+          "prestaciones_adicionales": "Por extensión de supervisión",
+          "plazo_ejecucion": "150 días calendarios",
+          "ampliacion_contrato": "69 días calendarios",
+          "fecha_inicio": "13 de noviembre del 2024"
+        }
+      }
     },
     {
       "id": 33,
@@ -8342,7 +9045,44 @@
       "fecha_termino_verificada_ing": "07/05/2024",
       "fecha_termino_sort": "2024-05-07",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "ARUNTA CONTRATISTAS S.A.C.",
+          "representante_legal": "Fernando Pacompia Bustincio",
+          "residente": "Ing. Cesar Zuñiga Iriarte",
+          "modalidad_concurso": "Proceso de Selección Mayor N° 004-2023-FDM",
+          "contrato": "N° 010-2023-FDM",
+          "fecha_contrato": "21 de abril del 2023",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 5,258,102.43 (incluido IGV)",
+          "monto_contratado": "S/ 5,152,940.39 (incluido IGV — Liquidado en S/ 4,984,502.39)",
+          "adicionales": "Adicional N° 01: S/ 487,178.41 soles",
+          "deductivos": "Deductivo Vinculante N° 01: S/ 175,192.53 soles",
+          "plazo_ejecucion": "120 días calendario",
+          "ampliaciones_plazo": "AP 01 (16 d.c.) + AP 02 (16 d.c.) + AP 03 (28 d.c.) + AP 04 (45 d.c.) = 105 d.c.",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "03 de julio del 2023",
+          "fecha_inicio": "04 de julio del 2023",
+          "fecha_termino": "31 de octubre del 2023",
+          "fecha_termino_reprog": "13 de febrero del 2024",
+          "fecha_termino_real": "07 de mayo del 2024",
+          "condicion_obra": "Concluida; Contrato de Obra (S/ 4,984,502.39) y Supervisión (S/ 544,285.52) Liquidados"
+        },
+        "supervision": {
+          "consultor": "Pedro Galarza Coaquera",
+          "jefe_supervision": "Ing. Florentino Elvis Atencio Yucra",
+          "tipo_adjudicacion": "Proceso Menor N° 02-2023-FDM",
+          "contrato": "N° 018-2023-FDM",
+          "fecha_contrato": "28 de junio del 2023",
+          "monto_referencial": "S/. 236,614.61 (inc. IGV)",
+          "monto_contratado": "S/. 231,882.32 (inc. IGV — Liquidado en S/ 544,285.52)",
+          "prestaciones_adicionales": "S/. 312,403.20 (extensión y mayores prestaciones)",
+          "plazo_ejecucion": "135 días calendarios",
+          "ampliacion_contrato": "Modificado hasta el 22 de mayo del 2024",
+          "fecha_inicio": "04 de julio del 2023"
+        }
+      }
     },
     {
       "id": 43,
@@ -8828,7 +9568,44 @@
       "fecha_termino_verificada_ing": "04/10/2023",
       "fecha_termino_sort": "2023-10-04",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO MOCHE",
+          "representante_legal": "Darwin Herrera Ugarte",
+          "residente": "Ing. Javier Juan Borda Huarachi",
+          "modalidad_concurso": "Proceso Mayor N° 014-2022-FDM",
+          "contrato": "N° 002-2023-FDM",
+          "fecha_contrato": "31 de enero del 2023",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 1'007,419.15 (incluido IGV)",
+          "monto_contratado": "S/ 1'007,319.25 (incluido IGV)",
+          "adicionales": "Reajustes incluidos en liquidación integral (S/ 1'015,901.50)",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "120 días calendario",
+          "ampliaciones_plazo": "14 días calendario",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "20 de mayo del 2023",
+          "fecha_inicio": "24 de mayo del 2023",
+          "fecha_termino": "20 de setiembre del 2023",
+          "fecha_termino_reprog": "04 de octubre del 2023",
+          "fecha_termino_real": "04 de octubre del 2023",
+          "condicion_obra": "Concluida y Recepcionada; Liquidación integral (S/ 1,015,901.50) elevada a Consejo Directivo FDM"
+        },
+        "supervision": {
+          "consultor": "Ing. Jean Carlo Atencio Bautista",
+          "jefe_supervision": "Ing. Jean Carlo Atencio Bautista",
+          "tipo_adjudicacion": "Adjudicación Simple",
+          "contrato": "N° 013-2023-FDM",
+          "fecha_contrato": "03 de mayo del 2023",
+          "monto_referencial": "S/. 49,000.00 (inc. IGV)",
+          "monto_contratado": "S/. 49,000.00 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "135 días calendario",
+          "ampliacion_contrato": "No registra",
+          "fecha_inicio": "24 de mayo del 2023"
+        }
+      }
     },
     {
       "id": 45,
@@ -9285,7 +10062,44 @@
       "fecha_termino_verificada_ing": "11/08/2023",
       "fecha_termino_sort": "2023-08-11",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "EDIMARZA CONSTRUCTORA E INMOBILIARIA S.R.L.",
+          "representante_legal": "Arq. Edwin Caso Arapa",
+          "residente": "Ing. Alvaro Rafael Medina Bueno",
+          "modalidad_concurso": "Proceso Mayor N° 013-2022-FDM",
+          "contrato": "N° 018-2022-FDM",
+          "fecha_contrato": "30 de diciembre del 2022",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 711,010.24 (incluido IGV)",
+          "monto_contratado": "S/ 711,010.24 (incluido IGV)",
+          "adicionales": "Equipamiento / ajustes incluidos en liquidación final",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "88 días calendario",
+          "ampliaciones_plazo": "Sin ampliaciones de plazo",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "15 de mayo del 2023",
+          "fecha_inicio": "16 de mayo del 2023",
+          "fecha_termino": "11 de agosto del 2023",
+          "fecha_termino_reprog": "11 de agosto del 2023",
+          "fecha_termino_real": "11 de agosto del 2023",
+          "condicion_obra": "Concluida, Transferencia Provisional MD Puquina y Liquidada (Res. N° 008-2024-PCD-FDM por S/ 795,908.18)"
+        },
+        "supervision": {
+          "consultor": "Ing. Juan Mauricio Farah Quintanilla",
+          "jefe_supervision": "Ing. Juan Mauricio Farah Quintanilla",
+          "tipo_adjudicacion": "Adjudicación Simple",
+          "contrato": "N° 011-2023-FDM",
+          "fecha_contrato": "28 de abril del 2023",
+          "monto_referencial": "S/. 34,968.78 (inc. IGV)",
+          "monto_contratado": "S/. 34,968.78 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "105 días calendario",
+          "ampliacion_contrato": "No registra",
+          "fecha_inicio": "16 de mayo del 2023"
+        }
+      }
     },
     {
       "id": 46,
@@ -9687,7 +10501,44 @@
       "fecha_termino_verificada_ing": "13/08/2023",
       "fecha_termino_sort": "2023-08-13",
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "ARUNTA CONTRATISTAS S.A.C.",
+          "representante_legal": "Fernando Pacompía Bustincio",
+          "residente": "Ing. Néstor Francisco Gamarra Villanueva",
+          "modalidad_concurso": "Proceso Mayor N° 015-2022-FDM",
+          "contrato": "N° 0001-2023-FDM",
+          "fecha_contrato": "30 de enero del 2023",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 584,846.56 (incluido IGV)",
+          "monto_contratado": "S/ 584,846.56 (incluido IGV)",
+          "adicionales": "Equipamiento / ajustes incluidos en liquidación final",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "75 días calendario",
+          "ampliaciones_plazo": "Sin ampliaciones de plazo",
+          "suspension_plazo": "15 días calendario (por activación del Volcán Ubinas)",
+          "entrega_terreno": "15 de mayo del 2023",
+          "fecha_inicio": "16 de mayo del 2023",
+          "fecha_termino": "29 de julio del 2023",
+          "fecha_termino_reprog": "13 de agosto del 2023",
+          "fecha_termino_real": "13 de agosto del 2023",
+          "condicion_obra": "Concluida, Transferencia Provisional MD Puquina y Liquidada (Res. N° 007-2024-PCD-FDM por S/ 646,910.50)"
+        },
+        "supervision": {
+          "consultor": "Ing. Nelson Franco Ramírez Pilco",
+          "jefe_supervision": "Ing. Nelson Franco Ramírez Pilco",
+          "tipo_adjudicacion": "Adjudicación Simple",
+          "contrato": "N° 012-2023-FDM",
+          "fecha_contrato": "28 de abril del 2023",
+          "monto_referencial": "S/. 29,000.00 (inc. IGV)",
+          "monto_contratado": "S/. 29,000.00 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "90 días calendario",
+          "ampliacion_contrato": "15 días por suspensión volcán Ubinas",
+          "fecha_inicio": "16 de mayo del 2023"
+        }
+      }
     },
     {
       "id": 47,
@@ -10351,7 +11202,44 @@
       "ampliacion_presupuestal": 0.0,
       "costo_total": 10750194.01,
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO OBRAS PROMUVI X",
+          "representante_legal": "Representante Legal Común Consorcio Obras Promuvi X",
+          "residente": "Ing. Jaime Carlo Herrera Berolatti",
+          "modalidad_concurso": "Proceso de Selección Mayor N° 009-2021-FDM",
+          "contrato": "N° 006-2021-FDM",
+          "fecha_contrato": "31 de diciembre del 2021",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 8'896,393.59 (incluido IGV)",
+          "monto_contratado": "S/. 8'119,083.43 (incluido IGV — Liquidación integral: S/ 10'718,236.30)",
+          "adicionales": "Prestaciones adicionales / equipamiento incluidos en liquidación integral",
+          "deductivos": "Reducción por deductivo vinculante (Inf. N° 192-2023-PMO-FDM)",
+          "plazo_ejecucion": "210 días calendario",
+          "ampliaciones_plazo": "Ampliación de Plazo N° 01: 31 días calendario (Plazo final: 241 d.c.)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "13 de enero del 2022",
+          "fecha_inicio": "14 de enero del 2022",
+          "fecha_termino": "11 de agosto del 2022",
+          "fecha_termino_reprog": "11 de setiembre del 2022",
+          "fecha_termino_real": "11 de setiembre del 2022",
+          "condicion_obra": "Concluida y Liquidada integralmente por S/ 10,718,236.30 (Pendiente transferencia UGEL Ilo)"
+        },
+        "supervision": {
+          "consultor": "CONSORCIO SR. DE LOCUMBA (Rep. Legal: Ing. Renan Leandro Ortega Bedregal)",
+          "jefe_supervision": "Ing. Renan Leandro Ortega Bedregal",
+          "tipo_adjudicacion": "Proceso de Selección FDM 2021",
+          "contrato": "Contrato de Supervisión — Educación Inicial Promuvi X",
+          "fecha_contrato": "Diciembre del 2021 / Enero del 2022",
+          "monto_referencial": "Según bases de supervisión",
+          "monto_contratado": "Incluido en liquidación integral del proyecto",
+          "prestaciones_adicionales": "Extensión de servicios por AP N° 01",
+          "plazo_ejecucion": "210 días calendario (+ 31 d.c.)",
+          "ampliacion_contrato": "31 días calendario",
+          "fecha_inicio": "14 de enero del 2022"
+        }
+      }
     },
     {
       "id": 49,
@@ -10410,7 +11298,44 @@
       "tiene_fecha_termino": true,
       "estado_situacional": "",
       "estatus_excel_original": "EN EJECUCION",
-      "estatus_motivo_cambio": "Culminada el 15/11/2024 con ejecución al 100% (S/ 114,077.55; saldo S/ 0.00)."
+      "estatus_motivo_cambio": "Culminada el 15/11/2024 con ejecución al 100% (S/ 114,077.55; saldo S/ 0.00).",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "INVERSIONES SOLDAMAX E.I.R.L. (RUC: 20532967008)",
+          "representante_legal": "Srta. Ysabel Manzano Añamuro",
+          "residente": "Responsable Técnico Inversiones Soldamax E.I.R.L.",
+          "modalidad_concurso": "Contratación Directa / Servicio Especializado FDM",
+          "contrato": "N° 008-2025-FDM (Suscrito el 23/08/2024 para Reparación de Cobertura)",
+          "fecha_contrato": "23 de agosto del 2024",
+          "modalidad_ejecucion": "Contrata de Servicio / Obra Complementaria – Suma Alzada",
+          "monto_referencial": "S/. 47,800.00 (incluido IGV)",
+          "monto_contratado": "S/. 47,800.00 (incluido IGV)",
+          "adicionales": "No registra",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "60 días calendario",
+          "ampliaciones_plazo": "Sin ampliaciones de plazo",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "Setiembre del 2024",
+          "fecha_inicio": "15 de setiembre del 2024",
+          "fecha_termino": "15 de noviembre del 2024",
+          "fecha_termino_reprog": "15 de noviembre del 2024",
+          "fecha_termino_real": "15 de noviembre del 2024",
+          "condicion_obra": "Concluida (En trámite de pago de valorización / conformidad — Inf. N° 092-2025-PMO)"
+        },
+        "supervision": {
+          "consultor": "Gerencia de Gestión de Proyectos PMO — FDM",
+          "jefe_supervision": "Ing. Mirian Elisabeth Flores Espinoza / Ing. Javier Laura Ramos",
+          "tipo_adjudicacion": "Inspección Directa PMO",
+          "contrato": "Inspección Técnica PMO — FDM",
+          "fecha_contrato": "Setiembre del 2024",
+          "monto_referencial": "Sin costo externo adicional",
+          "monto_contratado": "Sin costo externo adicional",
+          "prestaciones_adicionales": "No aplica",
+          "plazo_ejecucion": "60 días calendario",
+          "ampliacion_contrato": "No aplica",
+          "fecha_inicio": "15 de setiembre del 2024"
+        }
+      }
     },
     {
       "id": 50,
@@ -11742,7 +12667,44 @@
       "ampliacion_presupuestal": 6539370.04,
       "costo_total": 8175095.88,
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO CRISMA",
+          "representante_legal": "Roxana Inés Gutiérrez Quispe",
+          "residente": "Ing. César Santos Quispe Yugra",
+          "modalidad_concurso": "Proceso de Selección Mayor N° 001-2022-FDM",
+          "contrato": "N° 0003-2022-FDM",
+          "fecha_contrato": "28 de abril del 2022",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 5'334,859.96 (incluido IGV)",
+          "monto_contratado": "S/. 5'333,992.29 (incluido IGV — Obra liquidada: S/ 6'087,510.75)",
+          "adicionales": "Adicional N° 01: S/ 25,337.85 + Adicional N° 02: S/ 46,907.34 (inc. IGV)",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "240 días calendario",
+          "ampliaciones_plazo": "Ampliación de Plazo N° 01: 43 días calendario",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "28 de abril del 2022",
+          "fecha_inicio": "30 de abril del 2022",
+          "fecha_termino": "25 de diciembre del 2022",
+          "fecha_termino_reprog": "06 de febrero del 2023",
+          "fecha_termino_real": "15 de mayo del 2023",
+          "condicion_obra": "Concluida, Recepcionada y Liquidada (Resolución N° 001-2025-PCD-FDM por S/ 8,415,614.88)"
+        },
+        "supervision": {
+          "consultor": "Ing. Renan Leandro Ortega Bedregal",
+          "jefe_supervision": "Ing. José Edgar Apaza Molina",
+          "tipo_adjudicacion": "Proceso de Selección Mayor N° 002-2022-FDM",
+          "contrato": "N° 0004-2022-FDM",
+          "fecha_contrato": "28 de abril del 2022",
+          "monto_referencial": "S/. 294,964.59 (inc. IGV)",
+          "monto_contratado": "S/. 265,468.14 (inc. IGV — Liquidado en S/ 407,481.46)",
+          "prestaciones_adicionales": "Prestaciones adicionales / mayores prestaciones aprobadas en liquidación",
+          "plazo_ejecucion": "240 días calendario",
+          "ampliacion_contrato": "43 días calendario",
+          "fecha_inicio": "28 de abril del 2022"
+        }
+      }
     },
     {
       "id": 53,
@@ -11866,7 +12828,44 @@
       "costo_total": 189775.08,
       "es_obra_civil": true,
       "tiene_fecha_termino": true,
-      "estado_situacional": ""
+      "estado_situacional": "",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "INGENIERÍA MECÁNICA ELÉCTRICA CIVIL DEL SUR E.I.R.L. (IMECS)",
+          "representante_legal": "Representante Legal IMECS E.I.R.L.",
+          "residente": "Ing. Responsable Técnico IMECS",
+          "modalidad_concurso": "Proceso Menor N° 006-2023-FDM",
+          "contrato": "N° 019-2023-FDM",
+          "fecha_contrato": "02 de noviembre del 2023",
+          "modalidad_ejecucion": "Contrata de Obra/Instalación Eléctrica MT 22.9 kV",
+          "monto_referencial": "S/. 171,998.74 (incluido IGV)",
+          "monto_contratado": "S/. 171,998.74 (incluido IGV)",
+          "adicionales": "Evaluados según cláusula 6.9 Bases Proceso Menor N° 06-2023-FDM",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "45 días calendario",
+          "ampliaciones_plazo": "Sin ampliaciones de plazo",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "02 de noviembre del 2023",
+          "fecha_inicio": "03 de noviembre del 2023",
+          "fecha_termino": "17 de diciembre del 2023",
+          "fecha_termino_reprog": "17 de diciembre del 2023",
+          "fecha_termino_real": "17 de diciembre del 2023",
+          "condicion_obra": "Concluida con Conformidad de ELECTROSUR S.A. (Componente complementario Lab. Control Biológico)"
+        },
+        "supervision": {
+          "consultor": "Gerencia de Gestión de Proyectos PMO — FDM / ELECTROSUR S.A.",
+          "jefe_supervision": "Ing. Javier Enrique Laura Ramos (Evaluación PMO)",
+          "tipo_adjudicacion": "Supervisión Directa PMO / Concesionaria Eléctrica",
+          "contrato": "Control Técnico PMO — FDM",
+          "fecha_contrato": "Noviembre del 2023",
+          "monto_referencial": "Sin costo externo adicional",
+          "monto_contratado": "Sin costo externo adicional",
+          "prestaciones_adicionales": "No aplica",
+          "plazo_ejecucion": "45 días calendario",
+          "ampliacion_contrato": "No aplica",
+          "fecha_inicio": "03 de noviembre del 2023"
+        }
+      }
     },
     {
       "id": 54,
@@ -12247,7 +13246,44 @@
       "costo_total": 6434125.54,
       "es_obra_civil": true,
       "tiene_fecha_termino": false,
-      "estado_situacional": ""
+      "estado_situacional": "",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO ILO",
+          "representante_legal": "Joel Newerson Huerta Silva",
+          "residente": "Ing. Edith Yowana Quinteros Aguirre",
+          "modalidad_concurso": "Proceso Mayor N° 01-2025-FDM",
+          "contrato": "N° 008-2025-FDM",
+          "fecha_contrato": "19 de mayo del 2025",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 6,127,738.61 (incluido IGV)",
+          "monto_contratado": "S/ 6,124,474.90 (incluido IGV)",
+          "adicionales": "En elaboración Adicional N° 01 (drenaje pluvial y estructuras cisterna/tanque)",
+          "deductivos": "No presenta",
+          "plazo_ejecucion": "179 días calendarios",
+          "ampliaciones_plazo": "AP N° 01: 45 d.c. (11.01.2026–24.02.2026) + AP N° 02: 01 d.c. (25.02.2026)",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "16 de junio del 2025",
+          "fecha_inicio": "16 de julio del 2025",
+          "fecha_termino": "10 de enero del 2026",
+          "fecha_termino_reprog": "25 de febrero del 2026",
+          "fecha_termino_real": "En ejecución",
+          "condicion_obra": "En Ejecución (Expediente activo en Oficina PMO — aún sin cajas en Almacén-Techo)"
+        },
+        "supervision": {
+          "consultor": "Juan Carlos Torres Tejada",
+          "jefe_supervision": "Ing. Paul W. Deza Romaña",
+          "tipo_adjudicacion": "Proceso Mayor N° 02-2025-FDM",
+          "contrato": "N° 010-2025-FDM",
+          "fecha_contrato": "Junio del 2025",
+          "monto_referencial": "S/. 306,386.93 (inc. IGV)",
+          "monto_contratado": "S/. 306,386.93 (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "195 días calendarios",
+          "ampliacion_contrato": "46 días calendarios",
+          "fecha_inicio": "16 de julio del 2025"
+        }
+      }
     },
     {
       "id": 60,
@@ -12376,7 +13412,44 @@
       "tiene_fecha_termino": false,
       "estado_situacional": "",
       "estatus_excel_original": "POR EJECUTAR",
-      "estatus_motivo_cambio": "Inició el 08/09/2025, avance financiero 69.0% (S/ 2,850,956.21) y 17+ cajas en campo con Valorizaciones, Informes Mensuales y Reportes Semanales."
+      "estatus_motivo_cambio": "Inició el 08/09/2025, avance financiero 69.0% (S/ 2,850,956.21) y 17+ cajas en campo con Valorizaciones, Informes Mensuales y Reportes Semanales.",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "INVERSIONES Y SERVICIOS ALFA E.I.R.L.",
+          "representante_legal": "Jorge Edilberto Cosi Salinas",
+          "residente": "Ing. Juan Pablo Castro Aréstegui",
+          "modalidad_concurso": "Proceso Mayor N° 04-2025-FDM",
+          "contrato": "N° 014-2025-FDM",
+          "fecha_contrato": "15 de julio del 2025",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 3,954,345.03 (incluido IGV)",
+          "monto_contratado": "S/ 3,756,627.77 (incluido IGV)",
+          "adicionales": "No presenta",
+          "deductivos": "No presenta",
+          "plazo_ejecucion": "239 días calendarios",
+          "ampliaciones_plazo": "No presenta",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "07 de agosto del 2025",
+          "fecha_inicio": "08 de setiembre del 2025",
+          "fecha_termino": "04 de mayo del 2026",
+          "fecha_termino_reprog": "04 de mayo del 2026",
+          "fecha_termino_real": "En ejecución",
+          "condicion_obra": "En Ejecución (Expediente activo en Oficina PMO — aún sin cajas en Almacén-Techo)"
+        },
+        "supervision": {
+          "consultor": "Consorcio Supervisor Omate",
+          "jefe_supervision": "Arq. Luz Anyela Santos Bejarano",
+          "tipo_adjudicacion": "Proceso Mayor N° 01-2025-FDM",
+          "contrato": "N° 011-2025-FDM",
+          "fecha_contrato": "Agosto del 2025",
+          "monto_referencial": "S/. 177,130.00 (inc. IGV)",
+          "monto_contratado": "S/. 177,113.00 (inc. IGV)",
+          "prestaciones_adicionales": "No presenta",
+          "plazo_ejecucion": "254 días calendarios",
+          "ampliacion_contrato": "No presenta",
+          "fecha_inicio": "08 de setiembre del 2025"
+        }
+      }
     },
     {
       "id": 62,
@@ -12448,7 +13521,44 @@
       "tiene_fecha_termino": false,
       "estado_situacional": "EN LIQUIDACION",
       "estatus_excel_original": "POR EJECUTAR",
-      "estatus_motivo_cambio": "Inició el 25/08/2025, presupuesto ejecutado al 100% (S/ 2,048,634.68) y en campo constan Liquidación de Obra (OF1-62-SUELTO2) y Cuaderno de Obra + Informe Final de Supervisión (OF1-62-SUELTO3)."
+      "estatus_motivo_cambio": "Inició el 25/08/2025, presupuesto ejecutado al 100% (S/ 2,048,634.68) y en campo constan Liquidación de Obra (OF1-62-SUELTO2) y Cuaderno de Obra + Informe Final de Supervisión (OF1-62-SUELTO3).",
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO OMATE L&C",
+          "representante_legal": "Linaria Yaneth Vilca Aguilar",
+          "residente": "Ing. Victor Huamani Mamani",
+          "modalidad_concurso": "Proceso Mayor N° 05-2025-FDM",
+          "contrato": "N° 009-2025-FDM",
+          "fecha_contrato": "06 de junio del 2025",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/ 1,518,021.99 (incluido IGV)",
+          "monto_contratado": "S/ 1,518,021.99 (incluido IGV)",
+          "adicionales": "Adicional N° 01: S/ 77,989.96 (incluido IGV — 13 días, excavación y subzapatas)",
+          "deductivos": "No presenta",
+          "plazo_ejecucion": "237 días calendarios",
+          "ampliaciones_plazo": "13 días asociados al Adicional N° 01",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "10 de julio del 2025",
+          "fecha_inicio": "25 de agosto del 2025",
+          "fecha_termino": "18 de abril del 2026",
+          "fecha_termino_reprog": "01 de mayo del 2026",
+          "fecha_termino_real": "En ejecución / cierre 2026",
+          "condicion_obra": "Ejecución 2025–2026 (Expediente en Oficina PMO — aún sin cajas en Almacén-Techo)"
+        },
+        "supervision": {
+          "consultor": "ZAIMCO COMPANY S.R.L.",
+          "jefe_supervision": "Ing. Cristian Alexis Quispe Rivero",
+          "tipo_adjudicacion": "Adjudicación simple",
+          "contrato": "O/S I06-00006",
+          "fecha_contrato": "Agosto del 2025",
+          "monto_referencial": "S/. 75,901.10 soles (inc. IGV)",
+          "monto_contratado": "S/. 70,000.00 soles (inc. IGV)",
+          "prestaciones_adicionales": "No registra",
+          "plazo_ejecucion": "255 días calendarios",
+          "ampliacion_contrato": "No registra",
+          "fecha_inicio": "25 de agosto del 2025"
+        }
+      }
     },
     {
       "id": 63,
@@ -13036,7 +14146,44 @@
       "ampliacion_presupuestal": 0.0,
       "costo_total": 3222780.67,
       "es_obra_civil": true,
-      "tiene_fecha_termino": true
+      "tiene_fecha_termino": true,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "CONSORCIO CRUZPATA",
+          "representante_legal": "Fredy Zapana Pacha",
+          "residente": "Ing. Juan Javier Huarachi Borda",
+          "modalidad_concurso": "Proceso Mayor N° 010-2022-FDM",
+          "contrato": "N° 016-2022-FDM",
+          "fecha_contrato": "23 de noviembre del 2022",
+          "modalidad_ejecucion": "Contrata – Suma Alzada",
+          "monto_referencial": "S/. 3'043,230.09 (incluido IGV)",
+          "monto_contratado": "S/. 3'043,230.09 (incluido IGV — Obra liquidada: S/ 3'321,933.60)",
+          "adicionales": "Adicionales y reajustes aprobados en liquidación (+S/ 278,703.51)",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "180 días calendario",
+          "ampliaciones_plazo": "Ampliaciones aprobadas hasta término programado 12/04/2024",
+          "suspension_plazo": "Paralización: 18 de mayo del 2023 al 06 de noviembre del 2023",
+          "entrega_terreno": "22 de marzo del 2023",
+          "fecha_inicio": "27 de abril del 2023",
+          "fecha_termino": "23 de octubre del 2023",
+          "fecha_termino_reprog": "12 de abril del 2024",
+          "fecha_termino_real": "12 de abril del 2024",
+          "condicion_obra": "Concluida, Recepcionada y Liquidada (Resolución N° 004-2025-PCD-FDM por S/ 3,523,598.60)"
+        },
+        "supervision": {
+          "consultor": "Ing. Edwin Yuri Vargas Tapia",
+          "jefe_supervision": "Ing. Edwin Yuri Vargas Tapia",
+          "tipo_adjudicacion": "Proceso Menor N° 005-2022-FDM",
+          "contrato": "N° 0006-2023-FDM",
+          "fecha_contrato": "28 de marzo del 2023",
+          "monto_referencial": "S/. 179,550.58 (inc. IGV)",
+          "monto_contratado": "S/. 179,500.00 (inc. IGV — Liquidado en S/ 201,665.00)",
+          "prestaciones_adicionales": "S/. 22,165.00 (inc. IGV)",
+          "plazo_ejecucion": "195 días calendarios",
+          "ampliacion_contrato": "Extensión por reinicio de obra",
+          "fecha_inicio": "27 de abril del 2023"
+        }
+      }
     },
     {
       "id": 65,
@@ -17941,7 +19088,44 @@
         "transf": false
       },
       "total_hitos": 2,
-      "total_relevantes": 2
+      "total_relevantes": 2,
+      "ficha_datos_generales": {
+        "obra": {
+          "contratista": "FONDO DE DESARROLLO DE MOQUEGUA (Administración Directa)",
+          "representante_legal": "Dirección Ejecutiva FDM",
+          "residente": "Ing. Sergio Palomino Ramírez",
+          "modalidad_concurso": "Ejecución Presupuestaria Directa (Convenio GORE / IESTP)",
+          "contrato": "Administración Directa FDM",
+          "fecha_contrato": "Enero del 2024 (Aprobación Expediente)",
+          "modalidad_ejecucion": "Administración Directa",
+          "monto_referencial": "S/ 17'670,000.00 soles (Presupuesto Base Inicial)",
+          "monto_contratado": "S/ 25'000,000.00 soles (Presupuesto Total Actualizado 2025)",
+          "adicionales": "Modificación presupuestal para equipamiento especializado e infraestructura",
+          "deductivos": "No registra",
+          "plazo_ejecucion": "180 días calendario",
+          "ampliaciones_plazo": "AP N° 01: 375 días calendario + AP N° 02: 141 días calendario",
+          "suspension_plazo": "No registra",
+          "entrega_terreno": "Enero del 2024",
+          "fecha_inicio": "01 de febrero del 2024",
+          "fecha_termino": "29 de julio del 2024",
+          "fecha_termino_reprog": "31 de diciembre del 2025",
+          "fecha_termino_real": "Transferencia parcial FAB LAB y AULA STEM (7 de 8 ambientes concluidos)",
+          "condicion_obra": "Componentes civiles adecuados (7 de 8 ambientes) / Cierre de equipamiento importado"
+        },
+        "supervision": {
+          "consultor": "Supervisión Interna PMO — Fondo de Desarrollo de Moquegua",
+          "jefe_supervision": "Ing. Javier Enrique Laura Ramos",
+          "tipo_adjudicacion": "Designación Directa FDM",
+          "contrato": "Inspección / Supervisión Administración Directa FDM",
+          "fecha_contrato": "Febrero del 2024",
+          "monto_referencial": "Incluido en gastos de supervisión del expediente",
+          "monto_contratado": "Incluido en gastos de supervisión del expediente",
+          "prestaciones_adicionales": "No aplica",
+          "plazo_ejecucion": "180 d.c. (+ AP 01: 375 d.c. + AP 02: 141 d.c.)",
+          "ampliacion_contrato": "516 días calendario",
+          "fecha_inicio": "01 de febrero del 2024"
+        }
+      }
     },
     {
       "id": 157,
