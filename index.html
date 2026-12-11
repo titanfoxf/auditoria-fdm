@@ -12065,7 +12065,7 @@
     // No existe ninguna caja 2025 en ALMACÉN-TECHO todavía.
     const PLANO_ROOF_YEARS = ['2021_CULM', '2022', '2023', '2024'];
     const PLANO_YEAR_PALETTE = {
-      '2021_CULM': { yearText: '2021', subText: 'OBRAS INICIADAS EN EL AÑO 2021', codePrefix: 'F21 / A21', stroke: '#6D28D9', fill: '#EDE9FE', dark: '#4C1D95', badge: '#7C3AED' },
+      '2021_CULM': { yearText: '2021', subText: 'INICIO 2021 • CULM. 2022–2023', codePrefix: 'F21 / A21', stroke: '#6D28D9', fill: '#EDE9FE', dark: '#4C1D95', badge: '#7C3AED' },
       '2022':      { yearText: '2022', subText: 'OBRAS INICIADAS EN EL AÑO 2022', codePrefix: 'F22 / A22', stroke: '#1D4ED8', fill: '#DBEAFE', dark: '#1E3A8A', badge: '#2563EB' },
       '2023':      { yearText: '2023', subText: 'OBRAS INICIADAS EN EL AÑO 2023', codePrefix: 'F23 / A23', stroke: '#0F766E', fill: '#CCFBF1', dark: '#134E4A', badge: '#0D9488' },
       '2024':      { yearText: '2024', subText: 'OBRAS INICIADAS EN EL AÑO 2024', codePrefix: 'F24 / A24', stroke: '#B45309', fill: '#FEF3C7', dark: '#78350F', badge: '#D97706' },
@@ -12075,7 +12075,7 @@
     // Distribución física REAL de la azotea (bosquejo + fotos): estantería de doble nivel
     // (cajas ABAJO sobre parihuela + cajas ENCIMA sobre riel metálico). Cada obra tiene UNA ubicación fija.
     const PLANO_ROOF_ZONES = [
-      { key: 'Z1', blkKey: '2021_CULM', tramo: 'SUR',   cols: [1, 2, 3],                label: 'Isla Central — Frente Sur (Derecha)',            flow: '⬅ SENTIDO CRONOLÓGICO (DERECHA A IZQUIERDA)', ids: [23, 24, 25, 28, 6, 15, 14, 17, 16, 29] },
+      { key: 'Z1', blkKey: '2021_CULM', tramo: 'SUR',   cols: [1, 2, 3],                label: 'Isla Central — Frente Sur (Derecha)',            flow: '⬅ SENTIDO CRONOLÓGICO (DERECHA A IZQUIERDA)', ids: [28, 6, 17, 16, 29] },
       { key: 'Z2', blkKey: '2022',      tramo: 'SUR',   cols: [4, 5, 6, 7, 8],          label: 'Isla Central — Frente Sur (Centro)',             flow: '⬅ SENTIDO CRONOLÓGICO (DERECHA A IZQUIERDA)', ids: [48, 52, 19, 9] },
       { key: 'Z3', blkKey: '2023',      tramo: 'SUR',   cols: [9, 10, 11, 12],          label: 'Isla Central — Frente Sur (Izquierda)',          flow: '⬅ SENTIDO CRONOLÓGICO (DERECHA A IZQUIERDA)', ids: [8, 64, 12] },
       { key: 'Z4', blkKey: '2023',      tramo: 'NORTE', cols: [13, 14, 15, 16, 17, 18], label: 'Isla Central — Frente Norte (Izquierda)',        flow: 'SENTIDO CRONOLÓGICO (IZQUIERDA A DERECHA) ➡', ids: [45, 46, 44, 30, 22, 42, 53] },
@@ -12197,7 +12197,7 @@
           if (!boxes.some(b => String((b && b.amb) || '').toUpperCase().indexOf('ALMACEN-TECHO') === 0)) return;
           const p = byId.get(idNum);
           const yk = getPlanoRoofYearKeyForProject(p);
-          if (!p || !yk) return;
+          if (!p || !yk || (typeof isProjectInTdr2022_2025 === 'function' && !isProjectInTdr2022_2025(p))) return;
           let zIdx = -1;
           PLANO_ROOF_ZONES.forEach((z, i) => { if (z.blkKey === yk && z.tramo !== 'ESTE') zIdx = i; });
           if (zIdx < 0) return;
@@ -13158,11 +13158,12 @@
     }
 
     function getFichaDatosGenProjectsList() {
-      const ovMap = getFichasDatosGenMap();
       return (projectsData || [])
-        .filter(p => (p.ficha_datos_generales && typeof p.ficha_datos_generales === 'object') || ovMap[String(p.id)] || p.es_auditoria_2022_2025 || (typeof isProjectInTdr2022_2025 === 'function' && isProjectInTdr2022_2025(p)))
+        .filter(p => typeof isProjectInTdr2022_2025 === 'function' && isProjectInTdr2022_2025(p))
         .slice()
-        .sort((a, b) => String(a.fecha_inicio_sort || '9999').localeCompare(String(b.fecha_inicio_sort || '9999')) || (Number(a.id) - Number(b.id)));
+        .sort(typeof compareProjectsArchiveOrder === 'function'
+          ? compareProjectsArchiveOrder
+          : ((a, b) => String(a.fecha_inicio_sort || '9999').localeCompare(String(b.fecha_inicio_sort || '9999')) || (Number(a.id) - Number(b.id))));
     }
 
     function getFichaDatosGenPrintableList() {
