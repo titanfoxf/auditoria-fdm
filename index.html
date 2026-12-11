@@ -13158,12 +13158,13 @@
     }
 
     function getFichaDatosGenProjectsList() {
+      const f2ExtraIds = new Set([23, 24, 25]);
       return (projectsData || [])
-        .filter(p => typeof isProjectInTdr2022_2025 === 'function' && isProjectInTdr2022_2025(p))
+        .filter(p => (typeof isProjectInTdr2022_2025 === 'function' && isProjectInTdr2022_2025(p))
+          || f2ExtraIds.has(Number(p.id))
+          || (typeof getFase2BoxesForObra === 'function' && getFase2BoxesForObra(p.id).length > 0))
         .slice()
-        .sort(typeof compareProjectsArchiveOrder === 'function'
-          ? compareProjectsArchiveOrder
-          : ((a, b) => String(a.fecha_inicio_sort || '9999').localeCompare(String(b.fecha_inicio_sort || '9999')) || (Number(a.id) - Number(b.id))));
+        .sort((a, b) => String(a.fecha_inicio_sort || '9999').localeCompare(String(b.fecha_inicio_sort || '9999')) || (Number(a.id) - Number(b.id)));
     }
 
     function getFichaDatosGenPrintableList() {
