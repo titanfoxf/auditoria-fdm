@@ -1093,10 +1093,16 @@
     // SINCRONIZACIÓN EN TIEMPO REAL (GOOGLE DRIVE / SHEETS)
     // ==========================================
     const GAS_URL_KEY = 'fdm_gas_url';
+    const DEFAULT_FDM_GAS_URL = 'https://script.google.com/macros/s/AKfycbw2kOxZnoC2Qdkh2luPbx94FJYl9pAs5IknmetBTmIZ40V0t11Lo5seOQL_arCdmwuSrQ/exec';
+    try {
+      if (typeof localStorage !== 'undefined' && !(localStorage.getItem(GAS_URL_KEY) || '').trim()) {
+        localStorage.setItem(GAS_URL_KEY, DEFAULT_FDM_GAS_URL);
+      }
+    } catch (e) {}
     let isSyncingCloud = false;
 
     function getGasUrl() {
-      return localStorage.getItem(GAS_URL_KEY) || "";
+      return (localStorage.getItem(GAS_URL_KEY) || '').trim() || DEFAULT_FDM_GAS_URL;
     }
 
     // ==========================================

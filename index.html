@@ -1073,6 +1073,12 @@
   <div class="toast" id="toast">Cambios guardados correctamente</div>
 
   <script>
+    const DEFAULT_FDM_GAS_URL = 'https://script.google.com/macros/s/AKfycbw2kOxZnoC2Qdkh2luPbx94FJYl9pAs5IknmetBTmIZ40V0t11Lo5seOQL_arCdmwuSrQ/exec';
+    try {
+      if (typeof localStorage !== 'undefined' && !(localStorage.getItem('fdm_gas_url') || '').trim()) {
+        localStorage.setItem('fdm_gas_url', DEFAULT_FDM_GAS_URL);
+      }
+    } catch (e) {}
     let projectsData = [];
     let currentScope = 'CIVIL'; // 'CIVIL' | 'ALL' | 'MULTI'
     let currentFilter = 'ALL';
@@ -2055,7 +2061,7 @@
     }
 
     function openCloudSyncPrompt() {
-      const current = localStorage.getItem('fdm_gas_url') || '';
+      const current = (localStorage.getItem('fdm_gas_url') || '').trim() || DEFAULT_FDM_GAS_URL;
       const url = prompt("Pega la URL del Web App de Google Apps Script para sincronizar fotos de Google Drive en este equipo:", current);
       if (url !== null) {
         if (url.trim()) {
