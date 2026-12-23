@@ -9320,6 +9320,401 @@
         btn.classList.toggle('active', isMatch);
         btn.style.opacity = armadorLoupeEnabled ? '1' : '0.55';
       });
+      document.querySelectorAll('#armadorPhotosPane .armador-photo-stage img').forEach(imgEl => {
+        imgEl.style.cursor = armadorOcrState.active ? 'crosshair' : (armadorLoupeEnabled && armadorLoupeZoom > 0 ? 'zoom-in' : 'default');
+      });
+      if (!armadorLoupeEnabled || armadorLoupeZoom <= 0) hideArmadorLoupe();
+    }
+
+    function setArmadorLoupeZoom(z) {
+      const val = Number(z) || 0;
+      if (val <= 0) {
+        armadorLoupeEnabled = false;
+      } else {
+        armadorLoupeZoom = val;
+        armadorLoupeEnabled = true;
+        try { localStorage.setItem('fdm_armador_loupe_zoom', String(armadorLoupeZoom)); } catch (e) {}
+      }
+      try { localStorage.setItem('fdm_armador_loupe_enabled', armadorLoupeEnabled ? '1' : '0'); } catch (e) {}
+      syncArmadorLoupeUi();
+    }
+
+    function showArmadorLoupe(imgEl, e) {
+      if (armadorOcrState.active || !armadorLoupeEnabled || armadorLoupeZoom <= 0 || !imgEl) return;
+      moveArmadorLoupe(imgEl, e);
+    }
+
+    function moveArmadorLoupe(imgEl, e) {
+      const box = document.getElementById('armadorHoverLoupe');
+      const loupeImg = document.getElementById('armadorHoverLoupeImg');
+      const tag = document.getElementById('armadorHoverLoupeTag');
+      if (!box || !loupeImg || armadorOcrState.active || !armadorLoupeEnabled || armadorLoupeZoom <= 0 || !imgEl || !imgEl.offsetWidth) {
+        if (box) box.style.display = 'none';
+        return;
+      }
+
+      const hdSrc = imgEl.dataset.hdSrc || imgEl.src;
+      if (loupeImg.dataset.currentSrc !== hdSrc) {
+        loupeImg.dataset.currentSrc = hdSrc;
+        loupeImg.onerror = () => {
+          if (loupeImg.src !== imgEl.src) loupeImg.src = imgEl.src;
+        };
+        loupeImg.src = hdSrc;
+      }
+
+      const rect = imgEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const zoom = armadorLoupeZoom;
+      const deg = parseInt(imgEl.dataset.rot || '0', 10) || 0;
+      const baseW = imgEl.offsetWidth;
+      const baseH = imgEl.offsetHeight;
+
+      loupeImg.style.width = `${baseW * zoom}px`;
+      loupeImg.style.height = `${baseH * zoom}px`;
+      loupeImg.style.marginLeft = `${-(baseW * zoom) / 2}px`;
+      loupeImg.style.marginTop = `${-(baseH * zoom) / 2}px`;
+      loupeImg.style.transform = `translate(${-dx * zoom}px, ${-dy * zoom}px) rotate(${deg}deg)`;
+
+      const lensW = box.offsetWidth || 480;
+      const lensH = box.offsetHeight || 215;
+      const left = Math.max(12, Math.min(window.innerWidth - lensW - 12, e.clientX - lensW / 2));
+      const top = (e.clientY - lensH - 22 >= 10)
+        ? (e.clientY - lensH - 22)
+        : Math.min(window.innerHeight - lensH - 12, e.clientY + 24);
+
+      box.style.left = `${Math.round(left)}px`;
+      box.style.top = `${Math.round(top)}px`;
+      box.style.display = 'block';
+      if (tag) tag.innerText = `🔍 ${zoom.toFixed(1)}x • Ctrl+Rueda`;
+    }
+
+    function wheelArmadorLoupe(imgEl, e) {
+      if (!armadorLoupeEnabled || armadorLoupeZoom <= 0 || armadorOcrState.active || (!e.ctrlKey && !e.altKey)) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.35 : -0.35;
+      armadorLoupeZoom = Math.max(1.6, Math.min(5.0, Math.round((armadorLoupeZoom + delta) * 100) / 100));
+      try { localStorage.setItem('fdm_armador_loupe_zoom', String(armadorLoupeZoom)); } catch (e) {}
+      syncArmadorLoupeUi();
+      moveArmadorLoupe(imgEl, e);
+    }
+
+    function hideArmadorLoupe() {
+      const box = document.getElementById('armadorHoverLoupe');
+      if (box) box.style.display = 'none';
+    }
+
+    function rotateArmadorPhoto(btnEl) {
+      const card = btnEl ? btnEl.closest('.armador-photo-item') : null;
+      const stage = card ? card.querySelector('.armador-photo-stage') : null;
+      const imgEl = stage ? stage.querySelector('img') : null;
+      if (!imgEl || !stage) return;
+      const nextDeg = ((parseInt(imgEl.dataset.rot || '0', 10) || 0) + 90) % 360;
+      imgEl.dataset.rot = String(nextDeg);
+      imgEl.style.transform = nextDeg ? `rotate(${nextDeg}deg)` : '';
+      applyArmadorPhotoRotationSizing(stage, imgEl);
+      hideArmadorLoupe();
+    }
+
+    // =========================================================================
+    // RECONOCEDOR OCR POR SECTOR EN 2 CLICS (CROP EN VIVO + TESSERACT / GAS)
+    // =========================================================================
+    const armadorOcrState = {
+      active: false,
+      step: 0,
+      stageEl: null,
+      photoIdx: -1,
+      p1: null,
+      lastLines: [],
+      lastRaw: ''
+    };
+    let tesseractLoadPromise = null;
+
+    function clearArmadorCropOverlays(stageEl) {
+      const root = stageEl || document.getElementById('armadorPhotosPane');
+      if (!root) return;
+      root.querySelectorAll('.armador-crop-rect, .armador-crop-dot').forEach(el => el.remove());
+    }
+
+    function updateArmadorOcrBanner(msg, showCancel = true) {
+      const banner = document.getElementById('armadorOcrBanner');
+      const txt = document.getElementById('armadorOcrBannerText');
+      if (!banner || !txt) return;
+      if (!msg) {
+        banner.classList.remove('active');
+        return;
+      }
+      txt.innerText = msg;
+      const cancelBtn = banner.querySelector('button');
+      if (cancelBtn) cancelBtn.style.display = showCancel ? 'inline-block' : 'none';
+      banner.classList.add('active');
+    }
+
+    function hideArmadorOcrResultBar() {
+      const bar = document.getElementById('armadorOcrResultBar');
+      if (bar) bar.classList.remove('active');
+    }
+
+    function toggleArmadorOcrMode() {
+      if (armadorOcrState.active) {
+        cancelArmadorOcrMode();
+      } else {
+        startArmadorOcrOnPhoto(-1);
+      }
+    }
+
+    function startArmadorOcrOnPhoto(photoIdx) {
+      const pane = document.getElementById('armadorPhotosPane');
+      if (!pane) return;
+      const stages = pane.querySelectorAll('.armador-photo-stage');
+      if (!stages.length) {
+        showToast("No hay fotos cargadas para reconocer.");
+        return;
+      }
+      hideArmadorLoupe();
+      clearArmadorCropOverlays();
+      armadorOcrState.active = true;
+      armadorOcrState.step = 1;
+      armadorOcrState.stageEl = (photoIdx >= 0 && stages[photoIdx]) ? stages[photoIdx] : null;
+      armadorOcrState.photoIdx = photoIdx;
+      armadorOcrState.p1 = null;
+
+      stages.forEach(s => {
+        s.classList.add('ocr-selecting');
+        const im = s.querySelector('img');
+        if (im) im.style.cursor = 'crosshair';
+      });
+      const mainBtn = document.getElementById('btnArmadorOcrSector');
+      if (mainBtn) {
+        mainBtn.classList.add('active');
+        mainBtn.innerText = '✂️ Marcando (2 clics)...';
+      }
+      if (armadorOcrState.stageEl) {
+        armadorOcrState.stageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      updateArmadorOcrBanner('🎯 Paso 1/2: Haz clic en la ESQUINA SUPERIOR IZQUIERDA del sector con texto (tabla o lomo).', true);
+    }
+
+    function cancelArmadorOcrMode() {
+      armadorOcrState.active = false;
+      armadorOcrState.step = 0;
+      armadorOcrState.p1 = null;
+      clearArmadorCropOverlays();
+      document.querySelectorAll('#armadorPhotosPane .armador-photo-stage').forEach(s => {
+        s.classList.remove('ocr-selecting');
+        const im = s.querySelector('img');
+        if (im) im.style.cursor = (armadorLoupeEnabled && armadorLoupeZoom > 0) ? 'zoom-in' : 'default';
+      });
+      const mainBtn = document.getElementById('btnArmadorOcrSector');
+      if (mainBtn) {
+        mainBtn.classList.remove('active');
+        mainBtn.innerText = '✂️ Reconocer Contenido (2 clics)';
+      }
+      updateArmadorOcrBanner('');
+    }
+
+    function getStageNormalizedCoords(stageEl, imgEl, clientX, clientY) {
+      const imgRect = imgEl.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (clientX - imgRect.left) / (imgRect.width || 1)));
+      const ny = Math.max(0, Math.min(1, (clientY - imgRect.top) / (imgRect.height || 1)));
+      const stageRect = stageEl.getBoundingClientRect();
+      const sx = (imgRect.left - stageRect.left) - stageEl.clientLeft + stageEl.scrollLeft + nx * imgRect.width;
+      const sy = (imgRect.top - stageRect.top) - stageEl.clientTop + stageEl.scrollTop + ny * imgRect.height;
+      return { nx, ny, sx, sy, imgRect };
+    }
+
+    function drawStageSelectionRect(stageEl, imgEl, p1, p2) {
+      const imgRect = imgEl.getBoundingClientRect();
+      const stageRect = stageEl.getBoundingClientRect();
+      const minNx = Math.min(p1.nx, p2.nx);
+      const maxNx = Math.max(p1.nx, p2.nx);
+      const minNy = Math.min(p1.ny, p2.ny);
+      const maxNy = Math.max(p1.ny, p2.ny);
+      const left = (imgRect.left - stageRect.left) - stageEl.clientLeft + stageEl.scrollLeft + minNx * imgRect.width;
+      const top = (imgRect.top - stageRect.top) - stageEl.clientTop + stageEl.scrollTop + minNy * imgRect.height;
+      const width = Math.max(2, (maxNx - minNx) * imgRect.width);
+      const height = Math.max(2, (maxNy - minNy) * imgRect.height);
+
+      let rectEl = stageEl.querySelector('.armador-crop-rect');
+      if (!rectEl) {
+        rectEl = document.createElement('div');
+        rectEl.className = 'armador-crop-rect';
+        stageEl.appendChild(rectEl);
+      }
+      rectEl.style.left = `${left}px`;
+      rectEl.style.top = `${top}px`;
+      rectEl.style.width = `${width}px`;
+      rectEl.style.height = `${height}px`;
+    }
+
+    function handleArmadorStageClick(stageEl, e) {
+      if (!armadorOcrState.active) return;
+      e.stopPropagation();
+      const imgEl = stageEl.querySelector('img');
+      if (!imgEl || !imgEl.offsetWidth) return;
+      const coords = getStageNormalizedCoords(stageEl, imgEl, e.clientX, e.clientY);
+
+      if (armadorOcrState.step === 1 || (armadorOcrState.stageEl && armadorOcrState.stageEl !== stageEl)) {
+        clearArmadorCropOverlays();
+        armadorOcrState.stageEl = stageEl;
+        armadorOcrState.photoIdx = parseInt(stageEl.dataset.photoIdx || '0', 10);
+        armadorOcrState.p1 = { nx: coords.nx, ny: coords.ny };
+        armadorOcrState.step = 2;
+
+        const dot = document.createElement('div');
+        dot.className = 'armador-crop-dot';
+        dot.style.left = `${coords.sx}px`;
+        dot.style.top = `${coords.sy}px`;
+        stageEl.appendChild(dot);
+        drawStageSelectionRect(stageEl, imgEl, armadorOcrState.p1, armadorOcrState.p1);
+        updateArmadorOcrBanner('🎯 Paso 2/2: Ahora haz clic en la ESQUINA INFERIOR DERECHA del sector para extraer las filas.', true);
+        return;
+      }
+
+      if (armadorOcrState.step === 2 && armadorOcrState.p1) {
+        const minX = Math.min(armadorOcrState.p1.nx, coords.nx);
+        const maxX = Math.max(armadorOcrState.p1.nx, coords.nx);
+        const minY = Math.min(armadorOcrState.p1.ny, coords.ny);
+        const maxY = Math.max(armadorOcrState.p1.ny, coords.ny);
+        if ((maxX - minX) < 0.025 || (maxY - minY) < 0.025) {
+          showToast("El sector es demasiado pequeño. Haz clic en dos esquinas más separadas.");
+          return;
+        }
+        drawStageSelectionRect(stageEl, imgEl, armadorOcrState.p1, { nx: coords.nx, ny: coords.ny });
+        const box = { minX, minY, maxX, maxY };
+        armadorOcrState.active = false;
+        armadorOcrState.step = 0;
+        document.querySelectorAll('#armadorPhotosPane .armador-photo-stage').forEach(s => s.classList.remove('ocr-selecting'));
+        const mainBtn = document.getElementById('btnArmadorOcrSector');
+        if (mainBtn) {
+          mainBtn.classList.remove('active');
+          mainBtn.innerText = '✂️ Reconocer Contenido (2 clics)';
+        }
+        runOcrOnSelectedSector(stageEl, box);
+      }
+    }
+
+    function handleArmadorStageMove(stageEl, e) {
+      if (!armadorOcrState.active || armadorOcrState.step !== 2 || armadorOcrState.stageEl !== stageEl || !armadorOcrState.p1) return;
+      const imgEl = stageEl.querySelector('img');
+      if (!imgEl) return;
+      const coords = getStageNormalizedCoords(stageEl, imgEl, e.clientX, e.clientY);
+      drawStageSelectionRect(stageEl, imgEl, armadorOcrState.p1, { nx: coords.nx, ny: coords.ny });
+    }
+
+    function loadImageElementWithTimeout(src, useCors) {
+      return new Promise((resolve, reject) => {
+        const im = new Image();
+        if (useCors) im.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => reject(new Error('timeout')), 10000);
+        im.onload = () => { clearTimeout(timer); resolve(im); };
+        im.onerror = () => { clearTimeout(timer); reject(new Error('load error')); };
+        im.src = src;
+      });
+    }
+
+    async function loadCorsSafeImageForStage(stageEl, imgEl) {
+      const curSrc = imgEl.src || '';
+      if (curSrc.startsWith('data:') || curSrc.startsWith('blob:')) {
+        return await loadImageElementWithTimeout(curSrc, false);
+      }
+      let fileId = (stageEl.dataset.fileId || '').trim();
+      if (!fileId) {
+        const dUrl = stageEl.dataset.driveUrl || curSrc;
+        const m = dUrl.match(/[-\w]{25,}/);
+        if (m) fileId = m[0];
+      }
+      const candidates = [];
+      if (fileId) {
+        candidates.push(`https://lh3.googleusercontent.com/d/${fileId}=w1800`);
+        candidates.push(`https://drive.google.com/thumbnail?id=${fileId}&sz=w1800`);
+      } else if (curSrc) {
+        candidates.push(curSrc);
+      }
+
+      for (const url of candidates) {
+        try {
+          return await loadImageElementWithTimeout(url, true);
+        } catch (e) {}
+      }
+
+      const gasUrl = (localStorage.getItem('fdm_gas_url') || '').trim();
+      if (gasUrl && fileId) {
+        try {
+          const res = await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'get_image_base64', file_id: fileId })
+          });
+          const json = await res.json().catch(() => null);
+          if (json && json.status === 'success' && json.base64) {
+            return await loadImageElementWithTimeout(json.base64, false);
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function cropStageRegionToCanvas(srcImg, deg, box) {
+      const natW = srcImg.naturalWidth || srcImg.width;
+      const natH = srcImg.naturalHeight || srcImg.height;
+      const rotSwap = (deg % 180 !== 0);
+      const fullW = rotSwap ? natH : natW;
+      const fullH = rotSwap ? natW : natH;
+
+      const rotCanvas = document.createElement('canvas');
+      rotCanvas.width = fullW;
+      rotCanvas.height = fullH;
+      const rCtx = rotCanvas.getContext('2d');
+      rCtx.translate(fullW / 2, fullH / 2);
+      if (deg) rCtx.rotate((deg * Math.PI) / 180);
+      rCtx.drawImage(srcImg, -natW / 2, -natH / 2, natW, natH);
+
+      const sx = Math.max(0, Math.floor(box.minX * fullW));
+      const sy = Math.max(0, Math.floor(box.minY * fullH));
+      const sw = Math.max(20, Math.ceil((box.maxX - box.minX) * fullW));
+      const sh = Math.max(20, Math.ceil((box.maxY - box.minY) * fullH));
+
+      const scale = sw < 900 ? Math.min(2.2, 1100 / sw) : 1;
+      const outW = Math.round(sw * scale);
+      const outH = Math.round(sh * scale);
+
+      const cropCanvas = document.createElement('canvas');
+      cropCanvas.width = outW;
+      cropCanvas.height = outH;
+      const cCtx = cropCanvas.getContext('2d');
+      cCtx.fillStyle = '#FFFFFF';
+      cCtx.fillRect(0, 0, outW, outH);
+      cCtx.filter = 'grayscale(100%) contrast(1.32) brightness(1.06)';
+      cCtx.drawImage(rotCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+      return cropCanvas;
+    }
+
+    function ensureTesseractLoaded() {
+      if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
+        return Promise.resolve(window.Tesseract);
+      }
+      if (!tesseractLoadPromise) {
+        tesseractLoadPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.async = true;
+          s.onload = () => {
+            if (window.Tesseract) resolve(window.Tesseract);
+            else reject(new Error('Tesseract no se inicializó'));
+          };
+          s.onerror = () => reject(new Error('No se pudo cargar Tesseract OCR'));
+          document.head.appendChild(s);
+        }).catch(err => {
+          tesseractLoadPromise = null;
+          throw err;
+        });
+      }
+      return tesseractLoadPromise;
+    }
+
     function parseOcrSectorToRotuloLines(rawText, boxCod) {
       const codeNorm = String(boxCod || '').replace(/\s+/g, '').toUpperCase();
       let lines = String(rawText || '').split(/\r?\n/);
