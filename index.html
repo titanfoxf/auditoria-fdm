@@ -326,15 +326,42 @@
     .drawer.photo-view-large .caja-photos-grid { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.15rem; }
     .drawer.photo-view-large .caja-photo-img { height: 340px; object-fit: contain; }
     
-    /* Lightbox Modal con Zoom */
-    .lightbox-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.96); z-index: 4200; display: none; align-items: center; justify-content: center; padding: 1.5rem; overflow: auto; }
+    /* Lightbox Modal tipo Galería con Zoom */
+    .lightbox-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.96); z-index: 4200; display: none; align-items: center; justify-content: center; padding: 3.8rem 3.5rem 4.8rem; overflow: hidden; user-select: none; }
     .lightbox-modal.open { display: flex; }
-    .lightbox-modal img { max-width: 94%; max-height: 88vh; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); transition: transform 0.2s ease; cursor: zoom-in; transform-origin: center center; }
-    .lightbox-toolbar { position: fixed; top: 1.1rem; right: 1.5rem; display: flex; gap: 0.5rem; align-items: center; z-index: 210; }
-    .lightbox-tool-btn { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(255,255,255,0.25); color: white; font-size: 0.85rem; font-weight: 700; padding: 0.5rem 0.85rem; border-radius: 9999px; cursor: pointer; }
+    .lightbox-modal img#dashboardLightboxImg { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); transition: transform 0.2s ease; cursor: zoom-in; transform-origin: center center; }
+    .lightbox-info { position: fixed; top: 1.05rem; left: 1.25rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; z-index: 215; max-width: calc(100vw - 290px); }
+    .lightbox-title { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255,255,255,0.22); color: #F8FAFC; font-size: 0.82rem; font-weight: 800; padding: 0.42rem 0.8rem; border-radius: 9999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+    .lightbox-counter { background: rgba(37, 99, 235, 0.9); color: #FFFFFF; font-family: monospace; font-size: 0.78rem; font-weight: 900; padding: 0.38rem 0.68rem; border-radius: 9999px; white-space: nowrap; }
+    .lightbox-drive-link { background: rgba(5, 150, 105, 0.9); color: #FFFFFF; text-decoration: none; font-size: 0.76rem; font-weight: 800; padding: 0.38rem 0.72rem; border-radius: 9999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s; }
+    .lightbox-drive-link:hover { background: #047857; }
+    .lightbox-toolbar { position: fixed; top: 1rem; right: 1.25rem; display: flex; gap: 0.45rem; align-items: center; z-index: 215; }
+    .lightbox-tool-btn { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(255,255,255,0.25); color: white; font-size: 0.82rem; font-weight: 700; padding: 0.46rem 0.78rem; border-radius: 9999px; cursor: pointer; }
     .lightbox-tool-btn:hover { background: #2563EB; }
-    .lightbox-close-btn { background: rgba(220, 38, 38, 0.85); border: none; color: white; font-size: 1.35rem; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .lightbox-close-btn { background: rgba(220, 38, 38, 0.88); border: none; color: white; font-size: 1.25rem; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .lightbox-close-btn:hover { background: #DC2626; }
+    .lightbox-nav-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 220; width: 46px; height: 46px; border-radius: 50%; background: rgba(30, 41, 59, 0.85); border: 1.5px solid rgba(255,255,255,0.28); color: #FFFFFF; font-size: 1.2rem; font-weight: 900; cursor: pointer; display: none; align-items: center; justify-content: center; transition: background 0.15s, transform 0.15s; box-shadow: 0 4px 14px rgba(0,0,0,0.45); }
+    .lightbox-nav-btn:hover { background: #2563EB; transform: translateY(-50%) scale(1.06); }
+    .lightbox-nav-prev { left: 1rem; }
+    .lightbox-nav-next { right: 1rem; }
+    .lightbox-strip { position: fixed; bottom: 0.75rem; left: 50%; transform: translateX(-50%); z-index: 215; display: none; align-items: center; gap: 6px; max-width: 92vw; overflow-x: auto; padding: 5px 8px; background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; }
+    .lightbox-strip-thumb { width: 46px; height: 38px; object-fit: cover; border-radius: 5px; border: 2px solid transparent; opacity: 0.58; cursor: pointer; flex-shrink: 0; transition: opacity 0.15s, border-color 0.15s, transform 0.15s; background: #1E293B; }
+    .lightbox-strip-thumb:hover { opacity: 0.9; }
+    .lightbox-strip-thumb.active { opacity: 1; border-color: #60A5FA; transform: scale(1.06); }
+    @media (max-width: 640px) {
+      .lightbox-modal { padding: 4.5rem 0.6rem 5.2rem; }
+      .lightbox-info { top: 0.65rem; left: 0.65rem; max-width: calc(100vw - 120px); gap: 0.32rem; }
+      .lightbox-title { font-size: 0.72rem; padding: 0.3rem 0.58rem; max-width: 48vw; }
+      .lightbox-counter { font-size: 0.68rem; padding: 0.28rem 0.5rem; }
+      .lightbox-drive-link { font-size: 0.68rem; padding: 0.28rem 0.52rem; }
+      .lightbox-toolbar { top: 0.65rem; right: 0.65rem; gap: 0.28rem; }
+      .lightbox-tool-btn { display: none; }
+      .lightbox-close-btn { width: 34px; height: 34px; font-size: 1rem; }
+      .lightbox-nav-btn { width: 38px; height: 38px; font-size: 1rem; }
+      .lightbox-nav-prev { left: 0.45rem; }
+      .lightbox-nav-next { right: 0.45rem; }
+      .lightbox-strip-thumb { width: 38px; height: 32px; }
+    }
 
     /* Modo Auditoria En Vivo: Fechas duales, Situacion Actual y Micro-tags */
     .date-stack { display: flex; flex-direction: column; gap: 3px; align-items: center; }
@@ -2656,7 +2683,7 @@
                 const ocrPhotoBadge = f.ocr_acervo ? `<div style="font-size: 0.68rem; color: #0D9488; font-weight: 700; padding: 0.3rem 0.55rem; background: #F0FDFA; border-top: 1px solid #CCFBF1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtmlAttr(f.ocr_acervo)}">📄 OCR: ${escapeHtmlAttr(f.ocr_acervo.replace(/\|/g, ', '))}</div>` : '';
                 return `
                 <div class="caja-photo-card">
-                  <img src="${directUrl}" class="caja-photo-img" onclick="openDashboardLightbox('${directUrl}')" onerror="handleDriveImgError(this, '${f.file_id || f.drive_url || ''}')" alt="${escapeHtmlAttr(f.tipo_foto || 'Foto')}" title="Clic para ampliar a pantalla completa con Zoom">
+                  <img src="${directUrl}" class="caja-photo-img" data-lb-src="${escapeHtmlAttr(directUrl)}" data-lb-fid="${escapeHtmlAttr(f.file_id || f.drive_url || '')}" data-lb-title="${escapeHtmlAttr((cod || '') + ' • ' + (f.sub_codigo || f.tipo_foto || 'Foto'))}" data-lb-drive="${escapeHtmlAttr(f.drive_url || '')}" onclick="openDashboardLightbox('${directUrl}', this)" onerror="handleDriveImgError(this, '${f.file_id || f.drive_url || ''}')" alt="${escapeHtmlAttr(f.tipo_foto || 'Foto')}" title="Clic para ampliar a pantalla completa con Zoom">
                   <div class="caja-photo-label" title="${escapeHtmlAttr(f.sub_codigo || f.tipo_foto || cod)}">
                     <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display:inline-flex; align-items:center;">${subChip}🔍 ${escapeHtmlAttr(f.tipo_foto || 'Foto')}</span>
                     ${driveLink}
@@ -2775,7 +2802,7 @@
                   const noteClean = (f.nota && f.nota !== cod) ? `<div style="font-size:0.68rem; color:#4C1D95; font-weight:700; padding:0.25rem 0.55rem; background:#F5F3FF; border-top:1px solid #EDE9FE; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🗂️ ${escapeHtmlAttr(f.nota)}</div>` : '';
                   return `
                     <div class="caja-photo-card">
-                      <img src="${directUrl}" class="caja-photo-img" onclick="openDashboardLightbox('${directUrl}')" onerror="handleDriveImgError(this, '${f.file_id || f.drive_url || ''}')" title="Clic para ampliar a pantalla completa">
+                      <img src="${directUrl}" class="caja-photo-img" data-lb-src="${escapeHtmlAttr(directUrl)}" data-lb-fid="${escapeHtmlAttr(f.file_id || f.drive_url || '')}" data-lb-title="${escapeHtmlAttr((cod || '') + ' • ' + (f.sub_codigo || f.tipo_foto || 'Ítem'))}" data-lb-drive="${escapeHtmlAttr(f.drive_url || '')}" onclick="openDashboardLightbox('${directUrl}', this)" onerror="handleDriveImgError(this, '${f.file_id || f.drive_url || ''}')" title="Clic para ampliar a pantalla completa">
                       <div class="caja-photo-label">
                         <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtmlAttr(f.sub_codigo || f.tipo_foto || 'Ítem')}</span>
                         ${driveLink}
@@ -2958,16 +2985,125 @@
     }
 
     let lightboxZoomScale = 1;
+    let lightboxGalleryItems = [];
+    let lightboxGalleryIdx = 0;
+    let lightboxCurrentFid = '';
+    let lightboxTouchStartX = 0;
 
-    function openDashboardLightbox(src) {
+    function openDashboardLightbox(src, triggerEl) {
       const box = document.getElementById('dashboardLightbox');
       const img = document.getElementById('dashboardLightboxImg');
-      if (box && img) {
-        lightboxZoomScale = 1;
-        img.style.transform = 'scale(1)';
-        img.src = resolveDirectImageUrl(src);
-        box.classList.add('open');
+      if (!box || !img) return;
+
+      const el = (triggerEl && triggerEl.tagName === 'IMG')
+        ? triggerEl
+        : (typeof window !== 'undefined' && window.event && window.event.currentTarget && window.event.currentTarget.tagName === 'IMG'
+            ? window.event.currentTarget
+            : null);
+
+      const container = el ? el.closest('.ent-thumbs, .caja-photos-grid, .ent-box-card') : null;
+      if (container) {
+        const imgs = Array.from(container.querySelectorAll('img')).filter(node => node.id !== 'dashboardLightboxImg');
+        lightboxGalleryItems = imgs.map(node => ({
+          src: node.getAttribute('data-lb-src') || node.getAttribute('src') || '',
+          fid: node.getAttribute('data-lb-fid') || '',
+          title: node.getAttribute('data-lb-title') || node.getAttribute('alt') || '',
+          driveUrl: node.getAttribute('data-lb-drive') || ''
+        })).filter(it => it.src);
+        const foundIdx = imgs.indexOf(el);
+        lightboxGalleryIdx = foundIdx >= 0 ? foundIdx : 0;
+        if (lightboxGalleryItems.length === 0) {
+          lightboxGalleryItems = [{ src: String(src || ''), fid: '', title: '', driveUrl: '' }];
+          lightboxGalleryIdx = 0;
+        }
+      } else {
+        lightboxGalleryItems = [{
+          src: (el && el.getAttribute('data-lb-src')) || String(src || ''),
+          fid: (el && el.getAttribute('data-lb-fid')) || '',
+          title: (el && (el.getAttribute('data-lb-title') || el.getAttribute('alt'))) || '',
+          driveUrl: (el && el.getAttribute('data-lb-drive')) || ''
+        }];
+        lightboxGalleryIdx = 0;
       }
+
+      box.classList.add('open');
+      renderDashboardLightboxCurrent();
+    }
+
+    function renderDashboardLightboxCurrent() {
+      const img = document.getElementById('dashboardLightboxImg');
+      const titleEl = document.getElementById('dashboardLightboxTitle');
+      const counterEl = document.getElementById('dashboardLightboxCounter');
+      const driveEl = document.getElementById('dashboardLightboxDriveLink');
+      const prevBtn = document.getElementById('lightboxPrevBtn');
+      const nextBtn = document.getElementById('lightboxNextBtn');
+      const stripEl = document.getElementById('dashboardLightboxStrip');
+      if (!img || !lightboxGalleryItems.length) return;
+
+      const total = lightboxGalleryItems.length;
+      if (lightboxGalleryIdx < 0) lightboxGalleryIdx = 0;
+      if (lightboxGalleryIdx >= total) lightboxGalleryIdx = total - 1;
+      const item = lightboxGalleryItems[lightboxGalleryIdx];
+
+      lightboxZoomScale = 1;
+      img.style.transform = 'scale(1)';
+      img.style.cursor = 'zoom-in';
+      lightboxCurrentFid = item.fid || '';
+      img.src = resolveDirectImageUrl(item.src, item.fid);
+      img.alt = item.title || 'Foto';
+
+      if (titleEl) {
+        titleEl.textContent = item.title || 'Vista de imagen';
+        titleEl.style.display = item.title ? 'inline-block' : 'none';
+      }
+      if (counterEl) {
+        counterEl.textContent = `${lightboxGalleryIdx + 1} / ${total}`;
+        counterEl.style.display = total > 1 ? 'inline-block' : 'none';
+      }
+      if (driveEl) {
+        const href = item.driveUrl || (extractDriveFileId(item.fid || item.src) ? `https://drive.google.com/file/d/${extractDriveFileId(item.fid || item.src)}/view` : '');
+        if (href) {
+          driveEl.href = href;
+          driveEl.style.display = 'inline-flex';
+        } else {
+          driveEl.removeAttribute('href');
+          driveEl.style.display = 'none';
+        }
+      }
+
+      const showNav = total > 1;
+      if (prevBtn) prevBtn.style.display = showNav ? 'flex' : 'none';
+      if (nextBtn) nextBtn.style.display = showNav ? 'flex' : 'none';
+
+      if (stripEl) {
+        if (showNav) {
+          stripEl.style.display = 'flex';
+          stripEl.innerHTML = lightboxGalleryItems.map((it, idx) => {
+            const thumbSrc = resolveDirectImageUrl(it.src, it.fid);
+            return `<img src="${escapeHtmlAttr(thumbSrc)}" referrerpolicy="no-referrer" class="lightbox-strip-thumb ${idx === lightboxGalleryIdx ? 'active' : ''}" onclick="jumpDashboardLightbox(${idx})" onerror="if(this.dataset.fid)handleDriveImgError(this,this.dataset.fid)" data-fid="${escapeHtmlAttr(it.fid || '')}" alt="${escapeHtmlAttr(it.title || 'Foto ' + (idx + 1))}" title="${escapeHtmlAttr(it.title || 'Foto ' + (idx + 1))}">`;
+          }).join('');
+          const activeThumb = stripEl.querySelector('.lightbox-strip-thumb.active');
+          if (activeThumb && activeThumb.scrollIntoView) {
+            activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        } else {
+          stripEl.style.display = 'none';
+          stripEl.innerHTML = '';
+        }
+      }
+    }
+
+    function navigateDashboardLightbox(delta) {
+      const total = lightboxGalleryItems.length;
+      if (total <= 1) return;
+      lightboxGalleryIdx = (lightboxGalleryIdx + delta + total) % total;
+      renderDashboardLightboxCurrent();
+    }
+
+    function jumpDashboardLightbox(idx) {
+      if (idx < 0 || idx >= lightboxGalleryItems.length) return;
+      lightboxGalleryIdx = idx;
+      renderDashboardLightboxCurrent();
     }
 
     function zoomDashboardLightbox(delta) {
@@ -2975,6 +3111,7 @@
       if (!img) return;
       lightboxZoomScale = Math.min(3.5, Math.max(0.75, +(lightboxZoomScale + delta).toFixed(2)));
       img.style.transform = `scale(${lightboxZoomScale})`;
+      img.style.cursor = lightboxZoomScale > 1.05 ? 'zoom-out' : 'zoom-in';
     }
 
     function resetDashboardLightboxZoom() {
@@ -2982,6 +3119,7 @@
       if (!img) return;
       lightboxZoomScale = 1;
       img.style.transform = 'scale(1)';
+      img.style.cursor = 'zoom-in';
     }
 
     function toggleClickZoomLightbox(e) {
@@ -2997,6 +3135,32 @@
       const box = document.getElementById('dashboardLightbox');
       if (box) box.classList.remove('open');
       lightboxZoomScale = 1;
+      lightboxCurrentFid = '';
+    }
+
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('keydown', (e) => {
+        const box = document.getElementById('dashboardLightbox');
+        if (!box || !box.classList.contains('open')) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); navigateDashboardLightbox(-1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); navigateDashboardLightbox(1); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeDashboardLightbox(); }
+        else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomDashboardLightbox(0.35); }
+        else if (e.key === '-') { e.preventDefault(); zoomDashboardLightbox(-0.35); }
+        else if (e.key === '0') { e.preventDefault(); resetDashboardLightboxZoom(); }
+      });
+      window.addEventListener('DOMContentLoaded', () => {
+        const box = document.getElementById('dashboardLightbox');
+        if (!box) return;
+        box.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length === 1) lightboxTouchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        box.addEventListener('touchend', (e) => {
+          if (lightboxZoomScale > 1.05 || !e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - lightboxTouchStartX;
+          if (Math.abs(dx) > 45) navigateDashboardLightbox(dx < 0 ? 1 : -1);
+        }, { passive: true });
+      });
     }
 
     async function loadProjects() {
@@ -5140,7 +5304,7 @@
                   return `
                     <div class="caja-photo-card" style="position:relative; border-color:${isIt ? '#C7D2FE' : '#A7F3D0'};">
                       <button type="button" onclick="event.stopPropagation(); deleteFase2Photo(${obraId}, '${encodedPid}', '${encodedCod}')" title="Eliminar esta foto de Fase 2 (no borra Fase 1)" style="position:absolute; top:5px; right:5px; z-index:3; background:rgba(220,38,38,0.92); color:#FFFFFF; border:none; width:24px; height:24px; border-radius:50%; font-size:0.75rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,0.3);">✕</button>
-                      <img src="${directUrl}" class="caja-photo-img" onclick="openDashboardLightbox('${directUrl}')" onerror="handleDriveImgError(this, '${f.file_id || f.drive_url || ''}')" title="Clic para ampliar">
+                      <img src="${directUrl}" class="caja-photo-img" data-lb-src="${escapeHtmlAttr(directUrl)}" data-lb-fid="${escapeHtmlAttr(f.file_id || f.drive_url || '')}" data-lb-title="${escapeHtmlAttr((cod || '') + ' • ' + (itCodeTag || 'Foto'))}" data-lb-drive="${escapeHtmlAttr(f.drive_url || '')}" onclick="openDashboardLightbox('${directUrl}', this)" onerror="handleDriveImgError(this, '${f.file_id || f.drive_url || ''}')" title="Clic para ampliar">
                       <div class="caja-photo-label">
                         <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:800; color:${isIt ? '#3730A3' : '#065F46'};">${escapeHtmlAttr(itCodeTag)}</span>
                         ${driveLink}
@@ -9156,401 +9320,6 @@
         btn.classList.toggle('active', isMatch);
         btn.style.opacity = armadorLoupeEnabled ? '1' : '0.55';
       });
-      document.querySelectorAll('#armadorPhotosPane .armador-photo-stage img').forEach(imgEl => {
-        imgEl.style.cursor = armadorOcrState.active ? 'crosshair' : (armadorLoupeEnabled && armadorLoupeZoom > 0 ? 'zoom-in' : 'default');
-      });
-      if (!armadorLoupeEnabled || armadorLoupeZoom <= 0) hideArmadorLoupe();
-    }
-
-    function setArmadorLoupeZoom(z) {
-      const val = Number(z) || 0;
-      if (val <= 0) {
-        armadorLoupeEnabled = false;
-      } else {
-        armadorLoupeZoom = val;
-        armadorLoupeEnabled = true;
-        try { localStorage.setItem('fdm_armador_loupe_zoom', String(armadorLoupeZoom)); } catch (e) {}
-      }
-      try { localStorage.setItem('fdm_armador_loupe_enabled', armadorLoupeEnabled ? '1' : '0'); } catch (e) {}
-      syncArmadorLoupeUi();
-    }
-
-    function showArmadorLoupe(imgEl, e) {
-      if (armadorOcrState.active || !armadorLoupeEnabled || armadorLoupeZoom <= 0 || !imgEl) return;
-      moveArmadorLoupe(imgEl, e);
-    }
-
-    function moveArmadorLoupe(imgEl, e) {
-      const box = document.getElementById('armadorHoverLoupe');
-      const loupeImg = document.getElementById('armadorHoverLoupeImg');
-      const tag = document.getElementById('armadorHoverLoupeTag');
-      if (!box || !loupeImg || armadorOcrState.active || !armadorLoupeEnabled || armadorLoupeZoom <= 0 || !imgEl || !imgEl.offsetWidth) {
-        if (box) box.style.display = 'none';
-        return;
-      }
-
-      const hdSrc = imgEl.dataset.hdSrc || imgEl.src;
-      if (loupeImg.dataset.currentSrc !== hdSrc) {
-        loupeImg.dataset.currentSrc = hdSrc;
-        loupeImg.onerror = () => {
-          if (loupeImg.src !== imgEl.src) loupeImg.src = imgEl.src;
-        };
-        loupeImg.src = hdSrc;
-      }
-
-      const rect = imgEl.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      const zoom = armadorLoupeZoom;
-      const deg = parseInt(imgEl.dataset.rot || '0', 10) || 0;
-      const baseW = imgEl.offsetWidth;
-      const baseH = imgEl.offsetHeight;
-
-      loupeImg.style.width = `${baseW * zoom}px`;
-      loupeImg.style.height = `${baseH * zoom}px`;
-      loupeImg.style.marginLeft = `${-(baseW * zoom) / 2}px`;
-      loupeImg.style.marginTop = `${-(baseH * zoom) / 2}px`;
-      loupeImg.style.transform = `translate(${-dx * zoom}px, ${-dy * zoom}px) rotate(${deg}deg)`;
-
-      const lensW = box.offsetWidth || 480;
-      const lensH = box.offsetHeight || 215;
-      const left = Math.max(12, Math.min(window.innerWidth - lensW - 12, e.clientX - lensW / 2));
-      const top = (e.clientY - lensH - 22 >= 10)
-        ? (e.clientY - lensH - 22)
-        : Math.min(window.innerHeight - lensH - 12, e.clientY + 24);
-
-      box.style.left = `${Math.round(left)}px`;
-      box.style.top = `${Math.round(top)}px`;
-      box.style.display = 'block';
-      if (tag) tag.innerText = `🔍 ${zoom.toFixed(1)}x • Ctrl+Rueda`;
-    }
-
-    function wheelArmadorLoupe(imgEl, e) {
-      if (!armadorLoupeEnabled || armadorLoupeZoom <= 0 || armadorOcrState.active || (!e.ctrlKey && !e.altKey)) return;
-      e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.35 : -0.35;
-      armadorLoupeZoom = Math.max(1.6, Math.min(5.0, Math.round((armadorLoupeZoom + delta) * 100) / 100));
-      try { localStorage.setItem('fdm_armador_loupe_zoom', String(armadorLoupeZoom)); } catch (e) {}
-      syncArmadorLoupeUi();
-      moveArmadorLoupe(imgEl, e);
-    }
-
-    function hideArmadorLoupe() {
-      const box = document.getElementById('armadorHoverLoupe');
-      if (box) box.style.display = 'none';
-    }
-
-    function rotateArmadorPhoto(btnEl) {
-      const card = btnEl ? btnEl.closest('.armador-photo-item') : null;
-      const stage = card ? card.querySelector('.armador-photo-stage') : null;
-      const imgEl = stage ? stage.querySelector('img') : null;
-      if (!imgEl || !stage) return;
-      const nextDeg = ((parseInt(imgEl.dataset.rot || '0', 10) || 0) + 90) % 360;
-      imgEl.dataset.rot = String(nextDeg);
-      imgEl.style.transform = nextDeg ? `rotate(${nextDeg}deg)` : '';
-      applyArmadorPhotoRotationSizing(stage, imgEl);
-      hideArmadorLoupe();
-    }
-
-    // =========================================================================
-    // RECONOCEDOR OCR POR SECTOR EN 2 CLICS (CROP EN VIVO + TESSERACT / GAS)
-    // =========================================================================
-    const armadorOcrState = {
-      active: false,
-      step: 0,
-      stageEl: null,
-      photoIdx: -1,
-      p1: null,
-      lastLines: [],
-      lastRaw: ''
-    };
-    let tesseractLoadPromise = null;
-
-    function clearArmadorCropOverlays(stageEl) {
-      const root = stageEl || document.getElementById('armadorPhotosPane');
-      if (!root) return;
-      root.querySelectorAll('.armador-crop-rect, .armador-crop-dot').forEach(el => el.remove());
-    }
-
-    function updateArmadorOcrBanner(msg, showCancel = true) {
-      const banner = document.getElementById('armadorOcrBanner');
-      const txt = document.getElementById('armadorOcrBannerText');
-      if (!banner || !txt) return;
-      if (!msg) {
-        banner.classList.remove('active');
-        return;
-      }
-      txt.innerText = msg;
-      const cancelBtn = banner.querySelector('button');
-      if (cancelBtn) cancelBtn.style.display = showCancel ? 'inline-block' : 'none';
-      banner.classList.add('active');
-    }
-
-    function hideArmadorOcrResultBar() {
-      const bar = document.getElementById('armadorOcrResultBar');
-      if (bar) bar.classList.remove('active');
-    }
-
-    function toggleArmadorOcrMode() {
-      if (armadorOcrState.active) {
-        cancelArmadorOcrMode();
-      } else {
-        startArmadorOcrOnPhoto(-1);
-      }
-    }
-
-    function startArmadorOcrOnPhoto(photoIdx) {
-      const pane = document.getElementById('armadorPhotosPane');
-      if (!pane) return;
-      const stages = pane.querySelectorAll('.armador-photo-stage');
-      if (!stages.length) {
-        showToast("No hay fotos cargadas para reconocer.");
-        return;
-      }
-      hideArmadorLoupe();
-      clearArmadorCropOverlays();
-      armadorOcrState.active = true;
-      armadorOcrState.step = 1;
-      armadorOcrState.stageEl = (photoIdx >= 0 && stages[photoIdx]) ? stages[photoIdx] : null;
-      armadorOcrState.photoIdx = photoIdx;
-      armadorOcrState.p1 = null;
-
-      stages.forEach(s => {
-        s.classList.add('ocr-selecting');
-        const im = s.querySelector('img');
-        if (im) im.style.cursor = 'crosshair';
-      });
-      const mainBtn = document.getElementById('btnArmadorOcrSector');
-      if (mainBtn) {
-        mainBtn.classList.add('active');
-        mainBtn.innerText = '✂️ Marcando (2 clics)...';
-      }
-      if (armadorOcrState.stageEl) {
-        armadorOcrState.stageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      updateArmadorOcrBanner('🎯 Paso 1/2: Haz clic en la ESQUINA SUPERIOR IZQUIERDA del sector con texto (tabla o lomo).', true);
-    }
-
-    function cancelArmadorOcrMode() {
-      armadorOcrState.active = false;
-      armadorOcrState.step = 0;
-      armadorOcrState.p1 = null;
-      clearArmadorCropOverlays();
-      document.querySelectorAll('#armadorPhotosPane .armador-photo-stage').forEach(s => {
-        s.classList.remove('ocr-selecting');
-        const im = s.querySelector('img');
-        if (im) im.style.cursor = (armadorLoupeEnabled && armadorLoupeZoom > 0) ? 'zoom-in' : 'default';
-      });
-      const mainBtn = document.getElementById('btnArmadorOcrSector');
-      if (mainBtn) {
-        mainBtn.classList.remove('active');
-        mainBtn.innerText = '✂️ Reconocer Contenido (2 clics)';
-      }
-      updateArmadorOcrBanner('');
-    }
-
-    function getStageNormalizedCoords(stageEl, imgEl, clientX, clientY) {
-      const imgRect = imgEl.getBoundingClientRect();
-      const nx = Math.max(0, Math.min(1, (clientX - imgRect.left) / (imgRect.width || 1)));
-      const ny = Math.max(0, Math.min(1, (clientY - imgRect.top) / (imgRect.height || 1)));
-      const stageRect = stageEl.getBoundingClientRect();
-      const sx = (imgRect.left - stageRect.left) - stageEl.clientLeft + stageEl.scrollLeft + nx * imgRect.width;
-      const sy = (imgRect.top - stageRect.top) - stageEl.clientTop + stageEl.scrollTop + ny * imgRect.height;
-      return { nx, ny, sx, sy, imgRect };
-    }
-
-    function drawStageSelectionRect(stageEl, imgEl, p1, p2) {
-      const imgRect = imgEl.getBoundingClientRect();
-      const stageRect = stageEl.getBoundingClientRect();
-      const minNx = Math.min(p1.nx, p2.nx);
-      const maxNx = Math.max(p1.nx, p2.nx);
-      const minNy = Math.min(p1.ny, p2.ny);
-      const maxNy = Math.max(p1.ny, p2.ny);
-      const left = (imgRect.left - stageRect.left) - stageEl.clientLeft + stageEl.scrollLeft + minNx * imgRect.width;
-      const top = (imgRect.top - stageRect.top) - stageEl.clientTop + stageEl.scrollTop + minNy * imgRect.height;
-      const width = Math.max(2, (maxNx - minNx) * imgRect.width);
-      const height = Math.max(2, (maxNy - minNy) * imgRect.height);
-
-      let rectEl = stageEl.querySelector('.armador-crop-rect');
-      if (!rectEl) {
-        rectEl = document.createElement('div');
-        rectEl.className = 'armador-crop-rect';
-        stageEl.appendChild(rectEl);
-      }
-      rectEl.style.left = `${left}px`;
-      rectEl.style.top = `${top}px`;
-      rectEl.style.width = `${width}px`;
-      rectEl.style.height = `${height}px`;
-    }
-
-    function handleArmadorStageClick(stageEl, e) {
-      if (!armadorOcrState.active) return;
-      e.stopPropagation();
-      const imgEl = stageEl.querySelector('img');
-      if (!imgEl || !imgEl.offsetWidth) return;
-      const coords = getStageNormalizedCoords(stageEl, imgEl, e.clientX, e.clientY);
-
-      if (armadorOcrState.step === 1 || (armadorOcrState.stageEl && armadorOcrState.stageEl !== stageEl)) {
-        clearArmadorCropOverlays();
-        armadorOcrState.stageEl = stageEl;
-        armadorOcrState.photoIdx = parseInt(stageEl.dataset.photoIdx || '0', 10);
-        armadorOcrState.p1 = { nx: coords.nx, ny: coords.ny };
-        armadorOcrState.step = 2;
-
-        const dot = document.createElement('div');
-        dot.className = 'armador-crop-dot';
-        dot.style.left = `${coords.sx}px`;
-        dot.style.top = `${coords.sy}px`;
-        stageEl.appendChild(dot);
-        drawStageSelectionRect(stageEl, imgEl, armadorOcrState.p1, armadorOcrState.p1);
-        updateArmadorOcrBanner('🎯 Paso 2/2: Ahora haz clic en la ESQUINA INFERIOR DERECHA del sector para extraer las filas.', true);
-        return;
-      }
-
-      if (armadorOcrState.step === 2 && armadorOcrState.p1) {
-        const minX = Math.min(armadorOcrState.p1.nx, coords.nx);
-        const maxX = Math.max(armadorOcrState.p1.nx, coords.nx);
-        const minY = Math.min(armadorOcrState.p1.ny, coords.ny);
-        const maxY = Math.max(armadorOcrState.p1.ny, coords.ny);
-        if ((maxX - minX) < 0.025 || (maxY - minY) < 0.025) {
-          showToast("El sector es demasiado pequeño. Haz clic en dos esquinas más separadas.");
-          return;
-        }
-        drawStageSelectionRect(stageEl, imgEl, armadorOcrState.p1, { nx: coords.nx, ny: coords.ny });
-        const box = { minX, minY, maxX, maxY };
-        armadorOcrState.active = false;
-        armadorOcrState.step = 0;
-        document.querySelectorAll('#armadorPhotosPane .armador-photo-stage').forEach(s => s.classList.remove('ocr-selecting'));
-        const mainBtn = document.getElementById('btnArmadorOcrSector');
-        if (mainBtn) {
-          mainBtn.classList.remove('active');
-          mainBtn.innerText = '✂️ Reconocer Contenido (2 clics)';
-        }
-        runOcrOnSelectedSector(stageEl, box);
-      }
-    }
-
-    function handleArmadorStageMove(stageEl, e) {
-      if (!armadorOcrState.active || armadorOcrState.step !== 2 || armadorOcrState.stageEl !== stageEl || !armadorOcrState.p1) return;
-      const imgEl = stageEl.querySelector('img');
-      if (!imgEl) return;
-      const coords = getStageNormalizedCoords(stageEl, imgEl, e.clientX, e.clientY);
-      drawStageSelectionRect(stageEl, imgEl, armadorOcrState.p1, { nx: coords.nx, ny: coords.ny });
-    }
-
-    function loadImageElementWithTimeout(src, useCors) {
-      return new Promise((resolve, reject) => {
-        const im = new Image();
-        if (useCors) im.crossOrigin = 'anonymous';
-        const timer = setTimeout(() => reject(new Error('timeout')), 10000);
-        im.onload = () => { clearTimeout(timer); resolve(im); };
-        im.onerror = () => { clearTimeout(timer); reject(new Error('load error')); };
-        im.src = src;
-      });
-    }
-
-    async function loadCorsSafeImageForStage(stageEl, imgEl) {
-      const curSrc = imgEl.src || '';
-      if (curSrc.startsWith('data:') || curSrc.startsWith('blob:')) {
-        return await loadImageElementWithTimeout(curSrc, false);
-      }
-      let fileId = (stageEl.dataset.fileId || '').trim();
-      if (!fileId) {
-        const dUrl = stageEl.dataset.driveUrl || curSrc;
-        const m = dUrl.match(/[-\w]{25,}/);
-        if (m) fileId = m[0];
-      }
-      const candidates = [];
-      if (fileId) {
-        candidates.push(`https://lh3.googleusercontent.com/d/${fileId}=w1800`);
-        candidates.push(`https://drive.google.com/thumbnail?id=${fileId}&sz=w1800`);
-      } else if (curSrc) {
-        candidates.push(curSrc);
-      }
-
-      for (const url of candidates) {
-        try {
-          return await loadImageElementWithTimeout(url, true);
-        } catch (e) {}
-      }
-
-      const gasUrl = (localStorage.getItem('fdm_gas_url') || '').trim();
-      if (gasUrl && fileId) {
-        try {
-          const res = await fetch(gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'get_image_base64', file_id: fileId })
-          });
-          const json = await res.json().catch(() => null);
-          if (json && json.status === 'success' && json.base64) {
-            return await loadImageElementWithTimeout(json.base64, false);
-          }
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    function cropStageRegionToCanvas(srcImg, deg, box) {
-      const natW = srcImg.naturalWidth || srcImg.width;
-      const natH = srcImg.naturalHeight || srcImg.height;
-      const rotSwap = (deg % 180 !== 0);
-      const fullW = rotSwap ? natH : natW;
-      const fullH = rotSwap ? natW : natH;
-
-      const rotCanvas = document.createElement('canvas');
-      rotCanvas.width = fullW;
-      rotCanvas.height = fullH;
-      const rCtx = rotCanvas.getContext('2d');
-      rCtx.translate(fullW / 2, fullH / 2);
-      if (deg) rCtx.rotate((deg * Math.PI) / 180);
-      rCtx.drawImage(srcImg, -natW / 2, -natH / 2, natW, natH);
-
-      const sx = Math.max(0, Math.floor(box.minX * fullW));
-      const sy = Math.max(0, Math.floor(box.minY * fullH));
-      const sw = Math.max(20, Math.ceil((box.maxX - box.minX) * fullW));
-      const sh = Math.max(20, Math.ceil((box.maxY - box.minY) * fullH));
-
-      const scale = sw < 900 ? Math.min(2.2, 1100 / sw) : 1;
-      const outW = Math.round(sw * scale);
-      const outH = Math.round(sh * scale);
-
-      const cropCanvas = document.createElement('canvas');
-      cropCanvas.width = outW;
-      cropCanvas.height = outH;
-      const cCtx = cropCanvas.getContext('2d');
-      cCtx.fillStyle = '#FFFFFF';
-      cCtx.fillRect(0, 0, outW, outH);
-      cCtx.filter = 'grayscale(100%) contrast(1.32) brightness(1.06)';
-      cCtx.drawImage(rotCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
-      return cropCanvas;
-    }
-
-    function ensureTesseractLoaded() {
-      if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
-        return Promise.resolve(window.Tesseract);
-      }
-      if (!tesseractLoadPromise) {
-        tesseractLoadPromise = new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-          s.async = true;
-          s.onload = () => {
-            if (window.Tesseract) resolve(window.Tesseract);
-            else reject(new Error('Tesseract no se inicializó'));
-          };
-          s.onerror = () => reject(new Error('No se pudo cargar Tesseract OCR'));
-          document.head.appendChild(s);
-        }).catch(err => {
-          tesseractLoadPromise = null;
-          throw err;
-        });
-      }
-      return tesseractLoadPromise;
-    }
-
     function parseOcrSectorToRotuloLines(rawText, boxCod) {
       const codeNorm = String(boxCod || '').replace(/\s+/g, '').toUpperCase();
       let lines = String(rawText || '').split(/\r?\n/);
@@ -13899,7 +13668,7 @@
                   const drvHref = f.drive_url || (extractDriveFileId(fidOrUrl) ? `https://drive.google.com/file/d/${extractDriveFileId(fidOrUrl)}/view` : '');
                   const drvA = drvHref ? `<a href="${escapeHtmlAttr(drvHref)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir en Drive" style="text-decoration:none;">🔗</a>` : '';
                   return `<div class="ent-thumb-item">
-                    <img src="${escapeHtmlAttr(directUrl)}" referrerpolicy="no-referrer" loading="lazy" alt="${escapeHtmlAttr(boxCode + ' ' + lbl)}" onclick="openDashboardLightbox('${escapeHtmlAttr(directUrl)}')" onerror="handleDriveImgError(this, '${escapeHtmlAttr(fidOrUrl)}')" title="${escapeHtmlAttr(boxCode + ' — Clic para ampliar')}">
+                    <img src="${escapeHtmlAttr(directUrl)}" referrerpolicy="no-referrer" loading="lazy" alt="${escapeHtmlAttr(boxCode + ' ' + lbl)}" data-lb-src="${escapeHtmlAttr(directUrl)}" data-lb-fid="${escapeHtmlAttr(fidOrUrl)}" data-lb-title="${escapeHtmlAttr(boxCode + ' • ' + lbl)}" data-lb-drive="${escapeHtmlAttr(drvHref)}" onclick="openDashboardLightbox('${escapeHtmlAttr(directUrl)}', this)" onerror="handleDriveImgError(this, '${escapeHtmlAttr(fidOrUrl)}')" title="${escapeHtmlAttr(boxCode + ' — Clic para ampliar')}">
                     <div class="ent-thumb-cap"><span>${escapeHtmlAttr(lbl)}</span>${drvA}</div>
                   </div>`;
                 }).join('')}</div>`
@@ -14467,15 +14236,23 @@
     </div>
   </div>
 
-  <!-- Lightbox Modal para fotos de Cajas con Zoom -->
+  <!-- Lightbox Modal tipo Galería para fotos de Cajas con Zoom -->
   <div class="lightbox-modal" id="dashboardLightbox" onclick="closeDashboardLightbox()">
-    <div class="lightbox-toolbar" onclick="event.stopPropagation()">
-      <button type="button" class="lightbox-tool-btn" onclick="zoomDashboardLightbox(0.35)" title="Acercar imagen">🔍 +</button>
-      <button type="button" class="lightbox-tool-btn" onclick="zoomDashboardLightbox(-0.35)" title="Alejar imagen">🔍 −</button>
-      <button type="button" class="lightbox-tool-btn" onclick="resetDashboardLightboxZoom()" title="Restaurar tamaño">↺ 100%</button>
-      <button type="button" class="lightbox-close-btn" onclick="closeDashboardLightbox()" title="Cerrar">✕</button>
+    <div class="lightbox-info" onclick="event.stopPropagation()">
+      <span id="dashboardLightboxTitle" class="lightbox-title"></span>
+      <span id="dashboardLightboxCounter" class="lightbox-counter" style="display:none;"></span>
+      <a id="dashboardLightboxDriveLink" class="lightbox-drive-link" target="_blank" rel="noopener" style="display:none;">🔗 Abrir en Drive</a>
     </div>
-    <img id="dashboardLightboxImg" src="" referrerpolicy="no-referrer" onclick="toggleClickZoomLightbox(event)" title="Clic para acercar/alejar">
+    <div class="lightbox-toolbar" onclick="event.stopPropagation()">
+      <button type="button" class="lightbox-tool-btn" onclick="zoomDashboardLightbox(0.35)" title="Acercar imagen (+)">🔍 +</button>
+      <button type="button" class="lightbox-tool-btn" onclick="zoomDashboardLightbox(-0.35)" title="Alejar imagen (−)">🔍 −</button>
+      <button type="button" class="lightbox-tool-btn" onclick="resetDashboardLightboxZoom()" title="Restaurar tamaño (0)">↺ 100%</button>
+      <button type="button" class="lightbox-close-btn" onclick="closeDashboardLightbox()" title="Cerrar (Esc)">✕</button>
+    </div>
+    <button type="button" id="lightboxPrevBtn" class="lightbox-nav-btn lightbox-nav-prev" onclick="event.stopPropagation(); navigateDashboardLightbox(-1)" title="Foto anterior (←)">◀</button>
+    <img id="dashboardLightboxImg" src="" referrerpolicy="no-referrer" onclick="toggleClickZoomLightbox(event)" onerror="if (lightboxCurrentFid) handleDriveImgError(this, lightboxCurrentFid)" title="Clic para acercar/alejar">
+    <button type="button" id="lightboxNextBtn" class="lightbox-nav-btn lightbox-nav-next" onclick="event.stopPropagation(); navigateDashboardLightbox(1)" title="Foto siguiente (→)">▶</button>
+    <div id="dashboardLightboxStrip" class="lightbox-strip" onclick="event.stopPropagation()"></div>
   </div>
   <button type="button" id="btnToggleEditorMode" class="mode-lock-btn" onclick="toggleEditorMode()" title="Activar Modo Edición (Consultor) — Ctrl+Shift+E">🔒</button>
 </body>
