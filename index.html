@@ -574,6 +574,46 @@
     .ent-thumb-item { width: 88px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
     .ent-thumb-item img { width: 100%; height: 74px; object-fit: cover; display: block; cursor: zoom-in; background: #F1F5F9; }
     .ent-thumb-cap { display: flex; justify-content: space-between; align-items: center; padding: 2px 5px; font-size: 0.63rem; font-weight: 800; color: #334155; background: #F8FAFC; border-top: 1px solid #E2E8F0; gap: 2px; }
+    .metric-card.teal::before { background: #0D9488; }
+    /* Limpieza Visual en Modo Entrega (4 KPIs + encabezado compacto) */
+    body.delivery-mode .scope-bar.delivery-only { display: none !important; }
+    body.delivery-mode .metrics-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 0.65rem; }
+    body.delivery-mode .metric-card { padding: 0.55rem 0.78rem; }
+    body.delivery-mode .controls-card { margin-bottom: 0.75rem; }
+    body.delivery-mode .year-bar { padding: 0.45rem 0.85rem; gap: 0.32rem; }
+    body.delivery-mode .controls-top { padding: 0.55rem 0.85rem 0.48rem; }
+    body.delivery-mode .filter-tabs { padding: 0.4rem 0.85rem 0.52rem; gap: 0.3rem; }
+    @media (max-width: 760px) {
+      body.delivery-mode .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+    }
+    /* Feature 1: Buscador Global de Documentos en Cajas */
+    .search-mode-toggle { display: inline-flex; background: #F1F5F9; border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; flex-shrink: 0; }
+    .search-mode-pill { border: none; background: transparent; color: #475569; font-size: 0.73rem; font-weight: 700; padding: 0.38rem 0.65rem; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+    .search-mode-pill:hover { color: #0F172A; }
+    .search-mode-pill.active { background: #1E3A8A; color: #FFFFFF; box-shadow: 0 1px 3px rgba(30,58,138,0.28); }
+    .global-doc-search-panel { margin: 0 0.85rem 0.65rem; background: #F0F9FF; border: 1.5px solid #7DD3FC; border-radius: 10px; padding: 0.72rem 0.85rem; }
+    .gdoc-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 0.55rem; font-size: 0.8rem; font-weight: 800; color: #0C4A6E; }
+    .gdoc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0.55rem; max-height: 360px; overflow-y: auto; padding-right: 2px; }
+    .gdoc-card { background: #FFFFFF; border: 1px solid #BAE6FD; border-radius: 9px; padding: 0.6rem 0.72rem; display: flex; flex-direction: column; gap: 0.38rem; box-shadow: 0 1px 2px rgba(15,23,42,0.04); transition: border-color 0.15s, box-shadow 0.15s; }
+    .gdoc-card:hover { border-color: #0284C7; box-shadow: 0 3px 8px rgba(2,132,199,0.12); }
+    .gdoc-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .gdoc-obra-title { font-size: 0.77rem; font-weight: 800; color: #0F172A; line-height: 1.25; }
+    .gdoc-badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .gdoc-box-badge { display: inline-flex; align-items: center; gap: 3px; font-family: monospace; font-size: 0.7rem; font-weight: 900; padding: 1px 6px; border-radius: 5px; background: #065F46; color: #FFFFFF; }
+    .gdoc-box-badge.f1 { background: #B45309; }
+    .gdoc-col-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 800; padding: 1px 6px; border-radius: 5px; background: #E0F2FE; color: #0369A1; border: 1px solid #7DD3FC; cursor: pointer; }
+    .gdoc-col-badge:hover { background: #BAE6FD; }
+    .gdoc-hits { display: flex; flex-direction: column; gap: 3px; }
+    .gdoc-hit-line { font-size: 0.72rem; color: #334155; background: #F8FAFC; border-left: 2.5px solid #0284C7; padding: 2px 6px; border-radius: 0 4px 4px 0; line-height: 1.3; word-break: break-word; }
+    .gdoc-open-btn { align-self: flex-start; border: none; background: #0284C7; color: #FFFFFF; font-size: 0.71rem; font-weight: 800; padding: 0.28rem 0.62rem; border-radius: 6px; cursor: pointer; margin-top: 2px; }
+    .gdoc-open-btn:hover { background: #0369A1; }
+    /* Feature 2: Navegación Doble Vía Tabla <-> Plano Almacén-Techo */
+    .row-qbtn.plano-loc-btn { background: #E0F2FE; color: #0369A1; border: 1px solid #7DD3FC; font-weight: 800; }
+    .row-qbtn.plano-loc-btn:hover { background: #BAE6FD; }
+    .plano-quick-card { display: flex; flex-direction: column; gap: 8px; }
+    .plano-quick-btn { display: inline-flex; align-items: center; gap: 5px; padding: 0.42rem 0.78rem; border-radius: 7px; border: 1.5px solid #0284C7; background: #FFFFFF; color: #0369A1; font-size: 0.76rem; font-weight: 800; cursor: pointer; transition: all 0.15s; }
+    .plano-quick-btn:hover { background: #0284C7; color: #FFFFFF; }
+    .plano-hl-banner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #FEF3C7; border: 1.5px solid #F59E0B; border-radius: 8px; padding: 0.55rem 0.8rem; margin-bottom: 0.55rem; font-size: 0.78rem; color: #78350F; }
   </style>
 </head>
 <body class="delivery-mode">
@@ -626,6 +666,11 @@
         <div class="title">📅 Ejecutadas Sin Fechas <span>⏱️</span></div>
         <div class="value" id="kpi-falta-fechas" style="color: #CA8A04;">0</div>
         <div class="desc">Falta fecha inicio y/o término</div>
+      </div>
+      <div class="metric-card teal delivery-only" onclick="openPlanoAlmacenModal()" title="Ver distribución física de todas las cajas en el Plano Almacén-Techo">
+        <div class="title">Cajas Consolidadas <span>🗂️</span></div>
+        <div class="value" id="kpi-cajas-total" style="color: #0D9488;">0</div>
+        <div class="desc">Clic para abrir Plano Almacén-Techo</div>
       </div>
       <div class="metric-card purple" onclick="setFilter('LIQUIDADO_ALL', document.getElementById('btnTabLiq'))">
         <div class="title">Liquidadas / En Liq. <span>🏆</span></div>
@@ -698,6 +743,10 @@
           <input type="text" id="searchInput" placeholder="Buscar obra, pseudónimo, CUI, provincia, status Excel, ambiente, caja..." oninput="document.getElementById('btnClearSearchMain').style.display=this.value?'inline-flex':'none'; filterTable();">
           <button type="button" id="btnClearSearchMain" class="search-clear-btn" onclick="clearMainSearch()" title="Limpiar búsqueda">✕</button>
         </div>
+        <div class="search-mode-toggle" title="Elegir entre búsqueda general (obras + documentos) o enfocada en documentos dentro de las cajas">
+          <button type="button" class="search-mode-pill active" id="btnSearchModeAll" onclick="setSearchMode('ALL', this)">🔍 Todo</button>
+          <button type="button" class="search-mode-pill" id="btnSearchModeDocs" onclick="setSearchMode('DOCS', this)">📦 Solo Docs en Cajas</button>
+        </div>
         <div class="sort-controls">
           <span class="sort-label">Ordenar:</span>
           <select id="sortSelect" class="sort-select" onchange="changeSort(this.value)">
@@ -712,6 +761,7 @@
           </select>
         </div>
       </div>
+      <div id="globalDocSearchPanel" class="global-doc-search-panel" style="display:none;"></div>
 
       <div class="filter-tabs">
         <button class="tab-btn active" onclick="setFilter('ALL', this)" id="btnTabAll">Todos (72)</button>
@@ -6350,11 +6400,32 @@
       if (elKpiTotal) elKpiTotal.innerText = total;
       const elKpiTotalDesc = document.getElementById('kpi-total-desc');
       if (elKpiTotalDesc) {
-        elKpiTotalDesc.innerText = currentScope === 'CIVIL'
-          ? 'Obras Civiles Objetivo'
-          : (currentScope === 'TDR_2022_2025'
-            ? 'Obras Ejecutadas/Culminadas 2022-2025 (TDR)'
-            : (currentScope === 'MULTI' ? 'Cajas Multi-Proyecto' : 'Toda la Cartera Excel'));
+        const isDeliveryNow = document.body && document.body.classList.contains('delivery-mode');
+        elKpiTotalDesc.innerText = isDeliveryNow
+          ? 'Obras en alcance TDR 2022–2025'
+          : (currentScope === 'CIVIL'
+            ? 'Obras Civiles Objetivo'
+            : (currentScope === 'TDR_2022_2025'
+              ? 'Obras Ejecutadas/Culminadas 2022-2025 (TDR)'
+              : (currentScope === 'MULTI' ? 'Cajas Multi-Proyecto' : 'Toda la Cartera Excel')));
+      }
+      const elKpiCajasTotal = document.getElementById('kpi-cajas-total');
+      if (elKpiCajasTotal) {
+        let totalBoxesCount = 0;
+        if (typeof getProjectPhysicalBoxesList === 'function') {
+          scoped.forEach(p => {
+            try {
+              const f2List = getProjectPhysicalBoxesList(p.id, { includeSueltoFallback: false }).filter(b => b.isFase2);
+              if (f2List.length > 0) {
+                totalBoxesCount += f2List.length;
+              } else {
+                const f1List = getProjectPhysicalBoxesList(p.id, { forceFase1: true, includeSueltoFallback: false });
+                totalBoxesCount += f1List.length;
+              }
+            } catch (e) {}
+          });
+        }
+        elKpiCajasTotal.innerText = totalBoxesCount;
       }
       const elKpiCajas = document.getElementById('kpi-cajas');
       if (elKpiCajas) elKpiCajas.innerText = conCajas;
@@ -6581,6 +6652,215 @@
       });
 
       renderRows(filtered);
+      renderGlobalDocSearchResults(document.getElementById('searchInput')?.value || '');
+    }
+
+    let currentSearchMode = 'ALL';
+
+    function normSearchText(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function setSearchMode(mode, btn) {
+      currentSearchMode = mode === 'DOCS' ? 'DOCS' : 'ALL';
+      document.querySelectorAll('.search-mode-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const inp = document.getElementById('searchInput');
+      if (inp) {
+        inp.placeholder = currentSearchMode === 'DOCS'
+          ? '📦 Escribe un documento (ej. cuaderno de obra, valorización 04, liquidación, contrato)...'
+          : (document.body && document.body.classList.contains('delivery-mode')
+            ? '🔍 Buscar obra, CUI, contratista, contrato o documento dentro de cualquier caja (Fase 1 y 2)...'
+            : 'Buscar obra, pseudónimo, CUI, provincia, status Excel, ambiente, caja...');
+        if (currentSearchMode === 'DOCS') inp.focus();
+      }
+      renderGlobalDocSearchResults(inp ? inp.value : '');
+    }
+
+    function buildPlanoPlacementMapSafe() {
+      const map = new Map();
+      try {
+        if (typeof buildPlano27ColumnsModel === 'function') {
+          const model = buildPlano27ColumnsModel();
+          if (model && Array.isArray(model.placements)) {
+            model.placements.forEach(pl => {
+              if (pl && pl.work && pl.work.id !== undefined) {
+                map.set(Number(pl.work.id), pl);
+              }
+            });
+          }
+        }
+      } catch (e) {}
+      return map;
+    }
+
+    function renderGlobalDocSearchResults(rawQuery) {
+      const panel = document.getElementById('globalDocSearchPanel');
+      if (!panel) return;
+      const q = String(rawQuery || '').trim();
+      if (q.length < 2) {
+        if (currentSearchMode === 'DOCS' && q.length === 0) {
+          panel.style.display = 'block';
+          panel.innerHTML = `<div class="gdoc-header" style="margin-bottom:0;"><span>📦 Modo búsqueda dentro de cajas activo — escribe al menos 2 caracteres (ej. <em>Cuaderno</em>, <em>Valorización</em>, <em>Liquidación</em>, <em>Contrato</em>, <em>F22-52</em>).</span></div>`;
+        } else {
+          panel.style.display = 'none';
+          panel.innerHTML = '';
+        }
+        return;
+      }
+
+      const qNorm = normSearchText(q);
+      const scoped = getScopedProjects();
+      const hojas = typeof getHojasRotuloA4Map === 'function' ? getHojasRotuloA4Map() : {};
+      const placementMap = buildPlanoPlacementMapSafe();
+      const hits = [];
+
+      for (let i = 0; i < scoped.length && hits.length < 30; i++) {
+        const p = scoped[i];
+        let boxes = [];
+        try {
+          const f2Boxes = typeof getProjectPhysicalBoxesList === 'function'
+            ? getProjectPhysicalBoxesList(p.id, { includeSueltoFallback: false }).filter(b => b.isFase2)
+            : [];
+          boxes = f2Boxes.length > 0
+            ? f2Boxes
+            : (typeof getProjectPhysicalBoxesList === 'function'
+                ? getProjectPhysicalBoxesList(p.id, { forceFase1: true, includeSueltoFallback: true })
+                : []);
+        } catch (e) { boxes = []; }
+
+        const f2RawMap = new Map();
+        try {
+          if (typeof getFase2BoxesForObra === 'function') {
+            getFase2BoxesForObra(p.id).forEach(x => f2RawMap.set(String(x.codigo || '').trim(), x));
+          }
+        } catch (e) {}
+
+        for (let j = 0; j < boxes.length && hits.length < 30; j++) {
+          const b = boxes[j];
+          const boxCode = String(b.cod || b.codigo || '').trim();
+          const hoja = hojas[`${p.id}::${boxCode}`];
+          const rawF2 = f2RawMap.get(boxCode) || null;
+          const snippets = [];
+          const seenSnip = new Set();
+          const pushSnip = (txt) => {
+            const clean = String(txt || '').trim();
+            if (!clean) return;
+            const key = normSearchText(clean);
+            if (seenSnip.has(key)) return;
+            seenSnip.add(key);
+            snippets.push(clean);
+          };
+
+          const rows = (hoja && Array.isArray(hoja.rows) && hoja.rows.length > 0)
+            ? hoja.rows
+            : (Array.isArray(b.rows) ? b.rows : []);
+          rows.forEach(r => {
+            const cTxt = String(r.contenido || '').trim();
+            if (cTxt && normSearchText(cTxt).includes(qNorm)) {
+              const num = r.num ? `${String(r.num).padStart(2, '0')}. ` : '';
+              pushSnip(`${num}${cTxt}`);
+            }
+          });
+          if (Array.isArray(b.items)) {
+            b.items.forEach(it => {
+              const itTxt = typeof it === 'string' ? it : (it.contenido || it.nota || '');
+              if (itTxt && normSearchText(itTxt).includes(qNorm)) pushSnip(itTxt);
+            });
+          }
+          const metaCandidates = [
+            boxCode,
+            b.amb || '',
+            b.estante || '',
+            b.nota || '',
+            rawF2 ? (rawF2.resumen || '') : '',
+            rawF2 ? (rawF2.estante || '') : ''
+          ];
+          const metaHit = metaCandidates.some(m => m && normSearchText(m).includes(qNorm));
+          if (snippets.length === 0 && metaHit) {
+            pushSnip((hoja && hoja.shortSummary) || (rawF2 && rawF2.resumen) || b.nota || `${boxCode} • ${b.amb || 'Archivo'}`);
+          }
+
+          if (snippets.length > 0) {
+            hits.push({
+              p,
+              boxCode,
+              isFase2: !!b.isFase2,
+              amb: b.amb || (rawF2 && rawF2.amb) || 'ALMACÉN-TECHO',
+              snippets: snippets.slice(0, 3),
+              moreCount: Math.max(0, snippets.length - 3),
+              pl: placementMap.get(Number(p.id)) || null
+            });
+          }
+        }
+      }
+
+      panel.style.display = 'block';
+      if (hits.length === 0) {
+        panel.innerHTML = `
+          <div class="gdoc-header" style="margin-bottom:0;">
+            <span>📦 Sin coincidencias dentro de los rótulos de cajas para "<strong>${escapeHtmlAttr(q)}</strong>".</span>
+            <button type="button" class="armador-chip" onclick="clearMainSearch()">✕ Limpiar</button>
+          </div>`;
+        return;
+      }
+
+      const cardsHtml = hits.map(h => {
+        const pseudo = typeof getProjectPseudonym === 'function' ? getProjectPseudonym(h.p.id) : '';
+        const titleShort = pseudo || (String(h.p.desc || '').length > 68 ? String(h.p.desc).slice(0, 68) + '…' : h.p.desc);
+        const colBadge = h.pl
+          ? `<button type="button" class="gdoc-col-badge" onclick="openPlanoAlmacenModal(${h.p.id})" title="Resaltar en Plano Almacén-Techo">📍 ${escapeHtmlAttr(h.pl.colRange)}</button>`
+          : `<span class="gdoc-col-badge" style="cursor:default;background:#F1F5F9;color:#475569;border-color:#CBD5E1;">📍 ${escapeHtmlAttr(h.amb)}</span>`;
+        const hitLinesHtml = h.snippets.map(s => `<div class="gdoc-hit-line">${escapeAndHighlight(s, q)}</div>`).join('')
+          + (h.moreCount > 0 ? `<div style="font-size:0.68rem;color:#0369A1;font-weight:700;">+ ${h.moreCount} coincidencia(s) más en esta caja</div>` : '');
+        const safeBox = escapeHtmlAttr(h.boxCode);
+        const safeQ = escapeHtmlAttr(q);
+        return `
+          <div class="gdoc-card">
+            <div class="gdoc-card-top">
+              <div class="gdoc-obra-title"><span style="color:#1E3A8A;">#${h.p.id}</span> ${escapeHtmlAttr(titleShort)}</div>
+            </div>
+            <div class="gdoc-badges">
+              <span class="gdoc-box-badge ${h.isFase2 ? '' : 'f1'}">${h.isFase2 ? '📦' : '🗂️'} ${safeBox}</span>
+              ${colBadge}
+            </div>
+            <div class="gdoc-hits">${hitLinesHtml}</div>
+            <button type="button" class="gdoc-open-btn" onclick="openDrawerToBox(${h.p.id}, '${safeBox}', '${safeQ}')">📂 Abrir caja y fotos</button>
+          </div>`;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="gdoc-header">
+          <span>📦 Documentos encontrados en cajas para "<strong>${escapeHtmlAttr(q)}</strong>": ${hits.length}${hits.length >= 30 ? ' (primeros 30)' : ''}</span>
+          <span style="display:flex;gap:6px;align-items:center;">
+            <span style="font-size:0.7rem;color:#0369A1;font-weight:600;">Clic en 📍 para ver en plano o en Abrir caja</span>
+            <button type="button" class="armador-chip" onclick="clearMainSearch()">✕ Limpiar</button>
+          </span>
+        </div>
+        <div class="gdoc-grid">${cardsHtml}</div>`;
+    }
+
+    function openDrawerToBox(obraId, boxCode, query) {
+      openDrawer(obraId);
+      setTimeout(() => {
+        const inp = document.getElementById('drawerEntregaBoxSearch');
+        const boxTarget = String(boxCode || '').trim();
+        if (inp) {
+          inp.value = boxTarget || String(query || '').trim();
+          if (typeof filterDrawerEntregaBoxes === 'function') filterDrawerEntregaBoxes();
+        }
+        const qNorm = normSearchText(query || '');
+        if (qNorm) {
+          document.querySelectorAll('#drawerEntregaBoxesList tr[data-ent-txt]').forEach(tr => {
+            const tNorm = normSearchText(tr.dataset.entTxt || '');
+            if (tNorm.includes(qNorm)) tr.classList.add('ent-match-row');
+          });
+        }
+        const listEl = document.getElementById('drawerEntregaBoxesList');
+        if (listEl && listEl.scrollIntoView) {
+          listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
     }
 
     function formatCompactDate(dStr) {
@@ -6611,6 +6891,8 @@
         tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">No se encontraron proyectos con los criterios de búsqueda.</td></tr>`;
         return;
       }
+
+      const planoPlacementMap = buildPlanoPlacementMapSafe();
 
       const rowsHtml = list.map(p => {
         const costoFmt = p.costo_ejec > 0 
@@ -6753,10 +7035,15 @@
           : '';
         const fcEntry = typeof getFichaCampoEntry === 'function' ? getFichaCampoEntry(p.id) : null;
         const hasF02Data = !!(fcEntry && (fcEntry.plz || fcEntry.ent || fcEntry.rec || fcEntry.liq || fcEntry.trf || fcEntry.fal || (fcEntry.chk && Object.keys(fcEntry.chk).length > 0)));
+        const plInfo = !isMulti ? planoPlacementMap.get(Number(p.id)) : null;
+        const planoLocBtnHtml = plInfo
+          ? `<button type="button" class="row-qbtn plano-loc-btn" onclick="openPlanoAlmacenModal(${p.id})" title="Ver ubicación exacta en el Plano Almacén-Techo (${escapeHtmlAttr(plInfo.zoneLabel)} • ${escapeHtmlAttr(plInfo.level)})">📍 ${escapeHtmlAttr(String(plInfo.colRange || '').replace(' a ', '–'))}</button>`
+          : '';
         const rowActionsHtml = !isMulti ? `
           <div class="row-quick-actions" onclick="event.stopPropagation()">
             <button type="button" class="row-qbtn f2 delivery-only" onclick="openDrawer(${p.id});" title="Ver Resumen General, ubicación en plano y contenido completo de cajas">${layer.f2Count > 0 ? `📦 Ver Ficha y Cajas (${layer.f2Count})` : (layer.f1TotalCount > 0 ? `🗂️ Ver Ficha y Fase 1 (${layer.f1TotalCount})` : '📦 Ver Ficha')}</button>
             <button type="button" class="row-qbtn f2 editor-only" onclick="openDrawer(${p.id}); switchDrawerTab('FASE2');" title="Abrir pestaña Archivo Final Fase 2">🏛️ Fase 2 (${layer.f2Count || 0})</button>
+            ${planoLocBtnHtml}
             <button type="button" class="row-qbtn f02 editor-only" onclick="abrirFichaCampoDeObra(${p.id})" title="Llenar o editar Ficha Campo (F02)">${hasF02Data ? '✅ Ficha F02' : '📝 Campo F02'}</button>
             <button type="button" class="row-qbtn pdf" onclick="imprimirFichaAuditoriaObra(${p.id})" title="Imprimir o guardar PDF de Ficha Auditoría PMO-F02">📄 PMO-F02</button>
             <button type="button" class="row-qbtn fdg" onclick="openFichaDatosGenModal(${p.id})" title="Ver, editar o imprimir Ficha de Datos Generales (Contrato de Obra y Supervisión)">📋 Datos Generales</button>
@@ -11088,11 +11375,16 @@
     function clearMainSearch() {
       const inp = document.getElementById('searchInput');
       const btn = document.getElementById('btnClearSearchMain');
+      const panel = document.getElementById('globalDocSearchPanel');
       if (inp) {
         inp.value = '';
         inp.focus();
       }
       if (btn) btn.style.display = 'none';
+      if (panel) {
+        panel.style.display = 'none';
+        panel.innerHTML = '';
+      }
       filterTable();
     }
 
@@ -12652,9 +12944,17 @@
       `;
     }
 
-    function openPlanoAlmacenModal() {
+    let highlightPlanoObraId = null;
+
+    function openPlanoAlmacenModal(obraId) {
       const modal = document.getElementById('planoAlmacenModal');
       if (!modal) return;
+      if (obraId !== undefined && obraId !== null && !Number.isNaN(Number(obraId))) {
+        highlightPlanoObraId = Number(obraId);
+        selectedPlanoColNum = null;
+      } else {
+        highlightPlanoObraId = null;
+      }
       modal.classList.add('open');
       renderPlanoAlmacenModal();
     }
@@ -12725,49 +13025,96 @@
       if (chkClean) chkClean.checked = !!prefs.signClean;
 
       const svgBox = document.getElementById('planoAlmacenSvgContainer');
-      if (svgBox) svgBox.innerHTML = buildPlanoAlmacenSvgHtml(model, { interactive: true });
+      if (svgBox) svgBox.innerHTML = buildPlanoAlmacenSvgHtml(model, { interactive: true, highlightObraId: highlightPlanoObraId });
 
-      // Editor rápido de columna seleccionada
+      // Banner de obra resaltada / acceso rápido de columna (solo lectura en Modo Entrega; editor en Modo Edición)
       const edBox = document.getElementById('planoColEditorBox');
       if (edBox) {
+        const editorOn = typeof isEditorModeEnabled === 'function' ? isEditorModeEnabled() : false;
+        let parts = [];
+
+        if (highlightPlanoObraId !== null) {
+          const hlPl = (model.placements || []).find(x => Number(x.work && x.work.id) === highlightPlanoObraId);
+          const hlWork = hlPl ? hlPl.work : (projectsData || []).find(x => Number(x.id) === highlightPlanoObraId);
+          const hlLabel = hlWork ? `#${hlWork.id} ${hlWork.pseudo || hlWork.desc || ''}` : `Obra #${highlightPlanoObraId}`;
+          const hlCols = hlPl ? `${hlPl.zoneLabel} • ${hlPl.colRange} • ${hlPl.level}` : 'Sin columna fija en azotea (revisar oficina PMO / reserva)';
+          parts.push(`
+            <div class="plano-hl-banner">
+              <div><strong>📍 Ubicación resaltada:</strong> ${escapeHtmlAttr(hlLabel)} — <strong style="color:#92400E;">${escapeHtmlAttr(hlCols)}</strong></div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="plano-quick-btn" style="border-color:#D97706;color:#92400E;" onclick="closePlanoAlmacenModal(); openDrawer(${highlightPlanoObraId});">📂 Abrir Ficha y Cajas</button>
+                <button type="button" class="armador-chip" onclick="highlightPlanoObraId=null; renderPlanoAlmacenModal();">✕ Quitar resaltado</button>
+              </div>
+            </div>
+          `);
+        }
+
         if (selectedPlanoColNum) {
           const c = model.cols.find(x => x.colNum === selectedPlanoColNum);
           if (c) {
-            edBox.style.display = 'block';
-            edBox.innerHTML = `
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                <strong style="color:#0F172A; font-size:0.82rem;">✏️ Editando Columna ${escapeHtmlAttr(c.colCode)} — ${escapeHtmlAttr(c.tramoLabel)} ${c.hasOverride ? '<span style="color:#0369A1;">(Personalizada)</span>' : ''}</strong>
-                <button type="button" class="armador-chip" onclick="selectedPlanoColNum=null; renderPlanoAlmacenModal();">✕ Cerrar editor</button>
-              </div>
-              <div style="font-size:0.74rem; color:#475569; margin-bottom:8px;">Detalle actual: <strong>${escapeHtmlAttr(c.detailTitle)}</strong></div>
-              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; align-items:end;">
-                <div class="conf-field">
-                  <label>Año / Bloque</label>
-                  <select id="planoEditBlk" style="padding:0.42rem; border:1.5px solid #CBD5E1; border-radius:7px; font-weight:800;">
-                    ${PLANO_ROOF_YEARS.map(bk => `<option value="${bk}" ${c.blkKey === bk ? 'selected' : ''}>${PLANO_YEAR_PALETTE[bk].yearText}</option>`).join('')}
-                  </select>
+            const quickLinksHtml = Array.isArray(c.works) && c.works.length > 0
+              ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+                  ${c.works.map(w => `<button type="button" class="plano-quick-btn" onclick="closePlanoAlmacenModal(); openDrawer(${w.id});">📂 Obra #${w.id} — ${escapeHtmlAttr(w.pseudo || '')} (Ver Ficha y Cajas)</button>`).join('')}
+                </div>`
+              : `<div style="font-size:0.75rem; color:#64748B; margin-top:4px;">Esta columna figura libre en la asignación actual.</div>`;
+
+            if (!editorOn) {
+              parts.push(`
+                <div class="plano-quick-card">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <strong style="color:#0F172A; font-size:0.86rem;">📍 Columna ${escapeHtmlAttr(c.colCode)} — ${escapeHtmlAttr(c.tramoLabel)} (${escapeHtmlAttr(c.yearText)})</strong>
+                    <button type="button" class="armador-chip" onclick="selectedPlanoColNum=null; renderPlanoAlmacenModal();">✕ Cerrar</button>
+                  </div>
+                  <div style="font-size:0.76rem; color:#334155;">
+                    ⬆️ <strong>Encima (riel):</strong> ${escapeHtmlAttr(c.encimaLine)} &nbsp;|&nbsp;
+                    ⬇️ <strong>Abajo (parihuela):</strong> ${escapeHtmlAttr(c.abajoLine)}
+                  </div>
+                  ${quickLinksHtml}
                 </div>
-                <div class="conf-field">
-                  <label>⬆️ Cajas ENCIMA (riel)</label>
-                  <input type="text" id="planoEditEnc" value="${escapeHtmlAttr(c.encimaLine)}" placeholder="Ej: #16">
+              `);
+            } else {
+              parts.push(`
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                  <strong style="color:#0F172A; font-size:0.82rem;">✏️ Editando Columna ${escapeHtmlAttr(c.colCode)} — ${escapeHtmlAttr(c.tramoLabel)} ${c.hasOverride ? '<span style="color:#0369A1;">(Personalizada)</span>' : ''}</strong>
+                  <button type="button" class="armador-chip" onclick="selectedPlanoColNum=null; renderPlanoAlmacenModal();">✕ Cerrar editor</button>
                 </div>
-                <div class="conf-field">
-                  <label>⬇️ Cajas ABAJO (parihuela)</label>
-                  <input type="text" id="planoEditAbj" value="${escapeHtmlAttr(c.abajoLine)}" placeholder="Ej: #24">
+                <div style="font-size:0.74rem; color:#475569; margin-bottom:6px;">Detalle actual: <strong>${escapeHtmlAttr(c.detailTitle)}</strong></div>
+                ${quickLinksHtml ? `<div style="margin-bottom:8px;">${quickLinksHtml}</div>` : ''}
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; align-items:end;">
+                  <div class="conf-field">
+                    <label>Año / Bloque</label>
+                    <select id="planoEditBlk" style="padding:0.42rem; border:1.5px solid #CBD5E1; border-radius:7px; font-weight:800;">
+                      ${PLANO_ROOF_YEARS.map(bk => `<option value="${bk}" ${c.blkKey === bk ? 'selected' : ''}>${PLANO_YEAR_PALETTE[bk].yearText}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="conf-field">
+                    <label>⬆️ Cajas ENCIMA (riel)</label>
+                    <input type="text" id="planoEditEnc" value="${escapeHtmlAttr(c.encimaLine)}" placeholder="Ej: #16">
+                  </div>
+                  <div class="conf-field">
+                    <label>⬇️ Cajas ABAJO (parihuela)</label>
+                    <input type="text" id="planoEditAbj" value="${escapeHtmlAttr(c.abajoLine)}" placeholder="Ej: #24">
+                  </div>
+                  <div class="conf-field">
+                    <label>Nota / Rango de Cajas</label>
+                    <input type="text" id="planoEditNote" value="${escapeHtmlAttr(c.detailTitle)}" placeholder="Ej: F22-52-C1 a F22-52-C5">
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn" onclick="saveSelectedPlanoColumnOverride()" style="background:#0284C7; color:white; padding:0.45rem 0.85rem; font-size:0.76rem; font-weight:800;">💾 Guardar</button>
+                    ${c.hasOverride ? `<button type="button" class="btn" onclick="clearSelectedPlanoColumnOverride()" style="background:#E2E8F0; color:#1E293B; padding:0.45rem 0.7rem; font-size:0.75rem; font-weight:800;">↩️ Auto</button>` : ''}
+                  </div>
                 </div>
-                <div class="conf-field">
-                  <label>Nota / Rango de Cajas</label>
-                  <input type="text" id="planoEditNote" value="${escapeHtmlAttr(c.detailTitle)}" placeholder="Ej: F22-52-C1 a F22-52-C5">
-                </div>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn" onclick="saveSelectedPlanoColumnOverride()" style="background:#0284C7; color:white; padding:0.45rem 0.85rem; font-size:0.76rem; font-weight:800;">💾 Guardar</button>
-                  ${c.hasOverride ? `<button type="button" class="btn" onclick="clearSelectedPlanoColumnOverride()" style="background:#E2E8F0; color:#1E293B; padding:0.45rem 0.7rem; font-size:0.75rem; font-weight:800;">↩️ Auto</button>` : ''}
-                </div>
-              </div>
-            `;
+              `);
+            }
           }
+        }
+
+        if (parts.length > 0) {
+          edBox.style.display = 'block';
+          edBox.innerHTML = parts.join('');
         } else {
           edBox.style.display = 'none';
+          edBox.innerHTML = '';
         }
       }
 
@@ -13612,7 +13959,7 @@
         <div class="ent-card">
           <div class="ent-card-hdr">
             <h3>🗺️ Ubicación de las Cajas en el Esquema (ALMACÉN-TECHO)</h3>
-            <button type="button" class="armador-chip" onclick="openPlanoAlmacenModal()" style="background:#E0F2FE; border-color:#7DD3FC; color:#0369A1; font-weight:800;">🔍 Ver Plano Completo A4</button>
+            <button type="button" class="armador-chip" onclick="openPlanoAlmacenModal(${p.id})" style="background:#E0F2FE; border-color:#7DD3FC; color:#0369A1; font-weight:800;">🔍 Ver Plano Completo A4</button>
           </div>
           ${f2LocationHtml}
         </div>
