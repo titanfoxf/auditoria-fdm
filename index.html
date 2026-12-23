@@ -651,7 +651,7 @@
       <p>Sistema Integral de Control Documentario y Trazabilidad Contractual (Auditoría 2022-2025)</p>
     </div>
     <div class="header-actions">
-      <div class="badge-sync delivery-only" title="Archivo Documental Consolidado (Fase 2 + Fase 1 Activa) — O/S N° I11-00014">
+      <div class="badge-sync delivery-only" title="Archivo Documental Consolidado (Fase 2 + Fase 1 Activa) — Gerencia PMO">
         🏛️ Archivo Documental (Fase 2 + Fase 1 Activa) • 2022–2025
       </div>
       <div class="badge-sync editor-only" title="Base de Datos Procesada">
@@ -13331,7 +13331,7 @@
         <div class="bond-page idx-page">
           <div style="border:2.5px solid #0F172A; padding:6px 12px; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; background:#F8FAFC;">
             <div>
-              <div style="font-size:8pt; font-weight:900; color:#0369A1;">FONDO DE DESARROLLO DE MOQUEGUA (FDM) • O/S N° I11-00014</div>
+              <div style="font-size:8pt; font-weight:900; color:#0369A1;">FONDO DE DESARROLLO DE MOQUEGUA (FDM) • GERENCIA PMO</div>
               <div style="font-size:12pt; font-weight:900; color:#0F172A;">ÍNDICE DE UBICACIÓN FIJA POR OBRA EN ALMACÉN-TECHO (${model.placements.length} OBRAS • 2021–2024)</div>
             </div>
             <div style="text-align:right; font-size:8pt; font-weight:800; color:#334155;">LÁMINA A-02<br>FORMATO A4 BOND</div>
@@ -13394,8 +13394,8 @@
               <div style="font-size:6.9pt; font-weight:700; color:#334155;">${escapeHtmlAttr(modeTitle)}</div>
             </div>
             <div class="tb-cell">
-              <div class="tb-k">Servicio / Consultoría</div>
-              <div class="tb-v">O/S N° I11-00014 (TDR 2022–2025)</div>
+              <div class="tb-k">Área / Periodo</div>
+              <div class="tb-v">GERENCIA PMO (2022–2025)</div>
               <div style="font-size:7pt; font-weight:700; color:#475569;">Fecha: ${escapeHtmlAttr(fechaHoy)} • ${model.placements.length} obras / 27 col.</div>
             </div>
             <div class="tb-cell">
@@ -13748,7 +13748,7 @@
         <div class="fdg-row">
           <label for="fdg_${sec}_${k}">${escapeHtmlAttr(label)}</label>
           <span class="fdg-colon">:</span>
-          <input type="text" id="fdg_${sec}_${k}" data-fdg-sec="${sec}" data-fdg-key="${k}" value="${escapeHtmlAttr(val || '')}" placeholder="—">
+          <input type="text" id="fdg_${sec}_${k}" data-fdg-sec="${sec}" data-fdg-key="${k}" value="${escapeHtmlAttr(val || '')}" placeholder="">
         </div>`;
       body.innerHTML = `
         <div class="fdg-sheet">
@@ -13799,7 +13799,7 @@
     }
 
     function buildFichaDatosGenSheetHtml(f, num) {
-      const row = (l, v) => `<tr><td class="k">${escapeHtmlAttr(l)}</td><td class="c">:</td><td class="v">${escapeHtmlAttr(v || '—')}</td></tr>`;
+      const row = (l, v) => `<tr><td class="k">${escapeHtmlAttr(l)}</td><td class="c">:</td><td class="v">${escapeHtmlAttr(v || '')}</td></tr>`;
       return `
         <div class="fdg-page">
           <div class="bar"></div>
@@ -13878,9 +13878,9 @@
           doc.p('==========================================================================', { bold: true, spaceBefore: 0, spaceAfter: 200, align: 'left', size: 20, color: '000000' });
           doc.p('I.  DATOS GENERALES', { bold: true, spaceBefore: 120, spaceAfter: 0, align: 'left', size: 21, color: '000000' });
           doc.p('DEL CONTRATO DE OBRA', { bold: true, spaceBefore: 0, spaceAfter: 20, align: 'left', size: 21, color: '000000' });
-          doc.kvTable(FDG_OBRA_FIELDS.map(([k, l]) => [l, it.f.obra[k] || '—']));
+          doc.kvTable(FDG_OBRA_FIELDS.map(([k, l]) => [l, it.f.obra[k] || '']));
           doc.p('DEL CONTRATO DE SUPERVISION', { bold: true, spaceBefore: 160, spaceAfter: 20, align: 'left', size: 21, color: '000000' });
-          doc.kvTable(FDG_SUP_FIELDS.map(([k, l]) => [l, it.f.supervision[k] || '—']));
+          doc.kvTable(FDG_SUP_FIELDS.map(([k, l]) => [l, it.f.supervision[k] || '']));
         });
         const blob = await doc.buildZipBlob();
         const stamp = new Date().toISOString().slice(0, 10);
@@ -13999,7 +13999,8 @@
 
       const renderKvRows = (fields, dataObj) => fields.map(([k, lbl]) => {
         const val = (dataObj && dataObj[k]) ? String(dataObj[k]).trim() : '';
-        return `<tr><td class="k">${escapeHtmlAttr(lbl)}</td><td class="v">${escapeHtmlAttr(val || '—')}</td></tr>`;
+        if (!val) return '';
+        return `<tr><td class="k">${escapeHtmlAttr(lbl)}</td><td class="v">${escapeHtmlAttr(val)}</td></tr>`;
       }).join('');
 
       const f2LocationHtml = pl
